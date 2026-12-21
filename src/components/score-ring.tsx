@@ -34,7 +34,7 @@ export function ScoreRing({ score, size = 168, label = "Integration Readiness Sc
         <span className="font-display text-[44px] font-extrabold leading-none tracking-[-0.04em] text-heading tabular-nums" style={{ fontSize: size * 0.27 }}>
           <CountUp value={score} />
         </span>
-        <span className="mt-1 font-mono text-[11px] text-muted">/ 100</span>
+        <span className="mt-1 font-medium text-secondary" style={{ fontSize: Math.max(11, Math.round(size * 0.075)) }}>out of 100</span>
       </div>
     </div>
   );

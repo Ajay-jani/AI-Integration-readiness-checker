@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.4.0 — 2026-12-21 — plain-language report, readable UI, admin clean-up
+### Changed (visitor-facing)
+- Every visitor screen, the PDF and the printable audit use plain business English (`src/lib/report/plain.ts`):
+  no "API", "webhook", "embeddable component", "REST" or code paths. Score parts have plain names, a status word
+  (Strong / Partly there / Limited / Not found) and one sentence; the rule's own reason sits under "Technical detail".
+- Report order: answer first ("at a glance": score, platform worded to its certainty, number of ideas, best place
+  to start), then the ideas, then how the score was worked out, then what we found.
+- Idea cards: What it does · What you gain · How we'd add it (plain, from the connection type) · "Why we suggest
+  this", built from the cited evidence as readable reasons ("We found: Contact form", "Your Experiences page")
+  instead of raw page text (`friendlyEvidence` in `src/lib/report/public.ts`). Labels: Quick win / Some setup /
+  Bigger project; Added as a widget / Connects to your platform / Works in the background.
+- The report no longer says "We're emailing the full audit" while email is switched off.
+- Readability: section labels use the sans font at 12.5px (was 11.5px mono); website addresses are no longer mono;
+  "Download PDF" has the same outlined button as the others, with an icon.
+- Landing "What you get" rewritten, with an example laid out like the real report.
+### Changed (team)
+- Admin: E-codes replaced by one "N sources" link (codes on hover; full list kept in the full report's opportunity
+  details); plain status labels (Ready now / Needs groundwork first / Needs a closer look); the technology card is a
+  list (the table was cut off); "Evidence sufficiency" is "How sure we are"; outlined red Delete button.
+- Deterministic summary wording is plain ("possible once a few basics are in place").
+### Versions
+- Prompt `opportunities@1.3.0`: title, proposedCapability and expectedBenefit must be plain business English;
+  technical detail goes in the team-only fields.
+- `local-analyst@1.0.1`: rule-based ideas rewritten in plain English; footer and legal links ("Terms of Service",
+  "Proud Partner of…") are no longer taken as offerings; the business model is not repeated when the industry
+  already says it.
+- Unchanged: detection rules, rubric, readiness scoring, catalogue. `eval:detect` 100%/100%; tests 105/105.
+
 ## 0.3.4 — 2026-12-21 — newer free Gemini models, settings can't crash the site
 ### Changed
 - Gemini chain: `gemini-4-hydrogen` first, then `GEMINI_FALLBACK_MODELS` = gemini-4-helium, gemini-3.5-flash,

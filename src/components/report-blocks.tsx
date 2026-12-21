@@ -55,18 +55,21 @@ export function OpportunityCard({ o, reportHref, reveal }: { o: Opp; reportHref:
   return (
     <Card as="article" className="flex flex-col p-5" lift reveal={reveal}>
       <div className="flex items-start justify-between gap-3">
-        <p className="font-mono text-[12px] text-muted">#{o.rank ?? "–"} · {CATEGORY_BY_ID.get(o.categoryId)?.name ?? o.categoryId}</p>
+        <p className="text-[13px] font-medium text-secondary">#{o.rank ?? "–"} · {CATEGORY_BY_ID.get(o.categoryId)?.name ?? o.categoryId}</p>
         <FeasibilityBadge feasibility={o.feasibility} />
       </div>
       <h3 className="h-section mt-2 text-[18px]">{o.title}</h3>
-      <p className="mt-2 text-[14px] text-secondary">{d.expectedBenefit}</p>
-      <dl className="mt-4 space-y-3 text-[13.5px]">
+      <dl className="mt-3 space-y-3 text-[14.5px] leading-relaxed">
         <div>
-          <dt className="font-semibold text-heading">Fits into</dt>
-          <dd className="text-secondary">{d.integrationPoint}</dd>
+          <dt className="font-semibold text-heading">What the client gains</dt>
+          <dd className="text-ink">{d.expectedBenefit}</dd>
         </div>
         <div>
-          <dt className="mb-1 font-semibold text-heading">Priority score</dt>
+          <dt className="font-semibold text-heading">Where it fits</dt>
+          <dd className="text-ink">{d.integrationPoint}</dd>
+        </div>
+        <div>
+          <dt className="mb-1 font-semibold text-heading" title="Feasibility first, then value, effort and evidence (transparent rubric)">Priority</dt>
           <dd>
             <ScoreBar value={o.priorityScore} label="priority score" />
           </dd>
@@ -74,8 +77,8 @@ export function OpportunityCard({ o, reportHref, reveal }: { o: Opp; reportHref:
       </dl>
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-divider pt-4">
         <EvidenceRefs refs={o.evidenceRefs} base={reportHref} max={4} />
-        <Link href={`${reportHref}#opp-${o.id}`} className="shrink-0 text-[13px] font-semibold text-gold-text underline-offset-4 hover:underline">
-          Details →
+        <Link href={`${reportHref}#opp-${o.id}`} className="shrink-0 text-[14px] font-semibold text-gold-text underline-offset-4 hover:underline">
+          Full details →
         </Link>
       </div>
     </Card>
@@ -84,15 +87,34 @@ export function OpportunityCard({ o, reportHref, reveal }: { o: Opp; reportHref:
 
 export function TechnologyTable({ items, reportHref, compact = false }: { items: AssessmentView["technologies"]; reportHref: string; compact?: boolean }) {
   const shown = compact ? items.filter((t) => t.certainty !== "possible").slice(0, 10) : items;
-  if (!shown.length) return <p className="text-[14px] text-secondary">No technology could be verified from public signals. This is common for custom or heavily proxied applications and is recorded as an information gap.</p>;
+  if (!shown.length) return <p className="text-[14.5px] text-secondary">No technology could be confirmed from public signals. This is common for custom-built or heavily protected sites, and is worth asking the client about.</p>;
+  if (compact) {
+    // Half-width card: a list, not a 4-column table (which was cut off). Evidence is one "N sources" link.
+    return (
+      <ul className="divide-y divide-divider">
+        {shown.map((t) => (
+          <li key={t.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-3 first:pt-0 last:pb-0">
+            <div className="min-w-0">
+              <p className="text-[15px] font-semibold text-heading">{t.label}</p>
+              <p className="text-[13.5px] text-secondary">{(t.detail as { categoryLabel?: string }).categoryLabel ?? t.category}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <CertaintyBadge certainty={t.certainty} />
+              <EvidenceRefs refs={t.refs} base={reportHref} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] text-left text-[13.5px]">
-        <thead className="text-[12px] text-secondary">
+      <table className="w-full min-w-[560px] text-left text-[14px]">
+        <thead className="text-[13px] text-secondary">
           <tr className="border-b border-line">
             <th scope="col" className="py-2 pr-3 font-semibold">Technology</th>
-            <th scope="col" className="py-2 pr-3 font-semibold">Category</th>
-            <th scope="col" className="py-2 pr-3 font-semibold">Certainty</th>
+            <th scope="col" className="py-2 pr-3 font-semibold">Type</th>
+            <th scope="col" className="py-2 pr-3 font-semibold">How sure</th>
             <th scope="col" className="py-2 font-semibold">Evidence</th>
           </tr>
         </thead>
@@ -101,14 +123,14 @@ export function TechnologyTable({ items, reportHref, compact = false }: { items:
             <tr key={t.id} className="align-top">
               <td className="py-2.5 pr-3">
                 <span className="font-semibold text-heading">{t.label}</span>
-                {!compact && t.limitations && <p className="mt-0.5 text-[12.5px] text-muted">{t.limitations}</p>}
+                {t.limitations && <p className="mt-0.5 text-[13px] text-secondary">{t.limitations}</p>}
               </td>
               <td className="py-2.5 pr-3 text-secondary">{(t.detail as { categoryLabel?: string }).categoryLabel ?? t.category}</td>
               <td className="py-2.5 pr-3">
                 <CertaintyBadge certainty={t.certainty} />
               </td>
               <td className="py-2.5">
-                <EvidenceRefs refs={t.refs} base={reportHref} max={compact ? 2 : 5} />
+                <EvidenceRefs refs={t.refs} base={reportHref} />
               </td>
             </tr>
           ))}
@@ -144,7 +166,7 @@ export function BusinessOverview({ view, reportHref, full = false }: { view: Ass
     return <Callout tone="warning" title="Business understanding not available">{st?.message ?? "This stage has not run."}</Callout>;
   }
   return (
-    <div className="space-y-4 text-[14.5px]">
+    <div className="space-y-5 text-[15px] leading-relaxed">
       <p className="text-ink">
         <ClaimLine c={p.summary} reportHref={reportHref}>
           {p.summary?.text}
@@ -152,7 +174,7 @@ export function BusinessOverview({ view, reportHref, full = false }: { view: Ass
       </p>
       <dl className="grid gap-4 sm:grid-cols-3">
         <div>
-          <dt className="text-[12.5px] font-semibold text-secondary">Industry</dt>
+          <dt className="text-[13px] font-semibold text-secondary">Industry</dt>
           <dd className="mt-0.5">
             <ClaimLine c={p.industry} reportHref={reportHref}>
               {p.industry?.value}
@@ -160,17 +182,19 @@ export function BusinessOverview({ view, reportHref, full = false }: { view: Ass
           </dd>
         </div>
         <div>
-          <dt className="text-[12.5px] font-semibold text-secondary">Business model</dt>
-          <dd className="mt-0.5 capitalize">
+          <dt className="text-[13px] font-semibold text-secondary">Business model</dt>
+          <dd className="mt-0.5">
             <ClaimLine c={p.businessModel} reportHref={reportHref}>
-              {p.businessModel?.value?.replace(/_/g, " ")}
+              <span className="capitalize">{p.businessModel?.value?.replace(/_/g, " ")}</span>
             </ClaimLine>
           </dd>
         </div>
         <div>
-          <dt className="text-[12.5px] font-semibold text-secondary">Evidence sufficiency</dt>
+          <dt className="text-[13px] font-semibold text-secondary" title="How much public information there was to go on">How sure we are</dt>
           <dd className="mt-0.5">
-            <Badge tone={p.sufficiency === "sufficient" ? "success" : p.sufficiency === "partial" ? "warning" : "error"}>{p.sufficiency}</Badge>
+            <Badge tone={p.sufficiency === "sufficient" ? "success" : p.sufficiency === "partial" ? "warning" : "error"}>
+              {p.sufficiency === "sufficient" ? "High — clear public info" : p.sufficiency === "partial" ? "Medium — some gaps" : "Low — little public info"}
+            </Badge>
           </dd>
         </div>
       </dl>
@@ -179,7 +203,7 @@ export function BusinessOverview({ view, reportHref, full = false }: { view: Ass
           <ClaimList title="Products & services" items={p.offerings} render={(c) => <><strong className="text-heading">{c!.name}</strong> — {c!.description}</>} reportHref={reportHref} />
           <ClaimList title="Customer segments" items={p.customerSegments} render={(c) => c!.text} reportHref={reportHref} />
           <ClaimList title="Customer journeys" items={p.userJourneys} render={(c) => <><strong className="text-heading">{c!.name}:</strong> {c!.steps?.join(" → ")}</>} reportHref={reportHref} />
-          <ClaimList title="Observed operational processes" items={p.operationalSignals} render={(c) => <><span className="font-mono text-[12px] text-muted">{c!.type?.replace(/_/g, " ")}</span> {c!.observation}</>} reportHref={reportHref} />
+          <ClaimList title="Observed operational processes" items={p.operationalSignals} render={(c) => <><span className="text-[13px] font-semibold capitalize text-secondary">{c!.type?.replace(/_/g, " ")}:</span> {c!.observation}</>} reportHref={reportHref} />
         </div>
       )}
     </div>
@@ -245,8 +269,8 @@ export function CriteriaTable({ o }: { o: Opp }) {
             <tr key={c.label}>
               <td className="py-2 pr-3 font-semibold text-heading">{c.label}</td>
               <td className="py-2 pr-3 capitalize">{c.rating}</td>
-              <td className="py-2 pr-3 text-right font-mono tabular-nums">{c.points}</td>
-              <td className="py-2 pr-3 text-right font-mono tabular-nums">{Math.round(c.weight * 100)}%</td>
+              <td className="py-2 pr-3 text-right tabular-nums">{c.points}</td>
+              <td className="py-2 pr-3 text-right tabular-nums">{Math.round(c.weight * 100)}%</td>
               <td className="py-2 text-secondary">
                 {c.reason}
                 {c.adjustments.length > 0 && (
@@ -256,7 +280,7 @@ export function CriteriaTable({ o }: { o: Opp }) {
                     ))}
                   </ul>
                 )}
-                <span className="mt-0.5 block font-mono text-[11px] text-muted">source: {c.source}</span>
+                <span className="mt-0.5 block text-[12px] text-muted">Rated by: {c.source === "model" ? "AI" : c.source}</span>
               </td>
             </tr>
           ))}
@@ -273,7 +297,7 @@ export function OpportunityDetail({ o }: { o: Opp }) {
     <Card as="article" id={`opp-${o.id}`} className="avoid-break scroll-mt-24 p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-[12px] text-muted">
+          <p className="text-[13px] font-medium text-secondary">
             Priority #{o.rank ?? "–"} · {CATEGORY_BY_ID.get(o.categoryId)?.name ?? o.categoryId}
           </p>
           <h3 className="h-section mt-1 text-[20px]">{o.title}</h3>
@@ -306,7 +330,7 @@ export function OpportunityDetail({ o }: { o: Opp }) {
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-divider pt-4 text-[13px]">
         <span className="font-semibold text-heading">Supporting evidence:</span>
-        <EvidenceRefs refs={o.evidenceRefs} max={10} />
+        <EvidenceRefs refs={o.evidenceRefs} max={10} variant="list" />
         {(o.grounding as { weak?: boolean }).weak && <Badge tone="warning">weakly supported</Badge>}
       </div>
       <details className="mt-4">

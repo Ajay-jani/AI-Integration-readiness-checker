@@ -33,7 +33,7 @@ test("visitor scans a site, unlocks the report and requests a walkthrough", asyn
   await page.screenshot({ path: `${SHOTS}/scanning.png`, fullPage: true });
 
   // Step 2: score preview + lead form
-  await expect(page.getByRole("heading", { name: "Where should we send your audit?" })).toBeVisible({ timeout: 220_000 });
+  await expect(page.getByRole("heading", { name: /Where should we send your report\?|Unlock your full report/ })).toBeVisible({ timeout: 220_000 });
   await expect(page.getByRole("img", { name: /Integration Readiness Score: \d+ out of 100/ })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/lead-step.png`, fullPage: true });
   await page.getByRole("button", { name: "Show my report" }).click();
@@ -44,9 +44,9 @@ test("visitor scans a site, unlocks the report and requests a walkthrough", asyn
   await page.getByRole("button", { name: "Show my report" }).click();
 
   // Step 3: the report
-  await expect(page.getByRole("heading", { name: "How easily AI can connect to your site" })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByRole("heading", { name: "What we found on your site" })).toBeVisible();
-  await expect(page.getByText("Automated check · fixed rules")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How we worked out your score" }).first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "What we found on your site" }).first()).toBeVisible();
+  await expect(page.getByText("Checked by our software").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Download PDF" })).toBeVisible();
   const cards = page.locator("article");
   expect(await cards.count()).toBeLessThanOrEqual(4);

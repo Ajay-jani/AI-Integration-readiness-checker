@@ -207,7 +207,7 @@ export function analyseBusiness(input: LocalInput, citer: Citer): { profile: Bus
   // Keep the self-description short and end it on a word boundary so the summary never cuts mid-word.
   const shortSelf = selfDescription && selfDescription.length > 160 ? `${selfDescription.slice(0, 160).replace(/\s+\S*$/, "")}…` : selfDescription;
   const sentence2 = industry
-    ? `It is ${ind.confidence === "clear" ? "" : "most likely "}${article(industry.label)} ${industry.label.toLowerCase()} business (${modelLabel(model)})${offerings.length ? ` offering ${listJoin(offerings.slice(0, 3).map((o) => o.name), 3)}` : ""}.`
+    ? `It is ${ind.confidence === "clear" ? "" : "most likely "}${article(industry.label)} ${industry.label.toLowerCase()} business${industry.label.toLowerCase().includes(modelLabel(model).toLowerCase()) ? "" : ` (${modelLabel(model)})`}${offerings.length ? ` offering ${listJoin(offerings.slice(0, 3).map((o) => o.name), 3)}` : ""}.`
     : "The industry could not be determined confidently from public content.";
   const sentence1 = shortSelf ? `${name} describes itself as “${shortSelf.replace(/[.\s]+$/, "")}”.` : `${name}'s homepage gives no short self-description.`;
   // Drop the self-description first if the summary would exceed the schema's 400-character limit.
@@ -331,6 +331,7 @@ function extractOfferings(pages: LocalPage[], brand: string, metaOf: (p: LocalPa
     if (name.length < 3 || name.length > 60 || words.length > 7) return;
     if (/^(from|the|a|an|to|for|with|and|or|easy|simple|more|all|get|make|turn|built|powered)\b/i.test(name)) return; // slogans
     if (/\b(added to|cart|bag|wishlist|follow|subscribe|newsletter|sign up|log ?in|opens in a new tab|policy|select an?|choose an?|size guide|filter|sort by)\b/i.test(name)) return; // UI text
+    if (/\b(terms|conditions|privacy|cookies?|copyright|all rights|disclaimer|accessibility|partner of|partners?hip with|proud (partner|member|sponsor)|sitemap|careers?|press|donate)\b/i.test(name)) return; // footer & legal links
     if (!strong && words.length === 1) return; // lone words ("Company", "Support", "Prep") are rarely offerings
     // Service businesses: headings like "Health and Wellness" are usually client sectors or portfolio tags, not services.
     if (!strong && serviceModel && !OFFERING_WORDS.test(name)) return;

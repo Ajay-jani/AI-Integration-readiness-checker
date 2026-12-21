@@ -1,3 +1,5 @@
+import { HOW_WE_ADD_IT } from "./feature-cards";
+import { GROUP_PLAIN, plainBandSummary, plainCertainty, plainDetail, plainItem, SCORE_PLAIN, scoreLevel, scoreSentence } from "./plain";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 import type { PublicReport } from "./public";
 
@@ -132,12 +134,12 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
   w.y -= 26;
   w.rule(C.gold, 1.6);
   w.y -= 18;
-  w.text("AI INTEGRATION READINESS AUDIT", { size: 8, font: w.bold, color: C.goldText, gap: 2 });
+  w.text("YOUR AI READINESS REPORT", { size: 8, font: w.bold, color: C.goldText, gap: 2 });
   w.text(r.businessName ?? r.host, { size: 22, font: w.bold, color: C.ink, lineHeight: 26, gap: 2 });
-  w.text(`${r.url} · ${r.pagesAnalysed} public pages read${r.objectiveLabel ? ` · Goal: ${r.objectiveLabel}` : ""}`, { size: 9, color: C.muted, gap: 4 });
+  w.text(`${r.host} · We read ${r.pagesAnalysed} page${r.pagesAnalysed === 1 ? "" : "s"} of your public website${r.objectiveLabel ? ` · Your goal: ${r.objectiveLabel.toLowerCase()}` : ""}`, { size: 9, color: C.muted, gap: 4 });
 
   // Score
-  w.heading("Integration Readiness Score", "Automated check · fixed rules");
+  w.heading("Your AI readiness score", "Checked by our software");
   if (rd) {
     const boxH = 118;
     w.ensure(boxH + 10);
@@ -148,70 +150,70 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
     const tx = M + 124;
     const tw = W - 140;
     w.text(`${rd.bandLabel} · ${rd.score}/100`, { x: tx, width: tw, size: 13, font: w.bold, color: C.ink, gap: 2 });
-    w.text(rd.bandSummary, { x: tx, width: tw, size: 9.5, gap: 4 });
-    w.text("How easily AI features can connect through APIs, webhooks or embeddable components without rewriting core systems. Calculated from the detected signals, never guessed by AI.", { x: tx, width: tw, size: 8, color: C.muted });
+    w.text(plainBandSummary(rd), { x: tx, width: tw, size: 9.5, gap: 4 });
+    w.text("How easily AI features can be added to the website you already have, without a rebuild. Worked out from what we found on your site, never guessed by AI.", { x: tx, width: tw, size: 8, color: C.muted });
     w.y = top - boxH - 14;
     for (const c of rd.components) {
       w.ensure(46);
-      const label = w.clean(c.label);
-      const pts = `${c.points}/${c.max}`;
+      const label = w.clean(SCORE_PLAIN[c.key]?.label ?? c.label);
+      const pts = `${scoreLevel(c.points, c.max).word} · ${c.points} of ${c.max}`;
       w.page.drawText(label, { x: M, y: w.y - 10, size: 10, font: w.bold, color: C.ink });
       w.page.drawText(pts, { x: M + W - w.bold.widthOfTextAtSize(pts, 10), y: w.y - 10, size: 10, font: w.bold, color: C.ink });
       w.y -= 16;
       w.page.drawRectangle({ x: M, y: w.y - 4, width: W, height: 4, color: C.track });
       w.page.drawRectangle({ x: M, y: w.y - 4, width: (W * c.points) / c.max, height: 4, color: C.gold });
       w.y -= 10;
-      w.text(c.reasons.join(" "), { size: 8.5, color: C.muted, gap: 6 });
+      w.text(scoreSentence(c), { size: 9, color: C.body, gap: 6 });
     }
   } else {
     w.text("The score could not be calculated for this scan.", { color: C.muted });
   }
 
   // Signals
-  w.heading("What we detected on the site", "Automated check · public pages only");
+  w.heading("What we found on your site", "Checked by our software · public pages only");
   for (const g of rd?.signals ?? []) {
     w.ensure(30);
-    w.text(g.label.toUpperCase(), { size: 8, font: w.bold, color: C.muted, gap: 1 });
+    w.text((GROUP_PLAIN[g.key] ?? g.label).toUpperCase(), { size: 8, font: w.bold, color: C.muted, gap: 1 });
     for (const it of g.items) {
       w.ensure(14);
       const found = it.status === "found";
       w.page.drawCircle({ x: M + 4, y: w.y - 6, size: 2.6, color: found ? C.green : C.grey });
-      const cert = found && it.certainty && it.certainty !== "confirmed" ? ` (${it.certainty === "inferred" ? "likely" : "possible, not confirmed"})` : "";
-      w.text(`${it.label}${it.detail ? ` · ${it.detail}` : ""}${cert}${found || /^No /.test(it.label) ? "" : " — not found"}`, { x: M + 14, width: W - 14, size: 9.5, color: found ? C.ink : C.muted });
+      const cert = found && it.certainty && it.certainty !== "confirmed" ? ` (${plainCertainty(it.certainty)})` : "";
+      w.text(`${plainItem(it.label)}${it.detail ? ` · ${plainDetail(it.detail)}` : ""}${cert}${found || /^(No |Platform not)/.test(it.label) ? "" : " — not found"}`, { x: M + 14, width: W - 14, size: 9.5, color: found ? C.ink : C.muted });
     }
     w.y -= 6;
   }
 
   // Feature cards
-  const source = r.cards.some((c) => c.source === "ai") ? "AI suggestions · each checked against evidence" : "Rule-based suggestions · each checked against evidence";
-  w.heading("Recommended AI upgrades", source);
+  const source = r.cards.some((c) => c.source === "ai") ? "Suggested by AI, checked against your site" : "Suggested by our rules, checked against your site";
+  w.heading("AI ideas that fit your website", source);
   if (!r.cards.length) {
-    w.text("No AI upgrade met our evidence bar for this site yet. That is a valid result: we only recommend what the evidence supports. Our team can review the site with you.");
+    w.text("We didn't find an AI idea we could back up with what's on your public pages yet. That's an honest result: we only suggest what the evidence supports. Our team can look deeper with you.");
   }
   r.cards.forEach((c, i) => {
     w.ensure(120);
     w.y -= 4;
     w.rule();
     w.y -= 12;
-    const n = String(i + 1).padStart(2, "0");
+    const n = String(i + 1);
     w.page.drawCircle({ x: M + 10, y: w.y - 8, size: 10, color: C.gold });
     w.page.drawText(n, { x: M + 10 - w.bold.widthOfTextAtSize(n, 8) / 2, y: w.y - 11, size: 8, font: w.bold, color: C.ink });
     w.text(c.title, { x: M + 28, width: W - 28, size: 12, font: w.bold, color: C.ink, gap: 1 });
-    w.text(`${c.effortLabel} · ${c.connectionLabel}${c.matchesObjective ? " · Matches your goal" : ""} · ${c.source === "ai" ? "AI suggestion" : "Rule-based suggestion"}`, { x: M + 28, width: W - 28, size: 8.5, color: C.goldText, gap: 6 });
+    w.text(`${c.effortLabel} · ${c.connectionLabel}${c.matchesObjective ? " · Matches your goal" : ""}`, { x: M + 28, width: W - 28, size: 8.5, color: C.goldText, gap: 6 });
     const sections: [string, string][] = [
       ["What it does", c.whatItDoes],
-      ["How it plugs in (no rebuild)", c.howItPlugsIn],
-      ["Expected business value", c.businessValue],
+      ["What you gain", c.businessValue],
+      ["How we'd add it", HOW_WE_ADD_IT[c.connection]],
     ];
     for (const [h, body] of sections) {
       w.text(h.toUpperCase(), { x: M + 28, width: W - 28, size: 7.5, font: w.bold, color: C.muted });
       w.text(body, { x: M + 28, width: W - 28, size: 9.5, color: C.body, gap: 4 });
     }
-    if (c.basedOn.length) w.text(`Based on what we found: ${c.basedOn.map((b) => `"${b.text}"`).join(" · ")}`, { x: M + 28, width: W - 28, size: 8, color: C.muted, gap: 4 });
+    if (c.basedOn.length) w.text(`Why we suggest this: ${c.basedOn.map((b) => b.text).join(" · ")}`, { x: M + 28, width: W - 28, size: 8.5, color: C.muted, gap: 4 });
   });
 
   // Call to action
-  const ctaLines = w.wrap(`Request a live prototype or an integration walkthrough with the Encircle team${opts.reportUrl ? `: ${opts.reportUrl}` : ", or reply to the email this audit came with."}`, 9.5, w.font, W - 32);
+  const ctaLines = w.wrap(`Ask the Encircle team for a free live demo or walkthrough${opts.reportUrl ? `: ${opts.reportUrl}` : ", or reply to the email this report came with."}`, 9.5, w.font, W - 32);
   const ctaH = 34 + ctaLines.length * 14;
   w.ensure(ctaH + 24);
   w.y -= 16;
@@ -221,7 +223,7 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
   w.y -= ctaH + 16;
 
   w.text(
-    "These are likely opportunities based on public pages, not a full audit. We never log in, read back-end systems, code or databases, or access private addresses. Each recommendation is tied to a detected signal or a page we actually read; anything unsupported is dropped.",
+    "These ideas are based only on your public pages, so think of them as a strong starting point, not a full audit. We never log in or change anything on your site. Every idea is tied to something we actually found; anything we couldn't back up was left out.",
     { size: 8, color: C.muted },
   );
 

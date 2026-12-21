@@ -979,10 +979,10 @@ async function reportFacts(db: Db, assessmentId: string) {
 type Facts = Awaited<ReturnType<typeof reportFacts>>;
 
 const FEAS_LABEL: Record<string, string> = {
-  ready: "ready to implement",
-  with_prerequisites: "implementable once prerequisites are in place",
-  needs_discovery: "needs further discovery",
-  not_recommended: "not recommended now",
+  ready: "ready to start now",
+  with_prerequisites: "possible once a few basics are in place",
+  needs_discovery: "needs a closer look first",
+  not_recommended: "not recommended yet",
 };
 
 export function deterministicNarrative(f: Facts): Narrative {
@@ -999,7 +999,7 @@ export function deterministicNarrative(f: Facts): Narrative {
       : `We analysed ${f.pagesAnalysed} public page(s) of ${f.site}.`,
     tech ? `Confirmed technology includes ${tech}.` : "No technology could be confirmed from public signals.",
     f.opportunities.length
-      ? `We identified ${f.opportunities.length} evidence-backed AI opportunit${f.opportunities.length === 1 ? "y" : "ies"}; ${ready.length} ${ready.length === 1 ? "is" : "are"} ready to implement. The highest-priority is "${top!.title}" (${FEAS_LABEL[top!.feasibility ?? ""] ?? "unscored"}).`
+      ? `We identified ${f.opportunities.length} evidence-backed AI opportunit${f.opportunities.length === 1 ? "y" : "ies"}; ${ready.length} ${ready.length === 1 ? "is" : "are"} ready to start now. The best place to start is "${top!.title}" (${FEAS_LABEL[top!.feasibility ?? ""] ?? "unscored"}).`
       : f.businessUnderstanding === "not_available"
         ? "AI opportunity analysis did not run, so this report covers technology and capability findings only."
         : "No AI opportunity met our evidence threshold. That is a valid outcome: we only recommend what the evidence supports.",
@@ -1013,9 +1013,9 @@ export function deterministicNarrative(f: Facts): Narrative {
       ? `Start with "${top.title}" — ${FEAS_LABEL[top.feasibility ?? ""] ?? "see details"}.`
       : "Review the findings and answer the open questions to unlock recommendations.",
     nextSteps: [
-      ...(top ? [`Review the evidence and prerequisites for "${top.title}".`] : []),
-      ...(f.openQuestions.length ? ["Answer the open questions in this report (data access, systems, volumes)."] : []),
-      "Confirm internal systems and data sources with your team so feasibility can move from inferred to confirmed.",
+      ...(top ? [`Check what "${top.title}" needs before starting.`] : []),
+      ...(f.openQuestions.length ? ["Ask the client the open questions below (data, systems, volumes)."] : []),
+      "Confirm the client's systems and data, so 'likely' findings become confirmed.",
     ].slice(0, 5),
   };
 }

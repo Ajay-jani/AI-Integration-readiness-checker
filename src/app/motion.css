@@ -302,8 +302,9 @@
     border-radius: 50%;
     background: linear-gradient(135deg, #f7c14a, var(--brand-gold));
     color: var(--brand-ink);
-    font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
   }
 
   /* ---------------- Auras: blurred gold glows that drift only while their section is on screen ---------------- */

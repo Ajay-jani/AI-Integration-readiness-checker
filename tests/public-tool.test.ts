@@ -396,3 +396,37 @@ describe("clipToSchema", () => {
     expect(out.name).toBeNull();
   });
 });
+
+// ---------------------------------------------------------------- plain-language reasons on feature cards
+describe("friendlyEvidence / pageName", () => {
+  it("turns evidence into plain reasons, never raw page text, and skips confidential items", async () => {
+    const { friendlyEvidence, pageName } = await import("@/lib/report/public");
+    expect(pageName("https://site.example/")).toBe("Your home page");
+    expect(pageName("https://site.example/plan-your-visit/")).toBe("Your Plan your visit page");
+    expect(pageName("https://site.example/blog/123")).toBe("A page on your site");
+    const m = friendlyEvidence(
+      [
+        { id: "a", ref: "E1", kind: "script_src", pageId: "p1", confidential: false },
+        { id: "b", ref: "E2", kind: "text_excerpt", pageId: "p2", confidential: false },
+        { id: "c", ref: "E3", kind: "document_excerpt", pageId: null, confidential: true },
+        { id: "d", ref: "E4", kind: "sitemap", pageId: null, confidential: false },
+      ],
+      [{ evidenceId: "a", label: "Contact Form 7" }],
+      new Map([["p1", "https://site.example/contact/"], ["p2", "https://site.example/experiences"]]),
+    );
+    expect(m.get("E1")).toBe("We found: Contact Form 7"); // a detected signal beats the page name
+    expect(m.get("E2")).toBe("Your Experiences page");
+    expect(m.has("E3")).toBe(false);
+    expect(m.get("E4")).toMatch(/sitemap/);
+  });
+
+  it("explains every score part in plain words", async () => {
+    const { scoreSentence, scoreLevel } = await import("@/lib/report/plain");
+    for (const c of computeReadiness(shopify).components) {
+      const s = scoreSentence(c);
+      expect(s).not.toMatch(/\b(API|webhook|REST|wp-json|schema\.org)\b/i);
+    }
+    expect(scoreLevel(30, 30).word).toBe("Strong");
+    expect(scoreLevel(0, 20).word).toBe("Not found");
+  });
+});

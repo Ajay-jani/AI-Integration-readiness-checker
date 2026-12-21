@@ -62,7 +62,7 @@ async function AssessmentContent({ params }: { params: Promise<{ id: string }> }
         title={businessName ?? a.host}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[13px]">{a.targetUrl}</span> <StatusBadge status={a.status} />
+            <span className="text-[14.5px]">{a.targetUrl}</span> <StatusBadge status={a.status} />
           </span>
         }
         actions={
@@ -108,17 +108,17 @@ async function AssessmentContent({ params }: { params: Promise<{ id: string }> }
         <StageNotices view={view} />
 
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-5">
-          <Stat reveal={0} label="Pages analysed" value={view.pages.length} hint={a.config.maxPages ? `limit ${a.config.maxPages}` : undefined} />
-          <Stat reveal={1} label="Evidence items" value={view.evidence.length} />
-          <Stat reveal={2} label="Confirmed technologies" value={confirmedTech} hint={`${view.technologies.length} detected in total`} />
-          <Stat reveal={3} label="AI opportunities" value={view.opportunities.length} />
-          <Stat reveal={4} label="Ready to implement" value={ready} />
+          <Stat reveal={0} label="Pages read" value={view.pages.length} hint={a.config.maxPages ? `of up to ${a.config.maxPages}` : undefined} />
+          <Stat reveal={1} label="Evidence collected" value={view.evidence.length} />
+          <Stat reveal={2} label="Technologies confirmed" value={confirmedTech} hint={`${view.technologies.length} detected in total`} />
+          <Stat reveal={3} label="AI ideas" value={view.opportunities.length} />
+          <Stat reveal={4} label="Ready now" value={ready} />
         </dl>
 
         {view.opportunities.length > 0 ? (
           <section aria-labelledby="top-opps">
-            <SectionTitle id="top-opps" eyebrow="Prioritised" description="Ranked by feasibility class first, then by the transparent priority score. A high score alone never means ready.">
-              Top AI integration opportunities
+            <SectionTitle id="top-opps" eyebrow="Best ideas first" description="Ideas that are ready now come first, then the priority score. A high score alone never means an idea is ready.">
+              Top AI ideas for this client
             </SectionTitle>
             <Card className="mb-4 p-5" reveal={0}>
               <FeasibilityDistribution counts={view.feasibilityCounts} />
@@ -150,8 +150,8 @@ async function AssessmentContent({ params }: { params: Promise<{ id: string }> }
             <BusinessOverview view={view} reportHref={reportHref} />
           </Card>
           <Card className="p-6">
-            <SectionTitle eyebrow="Technology" description="Verified from public signals. Certainty is explicit; nothing is assumed about internal systems.">
-              Detected stack
+            <SectionTitle eyebrow="Technology" description="What the site is built with. Confirmed = clear proof. Likely = one strong sign. Nothing is assumed about internal systems.">
+              What the site runs on
             </SectionTitle>
             <TechnologyTable items={view.technologies} reportHref={reportHref} compact />
           </Card>
@@ -174,7 +174,7 @@ async function AssessmentContent({ params }: { params: Promise<{ id: string }> }
             )}
           </Card>
           <Card className="p-6">
-            <SectionTitle eyebrow="Unknowns" description="Answering these moves findings from inferred to confirmed.">
+            <SectionTitle eyebrow="To ask the client" description="Answers to these turn likely findings into confirmed ones.">
               Open questions
             </SectionTitle>
             {view.questions.length ? (

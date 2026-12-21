@@ -74,7 +74,7 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
             {SECTIONS.map(([sid, label], i) => (
               <li key={sid}>
                 <a href={`#${sid}`} className="flex gap-2 text-secondary hover:text-ink">
-                  <span className="w-5 shrink-0 font-mono text-[12px] text-muted">{i + 1}</span>
+                  <span className="w-5 shrink-0 text-[13px] font-semibold text-secondary">{i + 1}</span>
                   {label}
                 </a>
               </li>
@@ -97,7 +97,7 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
           </div>
           <p className="eyebrow mt-8">AI Integration Readiness Assessment</p>
           <h1 className="h-display mt-2 text-[34px] md:text-[46px]">{businessName ?? a.host}</h1>
-          <p className="mt-2 font-mono text-[13px] text-secondary">{a.targetUrl}</p>
+          <p className="mt-2 text-[14.5px] text-secondary">{a.targetUrl}</p>
           <dl className="mt-6 grid gap-4 text-[13.5px] sm:grid-cols-4">
             <div>
               <dt className="text-muted">Assessed</dt>
@@ -212,10 +212,10 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
                   <tbody className="divide-y divide-divider">
                     {ops.map((o) => (
                       <tr key={o.id}>
-                        <td className="py-2.5 pr-3 font-mono">{o.rank}</td>
+                        <td className="py-2.5 pr-3 font-semibold tabular-nums">{o.rank}</td>
                         <td className="py-2.5 pr-3 font-semibold text-heading">{o.title}</td>
                         <td className="py-2.5 pr-3"><FeasibilityBadge feasibility={o.feasibility} /></td>
-                        <td className="py-2.5 text-right font-mono tabular-nums">{o.priorityScore ?? "—"}</td>
+                        <td className="py-2.5 text-right font-semibold tabular-nums">{o.priorityScore ?? "—"}</td>
                       </tr>
                     ))}
                   </tbody>

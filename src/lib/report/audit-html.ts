@@ -1,3 +1,5 @@
+import { HOW_WE_ADD_IT } from "./feature-cards";
+import { GROUP_PLAIN, plainBandSummary, plainCertainty, plainDetail, plainItem, SCORE_PLAIN, scoreSentence } from "./plain";
 import type { PublicReport } from "./public";
 
 /**
@@ -22,27 +24,27 @@ export function renderAuditHtml(r: PublicReport, opts: { logoSvg?: string; repor
   const logo = opts.logoSvg ? `<img class="logo" alt="Encircle Technologies" src="data:image/svg+xml;base64,${Buffer.from(opts.logoSvg).toString("base64")}">` : `<strong>Encircle Technologies</strong>`;
   const components = (rd?.components ?? [])
     .map(
-      (c) => `<tr><td><strong>${e(c.label)}</strong><div class="muted">${c.reasons.map(e).join(" ")}</div></td><td class="num">${c.points}/${c.max}</td><td class="barcell"><div class="bar"><span style="width:${Math.round((c.points / c.max) * 100)}%"></span></div></td></tr>`,
+      (c) => `<tr><td><strong>${e(SCORE_PLAIN[c.key]?.label ?? c.label)}</strong><div class="muted">${e(scoreSentence(c))}</div></td><td class="num">${c.points} of ${c.max}</td><td class="barcell"><div class="bar"><span style="width:${Math.round((c.points / c.max) * 100)}%"></span></div></td></tr>`,
     )
     .join("");
   const signals = (rd?.signals ?? [])
     .map(
       (g) =>
-        `<div class="sig"><h4>${e(g.label)}</h4><ul>${g.items
-          .map((i) => `<li class="${i.status}"><span class="dot"></span>${e(i.label)}${i.detail ? ` <span class="muted">(${e(i.detail)})</span>` : ""}${i.certainty && i.certainty !== "confirmed" && i.status === "found" ? ` <span class="muted">· ${e(i.certainty)}</span>` : ""}</li>`)
+        `<div class="sig"><h4>${e(GROUP_PLAIN[g.key] ?? g.label)}</h4><ul>${g.items
+          .map((i) => `<li class="${i.status}"><span class="dot"></span>${e(plainItem(i.label))}${i.detail ? ` <span class="muted">(${e(plainDetail(i.detail))})</span>` : ""}${i.certainty && i.certainty !== "confirmed" && i.status === "found" ? ` <span class="muted">· ${e(plainCertainty(i.certainty))}</span>` : ""}</li>`)
           .join("")}</ul></div>`,
     )
     .join("");
   const cards = r.cards
     .map(
       (c, i) => `<section class="card">
-  <div class="card-head"><span class="idx">${String(i + 1).padStart(2, "0")}</span><div><h3>${e(c.title)}</h3><div class="tags"><span class="tag gold">${e(c.effortLabel)}</span><span class="tag">${e(c.connectionLabel)}</span><span class="tag">${c.source === "ai" ? "AI suggestion · verified" : "Rule-based suggestion · verified"}</span></div></div></div>
+  <div class="card-head"><span class="idx">${i + 1}</span><div><h3>${e(c.title)}</h3><div class="tags"><span class="tag gold">${e(c.effortLabel)}</span><span class="tag">${e(c.connectionLabel)}</span></div></div></div>
   <div class="cols">
     <div><h5>What it does</h5><p>${e(c.whatItDoes)}</p></div>
-    <div><h5>How it plugs in (no rebuild)</h5><p>${e(c.howItPlugsIn)}</p></div>
-    <div><h5>Expected business value</h5><p>${e(c.businessValue)}</p></div>
+    <div><h5>What you gain</h5><p>${e(c.businessValue)}</p></div>
+    <div><h5>How we&rsquo;d add it</h5><p>${e(HOW_WE_ADD_IT[c.connection])}</p></div>
   </div>
-  ${c.basedOn.length ? `<p class="based"><strong>Based on what we found:</strong> ${c.basedOn.map((b) => `“${e(b.text)}”`).join(" · ")}</p>` : ""}
+  ${c.basedOn.length ? `<p class="based"><strong>Why we suggest this:</strong> ${c.basedOn.map((b) => e(b.text)).join(" · ")}</p>` : ""}
 </section>`,
     )
     .join("");
@@ -52,7 +54,7 @@ export function renderAuditHtml(r: PublicReport, opts: { logoSvg?: string; repor
 @page{size:A4;margin:16mm 14mm}
 *{box-sizing:border-box}body{font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#141414;font-size:10.5pt;line-height:1.5;margin:0}
 .logo{height:34px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #eda800;padding-bottom:10px;margin-bottom:18px}
-.eyebrow{font:600 8pt/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8d6500}
+.eyebrow{font:700 8.5pt/1 Inter,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8d6500}
 h1{font-size:22pt;letter-spacing:-.03em;margin:6px 0 2px}h2{font-size:14pt;margin:22px 0 8px;letter-spacing:-.02em}h3{font-size:12pt;margin:0}h4{margin:0 0 6px;font-size:10pt}h5{margin:0 0 3px;font-size:8.5pt;text-transform:uppercase;letter-spacing:.06em;color:#6b7079}
 .muted{color:#6b7079;font-size:9pt}.hero{display:flex;gap:18px;align-items:center;background:#fffaf0;border:1px solid #f3dca0;border-radius:14px;padding:16px 18px}
 .score{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#eda800 ${rd ? rd.score * 3.6 : 0}deg,#efe8d8 0);flex:none}
@@ -72,22 +74,22 @@ table{width:100%;border-collapse:collapse}td{padding:7px 6px;border-bottom:1px s
 <div class="top">${logo}<div class="muted">${e(fmt(r.completedAt ?? r.createdAt))}</div></div>
 <div class="eyebrow">AI Integration Readiness Audit</div>
 <h1>${e(r.businessName ?? r.host)}</h1>
-<div class="muted">${e(r.url)} · ${r.pagesAnalysed} public pages read${r.objectiveLabel ? ` · Objective: ${e(r.objectiveLabel)}` : ""}</div>
+<div class="muted">${e(r.host)} · We read ${r.pagesAnalysed} page${r.pagesAnalysed === 1 ? "" : "s"} of your public website${r.objectiveLabel ? ` · Your goal: ${e(r.objectiveLabel.toLowerCase())}` : ""}</div>
 
-<h2>Integration Readiness Score</h2>
-${rd ? `<div class="hero"><div class="score"><div>${rd.score}</div></div><div><strong style="font-size:13pt">${e(rd.bandLabel)} · ${rd.score}/100</strong><p style="margin:4px 0 0">${e(rd.bandSummary)}</p><p class="muted" style="margin:6px 0 0">How easily AI features can connect through APIs, webhooks or embeddable components without rewriting core systems. Calculated by fixed rules from the signals below (automated check, ${e(rd.version)}).</p></div></div>
+<h2>Your AI readiness score</h2>
+${rd ? `<div class="hero"><div class="score"><div>${rd.score}</div></div><div><strong style="font-size:13pt">${e(rd.bandLabel)} · ${rd.score}/100</strong><p style="margin:4px 0 0">${e(plainBandSummary(rd))}</p><p class="muted" style="margin:6px 0 0">How easily AI features can be added to the website you already have, without a rebuild. Worked out by our software from what we found on your site, never guessed by AI.</p></div></div>
 <table style="margin-top:10px">${components}</table>` : `<p class="muted">The score could not be calculated for this scan.</p>`}
 
-<h2>What we detected on the site</h2>
-<p class="muted" style="margin-top:-4px">Automated checks of public pages only.</p>
+<h2>What we found on your site</h2>
+<p class="muted" style="margin-top:-4px">Checked by our software, on your public pages only.</p>
 <div class="sigs">${signals}</div>
 
-<h2>Recommended AI upgrades</h2>
-${cards || `<p>No AI upgrade met our evidence bar for this site yet. That is a valid result: we only recommend what the evidence supports. Our team can review the site with you.</p>`}
+<h2>AI ideas that fit your website</h2>
+${cards || `<p>We didn&rsquo;t find an AI idea we could back up with what&rsquo;s on your public pages yet. That&rsquo;s an honest result: we only suggest what the evidence supports. Our team can look deeper with you.</p>`}
 
-<div class="cta"><strong>Want to see one of these working on your site?</strong><br>Request a live prototype or an integration walkthrough with the Encircle team${opts.reportUrl ? `: <a href="${e(opts.reportUrl)}">${e(opts.reportUrl)}</a>` : "."}</div>
+<div class="cta"><strong>Want to see one of these working on your site?</strong><br>Ask the Encircle team for a free live demo or walkthrough${opts.reportUrl ? `: <a href="${e(opts.reportUrl)}">${e(opts.reportUrl)}</a>` : "."}</div>
 
-<p class="note">These are likely opportunities based on public pages, not a full audit. We never log in, read back-end systems, code or databases, or access private addresses. Each recommendation is tied to a detected signal or a page we actually read; anything unsupported is dropped.</p>
+<p class="note">These ideas are based only on your public pages, so think of them as a strong starting point, not a full audit. We never log in or change anything on your site. Every idea is tied to something we actually found; anything we couldn&rsquo;t back up was left out.</p>
 ${opts.autoPrint ? `<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},300)})</script>` : ""}
 </body></html>`;
 }

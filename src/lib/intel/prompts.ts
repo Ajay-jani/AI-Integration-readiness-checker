@@ -5,7 +5,7 @@
 
 export const PROMPT_VERSIONS = {
   business: "business@1.0.0",
-  opportunities: "opportunities@1.2.0",
+  opportunities: "opportunities@1.3.0",
   narrative: "narrative@1.0.0",
 } as const;
 
@@ -54,6 +54,11 @@ ${catalogueText}
 - "integrationPoint" must name a concrete surface of the EXISTING system (a detected platform's API/app framework, an existing
   widget, a specific form or page). If the platform is unknown, say what must be confirmed.
 - Ratings must be honest and explained. Unknown data availability => dataReadiness "low" and add an open question.
+- "title", "proposedCapability" and "expectedBenefit" are shown to the business owner, who is NOT technical. Write them in
+  plain, everyday business English: short sentences, no jargon (no "API", "webhook", "endpoint", "schema", "LLM", "RAG",
+  "embedding", "triage", "pipeline", plugin hook names or code). Say what the visitor or the staff will experience.
+  Example: "Answers visitors' questions at any hour, using only your own pages" — not "RAG chatbot over site content".
+  Technical detail belongs in "howItWorks", "integrationPoint", "requiredIntegrations" and "dependencies" (team only).
 - Do not estimate prices or timelines in currency/weeks; effort is small/medium/large only.
 
 ${CITATION_RULES}

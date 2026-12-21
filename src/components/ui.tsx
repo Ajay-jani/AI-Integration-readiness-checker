@@ -57,6 +57,20 @@ export function ButtonLink({ href, children, variant = "primary", size, classNam
   );
 }
 
+/**
+ * Same pill button as ButtonLink, as a plain <a> (file downloads and in-page anchors, which must not go through
+ * the client router). Keeps the orbit outline, so it has the same border as every other button.
+ */
+export function ButtonAnchor({ href, children, variant = "secondary", icon, download, className }: { href: string; children: ReactNode; variant?: ButtonVariant; icon?: ReactNode; download?: boolean; className?: string }) {
+  return (
+    <a href={href} download={download || undefined} className={cx(buttonClass(variant), "gap-2", className)}>
+      {icon}
+      {children}
+      {variant !== "ghost" && <OrbitRing />}
+    </a>
+  );
+}
+
 export function buttonClass(variant: ButtonVariant = "primary", size?: "sm") {
   const v = variant === "primary" ? "btn--ink" : variant === "gold" ? "btn--gold" : variant === "secondary" ? "btn--outline" : "btn--ghost";
   return cx("btn", v, size === "sm" && "btn--sm");
@@ -82,7 +96,7 @@ export function Badge({ tone = "neutral", children, title }: { tone?: Tone; chil
 
 export const CERTAINTY_META: Record<string, { label: string; tone: Tone; help: string }> = {
   confirmed: { label: "Confirmed", tone: "success", help: "Directly observed with decisive or multiple independent signals." },
-  inferred: { label: "Strongly inferred", tone: "info", help: "One strong signal, or implied by a confirmed finding." },
+  inferred: { label: "Likely", tone: "info", help: "One strong signal, or implied by a confirmed finding." },
   possible: { label: "Possible", tone: "warning", help: "Only weak signals — treat as a lead to verify." },
   unknown: { label: "Unknown", tone: "neutral", help: "Not determinable from available evidence." },
   needs_confirmation: { label: "Needs confirmation", tone: "warning", help: "Requires confirmation from the business." },
@@ -98,10 +112,10 @@ export function CertaintyBadge({ certainty }: { certainty: string }) {
 }
 
 export const FEASIBILITY_META: Record<string, { label: string; tone: Tone; short: string }> = {
-  ready: { label: "Ready to implement", tone: "success", short: "Ready" },
-  with_prerequisites: { label: "Implementable with prerequisites", tone: "gold", short: "With prerequisites" },
-  needs_discovery: { label: "Requires additional discovery", tone: "info", short: "Needs discovery" },
-  not_recommended: { label: "Not currently recommended", tone: "neutral", short: "Not recommended" },
+  ready: { label: "Ready now", tone: "success", short: "Ready now" },
+  with_prerequisites: { label: "Needs groundwork first", tone: "gold", short: "Groundwork first" },
+  needs_discovery: { label: "Needs a closer look", tone: "info", short: "Closer look" },
+  not_recommended: { label: "Not recommended yet", tone: "neutral", short: "Not yet" },
 };
 
 export function FeasibilityBadge({ feasibility }: { feasibility: string | null }) {
@@ -130,7 +144,7 @@ export function ScoreBar({ value, label }: { value: number | null; label?: strin
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
         <BarFill value={v} className="h-full rounded-full bg-gradient-to-r from-gold to-[#f28c1e]" />
       </div>
-      <span className="font-mono text-[13px] tabular-nums text-ink">
+      <span className="text-[13px] font-semibold tabular-nums text-ink">
         {value == null ? "—" : v}
         <span className="text-muted">/100</span>
         {label && <span className="sr-only"> {label}</span>}
@@ -152,8 +166,24 @@ export function EvidenceRef({ refId, base = "" }: { refId: string; base?: string
   );
 }
 
-export function EvidenceRefs({ refs, base = "", max = 6 }: { refs: string[]; base?: string; max?: number }) {
+/**
+ * Evidence links. Default: one readable "N sources" link to the first item (the codes are listed on hover), because a
+ * row of E12/E14 codes means nothing to a reader. variant="list" shows every code (full report, for checking).
+ */
+export function EvidenceRefs({ refs, base = "", max = 6, variant = "count" }: { refs: string[]; base?: string; max?: number; variant?: "count" | "list" }) {
   if (!refs?.length) return <span className="text-[12.5px] text-muted">No direct evidence</span>;
+  if (variant === "count") {
+    return (
+      <a
+        href={`${base}#${refs[0]}`}
+        title={`Evidence: ${refs.join(", ")}`}
+        className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-surface-warm px-2.5 py-0.5 text-[12px] font-semibold text-gold-text no-underline hover:border-gold"
+      >
+        <svg aria-hidden viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 014 4l-1 1M9 11.5l-1 1a2.8 2.8 0 01-4-4l1-1" strokeLinecap="round" /></svg>
+        {refs.length} source{refs.length === 1 ? "" : "s"}
+      </a>
+    );
+  }
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       {refs.slice(0, max).map((r) => (

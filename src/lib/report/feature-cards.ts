@@ -31,13 +31,22 @@ export interface FeatureCard {
   effortLabel: string;
   feasibility: string;
   matchesObjective: boolean;
+  /** Why this idea fits, in plain words built from the cited evidence (see friendlyEvidence in public.ts). */
   basedOn: { ref: string; text: string }[];
   /** Plan §5 "clear labels": whether the idea came from an AI model or from Encircle's rule-based analyst. */
   source: "ai" | "rules";
 }
 
-export const CONNECTION_LABEL = { api: "Connects through an API", webhook: "Connects through a webhook", embed: "Embeddable component" } as const;
-export const EFFORT_LABEL = { small: "Quick plug-in", medium: "Moderate integration", large: "Larger project" } as const;
+/** Plain-language labels for visitors (no "API"/"webhook" jargon); the technical detail stays in /admin. */
+export const CONNECTION_LABEL = { api: "Connects to your platform", webhook: "Works in the background", embed: "Added as a widget" } as const;
+export const EFFORT_LABEL = { small: "Quick win", medium: "Some setup", large: "Bigger project" } as const;
+
+/** "How we'd add it", in words a business owner understands. Still says how it connects, without a rebuild (plan §2). */
+export const HOW_WE_ADD_IT = {
+  embed: "We add it as a small widget on your existing pages. Nothing on your current site has to be rebuilt.",
+  api: "We connect it to your website platform behind the scenes. Your site, and the way you manage it, stay the same.",
+  webhook: "We link it to the forms or tools you already use, so it works in the background. Your visitors see no change.",
+} as const;
 const EFFORT_RANK = { small: 0, medium: 1, large: 2 } as const;
 const FEAS_RANK: Record<string, number> = { ready: 0, with_prerequisites: 1, needs_discovery: 2 };
 const MAX_CARDS = 4;
@@ -77,7 +86,7 @@ export function selectFeatureCards(rows: OpportunityRow[], evidenceText: Map<str
   return cards.slice(0, MAX_CARDS);
 }
 
-/** Up to 3 evidence quotes, skipping repeats (the same form or footer often appears on many pages). */
+/** Up to 3 reasons, skipping repeats (the same form or page often backs several refs). */
 function distinctEvidence(refs: string[], evidenceText: Map<string, string>) {
   const seen = new Set<string>();
   const out: { ref: string; text: string }[] = [];

@@ -183,4 +183,4 @@ export const GENERIC_HEADINGS = new RegExp(
   "i",
 );
 
-export const LOCAL_ANALYST_VERSION = "local-analyst@1.0.0";
+export const LOCAL_ANALYST_VERSION = "local-analyst@1.0.1";

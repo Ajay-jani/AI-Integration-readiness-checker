@@ -1,14 +1,19 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
+import { TrashIcon } from "@/components/icons";
+import { OrbitRing } from "@/components/orbit-ring";
 import { buttonClass } from "@/components/ui";
 import { deleteAssessmentAction } from "./actions";
 
 function Submit() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={buttonClass("ghost")} disabled={pending} aria-busy={pending}>
+    // Outlined like every other button (orbit ring), in red because it is destructive.
+    <button type="submit" className={`${buttonClass("secondary")} text-error`} disabled={pending} aria-busy={pending}>
+      <TrashIcon />
       {pending ? "Deleting…" : "Delete"}
+      <OrbitRing />
     </button>
   );
 }

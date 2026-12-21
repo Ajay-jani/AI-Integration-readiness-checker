@@ -53,7 +53,7 @@ export function Hero({ eyebrow, title, description, actions, chips }: { eyebrow:
           </div>
           <ul className="mt-10 flex flex-wrap justify-center gap-2.5 xl:sr-only" aria-label="How the checker works">
             {chips.map((c, i) => (
-              <li key={c} className="pop-in rounded-full border border-line bg-surface/80 px-3.5 py-1.5 font-mono text-[12px] text-secondary shadow-card backdrop-blur" style={{ "--r": i + 4 } as React.CSSProperties}>
+              <li key={c} className="pop-in rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-[13.5px] text-secondary shadow-card backdrop-blur" style={{ "--r": i + 4 } as React.CSSProperties}>
                 <span className="mr-1.5 text-gold-text">{String(i + 1).padStart(2, "0")}</span>
                 {c}
               </li>
