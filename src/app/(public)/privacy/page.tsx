@@ -14,6 +14,7 @@ export default function PrivacyPage() {
         <li>If you choose to share them: your name, email address, the consent wording you agreed to and when.</li>
         <li>A one-way, salted hash of your IP address, used only to limit scans per visitor. We do not store the IP address itself.</li>
       </ul>
+      <p>If you don&rsquo;t share your details, the scan is deleted automatically after 14 days (7 days if the scan failed).</p>
       <h2 className="h-section pt-2 text-[20px]">Why</h2>
       <p>To show your report, email you the full audit (when email delivery is switched on), and, because you agreed to it, to let the Encircle Technologies team contact you about the results and related services.</p>
       <h2 className="h-section pt-2 text-[20px]">AI providers</h2>

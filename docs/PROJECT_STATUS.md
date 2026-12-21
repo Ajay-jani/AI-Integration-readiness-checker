@@ -4,6 +4,16 @@
 3-step flow, an Integration Readiness Score, 3–4 feature cards, lead capture with consent, audit PDF + email, walkthrough
 requests and an admin panel. Requirement-by-requirement status: `docs/PLAN_COMPLIANCE.md`.
 
+## Live on Vercel (staging) — verified 2026-12-21
+- https://ai-integration-readiness-checker.vercel.app · push to `main` on GitHub = automatic production deploy (~1–2 min).
+- Neon free database connected (`DATABASE_URL`). Fix shipped: `outputFileTracingIncludes` ships `drizzle/` migrations
+  with every function (without it every DB call failed with "Can't find meta/_journal.json file").
+- Playwright e2e 2/2 against production, including a real admin sign-in.
+- Free-tier protection: `DAILY_ASSESSMENT_LIMIT=50`, `BROWSER=off` (no Chromium on Hobby), 5 scans/hour/visitor.
+- Housekeeping (`src/lib/pipeline/housekeeping.ts`): public scans without a lead are deleted after 14 days, failed
+  scans after 7; leads and team scans are kept. Admin "Delete" button on each scan (test data, deletion requests).
+- Vercel settings are stored as Secret (not readable back). Hobby keeps runtime logs for 30 minutes only.
+
 ## Verified today
 - `npm run typecheck` ✓ · `npm run lint` ✓ · `npm test` 101/101 ✓ · `npm run eval:detect` 100%/100% (synthetic) ✓ · `next build` ✓
 - Playwright e2e ✓ against a production build (`next start`, fresh PGlite DB): landing → field errors (empty, 127.0.0.1)

@@ -6,6 +6,7 @@ import { ProgressTracker } from "@/components/progress-tracker";
 import { BusinessOverview, FeasibilityDistribution, OpportunityCard, StageNotices, TechnologyTable } from "@/components/report-blocks";
 import { ButtonLink, Callout, Card, EvidenceRefs, formatDate, PageHeader, SectionTitle, Stat, StatusBadge } from "@/components/ui";
 import { getAssessmentView, getProgress } from "@/lib/report/queries";
+import { DeleteScanButton } from "./delete-button";
 
 export default function AssessmentPage({ params }: PageProps<"/admin/scans/[id]">) {
   return (
@@ -46,7 +47,7 @@ async function AssessmentContent({ params }: { params: Promise<{ id: string }> }
   if (a.status === "failed" && !view.pages.length) {
     return (
       <>
-        <PageHeader eyebrow="Assessment failed" title={a.host} />
+        <PageHeader eyebrow="Assessment failed" title={a.host} actions={<DeleteScanButton id={id} />} />
         <Callout tone="error" title="We could not analyse this website">
           {a.error ?? discovery?.message ?? "Unknown error."} Check the address is public and reachable, then start a new assessment.
         </Callout>
@@ -72,6 +73,7 @@ async function AssessmentContent({ params }: { params: Promise<{ id: string }> }
             <ButtonLink href="/admin/new" variant="secondary">
               New assessment
             </ButtonLink>
+            <DeleteScanButton id={id} />
           </>
         }
       />

@@ -10,6 +10,7 @@ import { documentEvidence, MAX_DOCUMENT_CHARS } from "@/lib/sources/documents/ad
 import { OBJECTIVES } from "@/lib/intel/objectives";
 import { rateLimitMessage } from "@/lib/security/rate-limit";
 import { storeEvidence } from "./evidence-store";
+import { pruneOldScans } from "./housekeeping";
 
 export interface CreateAssessmentInput {
   url: string;
@@ -96,7 +97,11 @@ export async function createAssessment(input: CreateAssessmentInput, opts: { dis
     await storeEvidence(db, a.id, src.id, documentEvidence(src.label, doc), true);
   }
 
-  if (opts.dispatch !== false) await dispatch(a.id);
+  if (opts.dispatch !== false) {
+    await dispatch(a.id);
+    // Free-tier housekeeping piggybacks on real traffic (no cron needed); never delays or fails the scan.
+    after(() => pruneOldScans().catch((err) => console.error("[housekeeping]", err)));
+  }
   return a.id;
 }
 
