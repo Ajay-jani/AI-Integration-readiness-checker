@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.4 — 2026-12-21 — admin password follows the hosting settings
+### Fixed
+- Changing `ADMIN_PASSWORD` in Vercel had no effect: the setting was used only to create the first admin, after which
+  the password lived in the database. Now signing in with exactly `ADMIN_EMAIL` + `ADMIN_PASSWORD` from the settings
+  updates the stored password, so the old one stops working (`src/app/admin/login/actions.ts`; constant-time compare
+  `sameSecret` in `src/lib/auth/password.ts`). Verified locally: old password -> change setting -> new works, old rejected.
+
 ## 0.4.3 — 2026-12-21 — one smooth score colour scale everywhere, brand gold titles
 ### Fixed
 - Score colour is one smooth scale, red -> orange -> olive -> green -> deep green, mixed in OKLab between five anchor

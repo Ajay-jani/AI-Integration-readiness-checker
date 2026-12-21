@@ -13,6 +13,8 @@ requests and an admin panel. Requirement-by-requirement status: `docs/PLAN_COMPL
 - Housekeeping (`src/lib/pipeline/housekeeping.ts`): public scans without a lead are deleted after 14 days, failed
   scans after 7; leads and team scans are kept. Admin "Delete" button on each scan (test data, deletion requests).
 - Vercel settings are stored as Secret (not readable back). Hobby keeps runtime logs for 30 minutes only.
+- To change the admin password: edit `ADMIN_PASSWORD` in Vercel (12+ characters), redeploy, then sign in with the new
+  password once. That updates the stored password; the old one stops working.
 
 ## Verified today
 - `npm run typecheck` ✓ · `npm run lint` ✓ · `npm test` 101/101 ✓ · `npm run eval:detect` 100%/100% (synthetic) ✓ · `next build` ✓

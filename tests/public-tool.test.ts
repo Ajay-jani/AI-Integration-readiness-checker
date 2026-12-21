@@ -454,3 +454,12 @@ describe("score colour per number", () => {
     expect(scoreColor(66).stroke).toMatch(/^#[0-9a-f]{6}$/); // hex: works in CSS, PDF and email
   });
 });
+
+describe("sameSecret", () => {
+  it("matches only identical strings, whatever their length", async () => {
+    const { sameSecret } = await import("@/lib/auth/password");
+    expect(sameSecret("abc-123-xyz", "abc-123-xyz")).toBe(true);
+    expect(sameSecret("abc-123-xyz", "abc-123-xyZ")).toBe(false);
+    expect(sameSecret("short", "a-much-longer-secret")).toBe(false);
+  });
+});
