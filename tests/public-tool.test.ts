@@ -439,3 +439,16 @@ describe("score colour scale (PageSpeed-style)", () => {
     expect(scoreLevel(12, 20)).toMatchObject({ word: "Partly there", tone: "warning" });
   });
 });
+
+describe("score colour per number", () => {
+  it("gives every score its own colour, moving from red to green", async () => {
+    const { scoreColor } = await import("@/lib/report/plain");
+    const hue = (n: number) => Number(scoreColor(n).stroke.match(/hsl\(([\d.]+)/)![1]);
+    const all = Array.from({ length: 101 }, (_, n) => scoreColor(n).stroke);
+    expect(new Set(all).size).toBe(101); // every number has its own colour
+    for (let n = 1; n <= 100; n++) expect(hue(n)).toBeGreaterThan(hue(n - 1)); // each step moves toward green
+    expect(hue(10)).toBeLessThan(20); // red
+    expect(hue(66)).toBeGreaterThan(25); expect(hue(66)).toBeLessThan(50); // orange
+    expect(hue(85)).toBeGreaterThan(100); // green
+  });
+});

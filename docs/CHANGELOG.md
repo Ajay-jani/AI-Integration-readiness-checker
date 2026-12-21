@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.2 — 2026-12-21 — score ring colour per number, home page cards, brand gold
+### Changed
+- Title gold is solid logo gold #eda800 (as on encircle-ai "and in yours" and the health checker's `.ec-gold`), not a
+  gradient; "AI" keeps encircle-ai's highlighter stroke. Same gold on the home section titles.
+- Home page below the hero, compact but complete: How it works (3 cards), What you get (4 cards + the example report,
+  whose ring counts up in score colours), Safe by design (dark strip with a "Scan my website" button, replacing the
+  separate closing section). Cards follow the health checker (cream-to-white, #f1dfb5 border, number top-right,
+  icon tile). "What you get" is back in the header.
+- Card hover from encircle-ai, everywhere `card-lift` is used (home, report, admin): lifts 3px, gold edge, soft shadow;
+  icon tiles tilt and warm; arrows nudge. Off under reduced motion.
+- The score ring counts up from 0 and its arc and number take a distinct colour for every value they pass
+  (`scoreColor` in `src/lib/report/plain.ts`): red through orange and amber to green, greener as the score rises;
+  80+ is green, 90+ deep green. Same colour in the score-part bars, admin priority bars, PDF and printable audit.
+- Removed the colour key (0–49 · 50–79 · 80–89 · 90–100) under the score, on screen and in the PDF.
+- The ring is hidden until its count-up starts, so the final value never flashes first; reduced motion and no-JS show
+  the final value and colour at once. Screen-reader label now reads "AI readiness score: N out of 100 (band)".
+
 ## 0.4.1 — 2026-12-21 — traffic-light score, one-screen home page
 ### Changed
 - Score colours read like Google PageSpeed (`SCORE_SCALE` in `src/lib/report/plain.ts`): 0–49 red "Needs groundwork",

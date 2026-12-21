@@ -1,18 +1,33 @@
 import { Aura, HeroGrid, Reveal } from "@/components/motion";
-import { CheckIcon } from "@/components/icons";
+import { ArrowRightIcon, FileIcon, GaugeIcon, GlobeIcon, LayersIcon, PlayIcon, SearchIcon, ShieldIcon, SparkIcon } from "@/components/icons";
+import { ScoreRing } from "@/components/score-ring";
 import { ScanForm } from "./scan-form";
 
 export const metadata = { title: "Free AI Integration Readiness Check" };
 // The scan runs in this function after the redirect (Vercel Hobby allows up to 300 s).
 export const maxDuration = 300;
 
-/** Below the hero: one compact strip (it's a tool, not a landing page). */
+/* Below the hero: three compact sections in the health checker's card style, with encircle-ai's card hover. */
 const STEPS = [
-  { title: "Enter your website", body: "No sign-up needed." },
-  { title: "We check your public pages", body: "Takes about a minute." },
-  { title: "Get your score and AI ideas", body: "On screen, plus a PDF." },
+  { icon: <GlobeIcon size={19} />, title: "Enter your website", body: "Type your web address. Business type and goal are optional. No sign-up." },
+  { icon: <SearchIcon size={19} />, title: "We check your public pages", body: "We see what your site is built with and how visitors use it, in about a minute." },
+  { icon: <FileIcon size={19} />, title: "Get your score and ideas", body: "Your score and 3–4 practical AI ideas on screen, plus a PDF to keep or share." },
 ];
-const TRUST = ["Free", "Public pages only", "We never log in", "We never change anything"];
+
+const DELIVERABLES = [
+  { icon: <GaugeIcon size={19} />, title: "A score out of 100", body: "How easy it is to add AI to the site you already have." },
+  { icon: <LayersIcon size={19} />, title: "What your site runs on", body: "Platform, chat, search and forms, found automatically." },
+  { icon: <SparkIcon size={19} />, title: "3–4 AI ideas that fit", body: "What each does, what you gain, how we'd add it." },
+  { icon: <PlayIcon size={19} />, title: "A free demo", body: "One click, and our team shows an idea on your site." },
+];
+
+const EXAMPLE_IDEAS = [
+  { title: "Skin-type & routine shopping assistant", effort: "Quick win" },
+  { title: "Product & order help chat", effort: "Quick win" },
+  { title: "Richer product details for search", effort: "Some setup" },
+];
+
+const NEVER = ["Log in or look behind a login", "Read your back end, code or database", "Change anything on your site", "Reach private or internal addresses"];
 
 export default function LandingPage() {
   return (
@@ -30,7 +45,7 @@ export default function LandingPage() {
           Free AI Integration Readiness Check
         </Reveal>
         <Reveal as="h1" r={1} className="h-display hero-title mx-auto max-w-[1000px]">
-          See which <span className="brand-gold">AI</span> upgrades your website can add <span className="brand-gold brand-gold--plain">— without a rebuild</span>
+          See which <span className="brand-gold brand-gold--mark">AI</span> upgrades your website can add <span className="brand-gold">— without a rebuild</span>
         </Reveal>
         <Reveal as="p" r={2} className="mx-auto mt-5 max-w-[620px] text-[16.5px] leading-relaxed text-secondary md:text-[18px]">
           We check your public pages, see what your site is built with, and suggest practical AI features that work with what you already have.
@@ -40,28 +55,100 @@ export default function LandingPage() {
         </Reveal>
       </section>
 
-      <section id="how" className="scroll-mt-32 pb-6" aria-labelledby="how-title">
-        <h2 id="how-title" className="sr-only">
-          How it works
-        </h2>
-        <ol className="mx-auto grid max-w-4xl gap-3 md:grid-cols-3">
+      {/* 1. How it works */}
+      <section id="how" className="scroll-mt-32 pb-14" aria-labelledby="how-title">
+        <Reveal className="mb-7 text-center">
+          <p className="eyebrow mb-2">How it works</p>
+          <h2 id="how-title" className="h-display text-[28px] md:text-[36px]">
+            Three steps, <span className="brand-gold">about a minute</span>
+          </h2>
+        </Reveal>
+        <ol className="mx-auto grid max-w-5xl gap-5 md:grid-cols-3">
           {STEPS.map((st, i) => (
-            <Reveal as="li" key={st.title} r={i} className="flex items-center gap-3.5 rounded-[18px] border border-line bg-surface/80 px-4 py-3.5 backdrop-blur">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold text-[15px] font-bold text-brand-ink">{i + 1}</span>
-              <span>
-                <span className="block text-[15.5px] font-semibold text-heading">{st.title}</span>
-                <span className="block text-[14px] text-secondary">{st.body}</span>
+            <Reveal as="li" key={st.title} r={i} className="ec-card card-lift p-5 md:p-6">
+              <span aria-hidden className="ec-num">
+                0{i + 1}
               </span>
+              <span className="ec-tile ec-icon">{st.icon}</span>
+              <h3 className="mt-5 text-[18px] font-bold tracking-[-0.01em] text-heading">{st.title}</h3>
+              <p className="mt-2 text-[15px] leading-[1.55] text-secondary">{st.body}</p>
             </Reveal>
           ))}
         </ol>
-        <Reveal as="ul" r={3} className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[14px] text-secondary" aria-label="Safe by design">
-          {TRUST.map((t) => (
-            <li key={t} className="flex items-center gap-1.5">
-              <CheckIcon size={16} strokeWidth={2.4} className="text-success" />
-              {t}
-            </li>
-          ))}
+      </section>
+
+      {/* 2. What you get: four compact cards + a real-looking example (its ring counts up in score colours) */}
+      <section id="what" className="scroll-mt-32 pb-14" aria-labelledby="what-title">
+        <div className="mx-auto grid max-w-5xl items-stretch gap-6 lg:grid-cols-[1fr_1fr]">
+          <div>
+            <Reveal className="mb-6">
+              <p className="eyebrow mb-2">What you get</p>
+              <h2 id="what-title" className="h-display text-[28px] md:text-[36px]">
+                A free report in <span className="brand-gold">plain English</span>
+              </h2>
+              <p className="mt-2.5 max-w-md text-[16px] leading-relaxed text-secondary">No jargon. Every idea is based on something we actually found on your site.</p>
+            </Reveal>
+            <ul className="grid grid-cols-2 gap-3 sm:gap-4">
+              {DELIVERABLES.map((d, i) => (
+                <Reveal as="li" key={d.title} r={i} className="ec-card card-lift p-4 sm:p-5">
+                  <span className="ec-tile ec-icon">{d.icon}</span>
+                  <h3 className="mt-3.5 text-[15px] font-bold tracking-[-0.01em] text-heading sm:mt-4 sm:text-[16px]">{d.title}</h3>
+                  <p className="mt-1.5 text-[14px] leading-[1.5] text-secondary sm:text-[14.5px]">{d.body}</p>
+                </Reveal>
+              ))}
+            </ul>
+          </div>
+          <Reveal r={2} className="panel-warm card-lift aura-host relative flex flex-col overflow-hidden p-6 md:p-7">
+            <Aura opacity={0.35} />
+            <p className="eyebrow-pill self-start">Example report</p>
+            <div className="mt-5 flex items-center gap-5">
+              <ScoreRing score={76} size={112} label="Example AI readiness score" />
+              <div>
+                <p className="text-[18px] font-bold text-heading">Moderate readiness</p>
+                <p className="mt-1 text-[14.5px] leading-relaxed text-secondary">A skincare shop on Shopify, with standard search and product pages.</p>
+              </div>
+            </div>
+            <p className="mt-6 text-[14px] font-semibold text-heading">AI ideas that fit</p>
+            <ul className="mt-2.5 space-y-2.5">
+              {EXAMPLE_IDEAS.map((t, i) => (
+                <li key={t.title} className="flex items-center gap-3 rounded-[16px] border border-line bg-white/90 px-4 py-3 text-[14.5px] font-semibold text-heading transition-[border-color,transform] duration-300 hover:translate-x-1 hover:border-[rgba(237,168,0,0.55)]">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold text-[13px] text-brand-ink">{i + 1}</span>
+                  <span className="min-w-0">{t.title}</span>
+                  <span className={`ml-auto shrink-0 rounded-full px-2.5 py-0.5 text-[12.5px] font-semibold ${t.effort === "Quick win" ? "bg-success-soft text-success" : "bg-gold-wash text-gold-text"}`}>{t.effort}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-auto pt-5 text-[13px] text-secondary">Example only. Your report is based on your own website.</p>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 3. Safe by design + one way back to the form (replaces the separate closing call to action) */}
+      <section className="pb-10" aria-labelledby="never-title">
+        <Reveal className="panel-dark aura-host relative mx-auto max-w-5xl overflow-hidden p-6 md:p-8">
+          <Aura opacity={0.3} />
+          <div className="grid gap-6 md:grid-cols-[1fr_1.25fr] md:items-center">
+            <div>
+              <p className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.07em] text-gold">
+                <ShieldIcon size={17} /> Safe by design
+              </p>
+              <h2 id="never-title" className="h-display mt-3 text-[26px] text-white md:text-[32px]">
+                A passive scan of <span className="brand-gold">public pages</span>
+              </h2>
+              <p className="mt-2.5 text-[15px] leading-relaxed text-[#d9d4ca]">Findings are likely opportunities, not a full audit.</p>
+              <a href="#scan" className="btn btn--gold group mt-5">
+                Scan my website <ArrowRightIcon size={16} className="ec-arrow group-hover:translate-x-1" />
+              </a>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {NEVER.map((n) => (
+                <li key={n} className="flex items-start gap-2.5 rounded-[16px] border border-white/10 bg-white/5 px-4 py-3 text-[14px] leading-snug text-[#ece7dd] transition-colors duration-300 hover:border-[rgba(237,168,0,0.5)]">
+                  <span aria-hidden className="mt-px font-bold text-gold">✕</span>
+                  We never {n.charAt(0).toLowerCase() + n.slice(1)}
+                </li>
+              ))}
+            </ul>
+          </div>
         </Reveal>
       </section>
     </>

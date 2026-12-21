@@ -110,6 +110,30 @@ export const SCORE_SCALE: (ScoreScale & { min: number })[] = [
   { min: 0, key: "low", range: "0–49", label: "Needs groundwork", heading: "Needs groundwork", color: "#e5484d", text: "#b42318", soft: "#fdecec",
     summary: "AI can still help, but a few basics would make it much easier to add, such as clearer page structure and confirmed access to your platform." },
 ];
+/**
+ * A distinct colour for every score from 0 to 100, for the ring as it counts up and for the bars.
+ * Hue climbs from red to green; inside each band it moves step by step, so 41 and 47 differ, and 80+ is clearly
+ * green. `text` is a darker shade of the same hue for the number, so it stays readable on the light background.
+ */
+const HUE_STOPS: [score: number, hue: number, light: number][] = [
+  [0, 0, 47], [49, 20, 49], // red -> red-orange
+  [50, 26, 49], [79, 44, 47], // orange -> amber
+  [80, 108, 40], [89, 138, 38], // yellow-green -> green
+  [90, 145, 34], [100, 152, 28], // green -> deep green
+];
+export function scoreColor(score: number): { stroke: string; text: string } {
+  const n = Math.max(0, Math.min(100, Math.round(score)));
+  let i = 0;
+  while (i < HUE_STOPS.length - 2 && n > HUE_STOPS[i + 1][0]) i++;
+  const [a, ha, la] = HUE_STOPS[i];
+  const [b, hb, lb] = HUE_STOPS[i + 1];
+  const k = b === a ? 0 : (n - a) / (b - a);
+  // one decimal, so every number gets its own shade (whole degrees would repeat in the narrow red range)
+  const hue = (ha + (hb - ha) * k).toFixed(1);
+  const light = la + (lb - la) * k;
+  return { stroke: `hsl(${hue} 82% ${light.toFixed(1)}%)`, text: `hsl(${hue} 85% ${Math.max(22, light - 16).toFixed(1)}%)` };
+}
+
 export function scoreScale(score: number): ScoreScale {
   return SCORE_SCALE.find((s) => score >= s.min) ?? SCORE_SCALE[SCORE_SCALE.length - 1];
 }

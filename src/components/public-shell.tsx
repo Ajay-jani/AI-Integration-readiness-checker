@@ -24,6 +24,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
           <nav aria-label="Primary" className="ml-auto flex min-w-0 items-center gap-1">
             {[
               { href: "/#how", label: "How it works" },
+              { href: "/#what", label: "What you get" },
             ].map((l) => (
               <Link key={l.href} href={l.href} className="nav-link hidden md:inline-flex">
                 <span className="nav-roll">

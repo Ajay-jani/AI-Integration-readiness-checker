@@ -34,7 +34,7 @@ test("visitor scans a site, unlocks the report and requests a walkthrough", asyn
 
   // Step 2: score preview + lead form
   await expect(page.getByRole("heading", { name: /Where should we send your report\?|Unlock your full report/ })).toBeVisible({ timeout: 220_000 });
-  await expect(page.getByRole("img", { name: /Integration Readiness Score: \d+ out of 100/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /AI readiness score: \d+ out of 100/ })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/lead-step.png`, fullPage: true });
   await page.getByRole("button", { name: "Show my report" }).click();
   await expect(page.getByText(/Please tick the box/)).toBeVisible();

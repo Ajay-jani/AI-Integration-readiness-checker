@@ -9,7 +9,7 @@ import type React from "react";
 import { ArrowRightIcon, BoltIcon, ChatIcon, CheckIcon, DownloadIcon, GaugeIcon, LayersIcon, SearchIcon, SparkIcon } from "@/components/icons";
 import { Badge, ButtonAnchor, ButtonLink, cx } from "@/components/ui";
 import { HOW_WE_ADD_IT, type FeatureCard } from "@/lib/report/feature-cards";
-import { GROUP_PLAIN, plainDetail, plainItem, platformPhrase, SCORE_PLAIN, SCORE_SCALE, scoreLevel, scoreScale } from "@/lib/report/plain";
+import { GROUP_PLAIN, plainDetail, plainItem, platformPhrase, SCORE_PLAIN, scoreColor, scoreLevel, scoreScale } from "@/lib/report/plain";
 import { getPublicReport, type PublicReport } from "@/lib/report/public";
 import { getProgress } from "@/lib/report/queries";
 import type { Readiness } from "@/lib/scoring/readiness";
@@ -241,7 +241,6 @@ function AtAGlance({ r, readiness, platform }: { r: PublicReport; readiness: Rea
         <div className="flex flex-col items-center text-center">
           <ScoreRing score={readiness.score} size={176} label="AI readiness score" />
           <p className="mt-2 text-[13.5px] font-semibold text-secondary">AI readiness score</p>
-          <ScoreLegend score={readiness.score} />
         </div>
         <div>
           <h2 id="glance-title" className="h-display text-[26px] md:text-[32px]" style={{ color: scoreScale(readiness.score).text }}>
@@ -267,21 +266,6 @@ function AtAGlance({ r, readiness, platform }: { r: PublicReport; readiness: Rea
         </div>
       </div>
     </Reveal>
-  );
-}
-
-/** PageSpeed-style key under the score, so the colours explain themselves. The visitor's own band is bold. */
-function ScoreLegend({ score }: { score: number }) {
-  const mine = scoreScale(score).key;
-  return (
-    <ul className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[12px] text-secondary" aria-label="Score colours">
-      {[...SCORE_SCALE].reverse().map((s) => (
-        <li key={s.key} className={cx("flex items-center gap-1.5", s.key === mine && "font-bold text-heading")}>
-          <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />
-          {s.range}
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -326,7 +310,7 @@ function ScoreSection({ readiness }: { readiness: Readiness }) {
                   </div>
                 </div>
                 <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
-                  <BarFill value={Math.round((c.points / c.max) * 100)} className="h-full rounded-full" color={scoreScale(Math.round((c.points / c.max) * 100)).color} />
+                  <BarFill value={Math.round((c.points / c.max) * 100)} className="h-full rounded-full" color={scoreColor(Math.round((c.points / c.max) * 100)).stroke} />
                 </div>
                 <p className="mt-2.5 text-[15px] leading-relaxed text-ink">{plain?.[lv.key] ?? c.reasons.join(" ")}</p>
                 {plain && c.reasons.length > 0 && (
@@ -362,7 +346,7 @@ function SignalsSection({ readiness }: { readiness: Readiness }) {
         {readiness.signals.map((g, i) => (
           <Reveal key={g.key} r={i} className="card-lift rounded-[var(--radius-lg)] border border-line bg-surface p-5 shadow-card">
             <h3 className="flex items-center gap-2 text-[15.5px] font-semibold text-heading">
-              <span className="text-gold-text">{GROUP_ICON[g.key]}</span>
+              <span className="ec-tile ec-icon h-8 w-8 rounded-[10px]">{GROUP_ICON[g.key]}</span>
               {GROUP_PLAIN[g.key] ?? g.label}
             </h3>
             <ul className="mt-3.5 space-y-2.5">

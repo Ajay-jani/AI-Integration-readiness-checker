@@ -1,5 +1,5 @@
 import { HOW_WE_ADD_IT } from "./feature-cards";
-import { GROUP_PLAIN, scoreScale, plainCertainty, plainDetail, plainItem, SCORE_PLAIN, scoreSentence } from "./plain";
+import { GROUP_PLAIN, scoreColor, scoreScale, plainCertainty, plainDetail, plainItem, SCORE_PLAIN, scoreSentence } from "./plain";
 import type { PublicReport } from "./public";
 
 /**
@@ -57,7 +57,7 @@ export function renderAuditHtml(r: PublicReport, opts: { logoSvg?: string; repor
 .eyebrow{font:700 8.5pt/1 Inter,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8d6500}
 h1{font-size:22pt;letter-spacing:-.03em;margin:6px 0 2px}h2{font-size:14pt;margin:22px 0 8px;letter-spacing:-.02em}h3{font-size:12pt;margin:0}h4{margin:0 0 6px;font-size:10pt}h5{margin:0 0 3px;font-size:8.5pt;text-transform:uppercase;letter-spacing:.06em;color:#6b7079}
 .muted{color:#6b7079;font-size:9pt}.hero{display:flex;gap:18px;align-items:center;background:#fffaf0;border:1px solid #f3dca0;border-radius:14px;padding:16px 18px}
-.score{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(${rd ? scoreScale(rd.score).color : "#eda800"} ${rd ? rd.score * 3.6 : 0}deg,#efe8d8 0);flex:none}
+.score{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(${rd ? scoreColor(rd.score).stroke : "#eda800"} ${rd ? rd.score * 3.6 : 0}deg,#efe8d8 0);flex:none}
 .score div{width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:22pt}
 table{width:100%;border-collapse:collapse}td{padding:7px 6px;border-bottom:1px solid #ebe6da;vertical-align:top}.num{white-space:nowrap;font-weight:700;width:52px}.barcell{width:110px}
 .bar{height:6px;background:#efe8d8;border-radius:9px;overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:#eda800}

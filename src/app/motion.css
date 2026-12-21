@@ -196,22 +196,16 @@
   }
   @media (min-width: 1080px) and (max-width: 1599.98px) { .h-display.hero-title { font-size: clamp(34px, 3.6vw, 54px); } }
   @media (max-width: 575.98px) { .h-display.hero-title { font-size: 30px; } }
-  /* Brand gold words in the hero title (reference: .v3 .v5h-title em): gold-to-sunset gradient text that
-     slowly shifts, plus a highlighter stroke that sweeps in once. Low contrast at small sizes: big titles only. */
-  .brand-gold {
-    color: transparent;
-    background:
-      linear-gradient(100deg, #eda800, #f28c1e 35%, #e8613c 60%, #eda800) 0 0 / 220% 100%,
-      linear-gradient(90deg, rgba(249, 178, 51, 0.35), rgba(242, 140, 30, 0.35)) no-repeat 0 88% / 0% 30%;
-    -webkit-background-clip: text, border-box;
-    background-clip: text, border-box;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-    animation: brand-gold-shift 6s 1.4s ease-in-out infinite alternate, brand-gold-mark 0.9s 1.3s var(--ease) forwards;
+  /* Brand gold words in titles: solid logo gold #eda800, as on encircle-ai ("and in yours") and the health checker
+     (.ec-gold). Big headings only: on the light background it is below AA contrast for body-size text. */
+  .brand-gold { color: #eda800; }
+  /* "AI" in the hero also gets encircle-ai's highlighter stroke, sweeping in once */
+  .brand-gold--mark {
+    padding: 0 0.04em;
+    background: linear-gradient(90deg, rgba(249, 178, 51, 0.32), rgba(242, 140, 30, 0.32)) no-repeat 0 88% / 0% 30%;
+    animation: brand-gold-mark 0.9s 1.1s var(--ease) forwards;
   }
-  .brand-gold--plain { background-size: 220% 100%, 0% 0%; animation-name: brand-gold-shift; animation-duration: 6s; animation-delay: 1.4s; }
-  @keyframes brand-gold-shift { from { background-position: 0 0, 0 88%; } to { background-position: 100% 0, 0 88%; } }
-  @keyframes brand-gold-mark { to { background-size: 220% 100%, 100% 30%; } }
+  @keyframes brand-gold-mark { to { background-size: 100% 30%; } }
 
   /* Gold accent words in headings. #b37800 = 3.75:1 on white (AA for large text); the reference's #eda800 is 2.1:1. */
   .text-accent { color: var(--accent-text); }
@@ -366,12 +360,29 @@
   .panel-dark { border-radius: 28px; background: #0c0c0c; color: #f3efe8; }
 
   /* ---------------- Cards: lift + gold edge on hover ---------------- */
+  /* Card hover from encircle-ai (.v4-cs-card, .v4-ind): lifts 3px, gold edge, soft shadow; its icon tile tilts and
+     warms (.v3-ai-tile) and an arrow nudges right. */
   .card-lift { transition: transform 0.35s var(--ease), border-color 0.35s, box-shadow 0.35s; }
   .card-lift:hover {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
     border-color: rgba(237, 168, 0, 0.55);
-    box-shadow: 0 28px 50px -34px rgba(237, 168, 0, 0.55);
+    box-shadow: 0 22px 44px -32px rgba(15, 23, 42, 0.4);
   }
+  .ec-icon { transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.35s, border-color 0.35s, color 0.35s; }
+  .card-lift:hover .ec-icon { transform: rotate(-6deg) scale(1.06); background-color: #fff1cc; border-color: #f1e2b8; color: #a87600; }
+  .ec-arrow { transition: transform 0.35s var(--ease); }
+  .card-lift:hover .ec-arrow { transform: translateX(4px); }
+
+  /* Feature card, as on the health checker: warm cream-to-white, soft gold border, small number top-right */
+  .ec-card {
+    position: relative;
+    border-radius: 20px;
+    border: 1px solid #f1dfb5;
+    background: linear-gradient(to bottom, #fffaf0, #fff);
+    box-shadow: 0 1px 2px rgba(60, 40, 0, 0.05), 0 20px 40px -28px rgba(60, 40, 0, 0.35);
+  }
+  .ec-num { position: absolute; top: 20px; right: 24px; font-family: var(--font-mono); font-size: 12px; color: var(--brand-gold-text); }
+  .ec-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid #f1dfb5; background: #fff; color: var(--brand-gold-text); }
 
   /* ---------------- Reveal: rises out of a soft blur when scrolled into view (stagger with --r) ---------------- */
   .motion-js [data-reveal] {
@@ -416,7 +427,9 @@
   .typing::after { content: "▍"; margin-left: 2px; color: var(--brand-gold); animation: blink 1s steps(1) infinite; }
 
   /* Score dial: arc sweeps from empty to its value on load */
-  .score-ring-arc { animation: ring-fill 1.4s 0.2s var(--ease) both; }
+  /* Score dial: hidden until its count-up starts, so the final value never flashes first (JS: score-ring.tsx). */
+  .motion-js .score-ring:not(.is-live) .score-ring-arc,
+  .motion-js .score-ring:not(.is-live) .score-ring-num { opacity: 0; }
   /* Locked report preview behind the lead step */
   .locked-card { filter: blur(5px); user-select: none; pointer-events: none; }
 
@@ -435,7 +448,6 @@
 @keyframes chip-float { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
 @keyframes scan { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 @keyframes tick { 0% { transform: scale(0.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
-@keyframes ring-fill { from { stroke-dashoffset: var(--ring-c); } to { stroke-dashoffset: var(--ring-off); } }
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes pop { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
 
@@ -446,8 +458,9 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-gold { animation: none !important; background-size: 220% 100%, 100% 30%; }
-  .brand-gold--plain { background-size: 220% 100%, 0% 0%; }
+  .brand-gold--mark { animation: none !important; background-size: 100% 30%; }
+  .card-lift, .card-lift .ec-icon, .card-lift .ec-arrow { transition: none !important; }
+  .card-lift:hover, .card-lift:hover .ec-icon, .card-lift:hover .ec-arrow { transform: none !important; }
   .motion-js [data-reveal] { opacity: 1 !important; translate: none !important; filter: none !important; }
   .motion-js .bar-fill:not(.is-in) { width: var(--w); }
   .btn-orbit, .hero-grid i, .hero-rings, .hero-rings *, .hero-chip, .aura span { animation: none !important; }
