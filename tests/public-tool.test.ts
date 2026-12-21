@@ -430,3 +430,12 @@ describe("friendlyEvidence / pageName", () => {
     expect(scoreLevel(0, 20).word).toBe("Not found");
   });
 });
+
+describe("score colour scale (PageSpeed-style)", () => {
+  it("uses red below 50, orange 50–79, green 80–89 and deep green from 90", async () => {
+    const { scoreScale, scoreLevel } = await import("@/lib/report/plain");
+    expect([0, 49, 50, 79, 80, 89, 90, 100].map((n) => scoreScale(n).key)).toEqual(["low", "low", "moderate", "moderate", "good", "good", "very_good", "very_good"]);
+    expect(scoreLevel(14, 30)).toMatchObject({ word: "Low", tone: "error", key: "partial" }); // 47%: red bar, honest sentence
+    expect(scoreLevel(12, 20)).toMatchObject({ word: "Partly there", tone: "warning" });
+  });
+});

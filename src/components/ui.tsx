@@ -3,6 +3,7 @@ import type React from "react";
 import type { ReactNode } from "react";
 import { BarFill, CountUp, Reveal } from "./motion";
 import { OrbitRing } from "./orbit-ring";
+import { scoreScale } from "@/lib/report/plain";
 
 /** Shared UI primitives. One version of each component, token-based styling only. */
 
@@ -142,7 +143,7 @@ export function ScoreBar({ value, label }: { value: number | null; label?: strin
   return (
     <div className="flex items-center gap-3">
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
-        <BarFill value={v} className="h-full rounded-full bg-gradient-to-r from-gold to-[#f28c1e]" />
+        <BarFill value={v} className="h-full rounded-full" color={scoreScale(v).color} />
       </div>
       <span className="text-[13px] font-semibold tabular-nums text-ink">
         {value == null ? "—" : v}

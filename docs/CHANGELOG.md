@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.1 — 2026-12-21 — traffic-light score, one-screen home page
+### Changed
+- Score colours read like Google PageSpeed (`SCORE_SCALE` in `src/lib/report/plain.ts`): 0–49 red "Needs groundwork",
+  50–79 orange "Moderate", 80–89 green "Good", 90–100 deep green "Very good". Used by the score ring, the score-part
+  bars and their status words, admin priority bars, the PDF, the printable audit and the emails; a colour key sits
+  under the score. Display only: the score itself and `readiness@1.0.0` are unchanged.
+- Home page is a tool, not a landing page: the hero with the scan form is unchanged; "How it works", "What you get",
+  "Safe by design" and the closing call to action are replaced by one compact strip (3 steps + trust line).
+  "What you get" is removed from the header.
+- Home title matches encircle-ai.vercel.app: Inter 800, -0.045em letter spacing, 1.04 line height, same sizes per
+  screen width (66 / 54 / 30px caps), and the brand gold-to-sunset gradient on "AI" (with the highlighter stroke) and
+  on "without a rebuild". Gradient animation stops under reduced motion.
+
 ## 0.4.0 — 2026-12-21 — plain-language report, readable UI, admin clean-up
 ### Changed (visitor-facing)
 - Every visitor screen, the PDF and the printable audit use plain business English (`src/lib/report/plain.ts`):

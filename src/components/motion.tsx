@@ -94,14 +94,14 @@ export function CountUp({ value, suffix = "" }: { value: number; suffix?: string
 }
 
 /** Score bar fill that grows to its width when first visible. */
-export function BarFill({ value, className }: { value: number; className?: string }) {
+export function BarFill({ value, className, color }: { value: number; className?: string; color?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     return onceInView(el, () => el.classList.add("is-in"));
   }, []);
-  return <div ref={ref} className={`bar-fill ${className ?? ""}`} style={{ "--w": `${value}%` } as React.CSSProperties} />;
+  return <div ref={ref} className={`bar-fill ${className ?? ""}`} style={{ "--w": `${value}%`, ...(color ? { background: color } : {}) } as React.CSSProperties} />;
 }
 
 /** Two blurred gold glows that drift only while on screen (reference: .v3-aura, paused off-screen). */

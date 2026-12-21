@@ -187,6 +187,32 @@
     background: linear-gradient(transparent 64%, rgba(237, 168, 0, 0.28) 0) no-repeat 0 0 / 0% 100%;
     animation: mark-in 1s 0.6s var(--ease) forwards;
   }
+  /* Hero title, matched to encircle-ai.vercel.app (.v3 .v5h-title): Inter 800, -0.045em, 1.04 line height. */
+  .h-display.hero-title {
+    font-size: clamp(34px, 4.1vw, 66px);
+    letter-spacing: -0.045em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  @media (min-width: 1080px) and (max-width: 1599.98px) { .h-display.hero-title { font-size: clamp(34px, 3.6vw, 54px); } }
+  @media (max-width: 575.98px) { .h-display.hero-title { font-size: 30px; } }
+  /* Brand gold words in the hero title (reference: .v3 .v5h-title em): gold-to-sunset gradient text that
+     slowly shifts, plus a highlighter stroke that sweeps in once. Low contrast at small sizes: big titles only. */
+  .brand-gold {
+    color: transparent;
+    background:
+      linear-gradient(100deg, #eda800, #f28c1e 35%, #e8613c 60%, #eda800) 0 0 / 220% 100%,
+      linear-gradient(90deg, rgba(249, 178, 51, 0.35), rgba(242, 140, 30, 0.35)) no-repeat 0 88% / 0% 30%;
+    -webkit-background-clip: text, border-box;
+    background-clip: text, border-box;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    animation: brand-gold-shift 6s 1.4s ease-in-out infinite alternate, brand-gold-mark 0.9s 1.3s var(--ease) forwards;
+  }
+  .brand-gold--plain { background-size: 220% 100%, 0% 0%; animation-name: brand-gold-shift; animation-duration: 6s; animation-delay: 1.4s; }
+  @keyframes brand-gold-shift { from { background-position: 0 0, 0 88%; } to { background-position: 100% 0, 0 88%; } }
+  @keyframes brand-gold-mark { to { background-size: 220% 100%, 100% 30%; } }
+
   /* Gold accent words in headings. #b37800 = 3.75:1 on white (AA for large text); the reference's #eda800 is 2.1:1. */
   .text-accent { color: var(--accent-text); }
 
@@ -420,6 +446,8 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
+  .brand-gold { animation: none !important; background-size: 220% 100%, 100% 30%; }
+  .brand-gold--plain { background-size: 220% 100%, 0% 0%; }
   .motion-js [data-reveal] { opacity: 1 !important; translate: none !important; filter: none !important; }
   .motion-js .bar-fill:not(.is-in) { width: var(--w); }
   .btn-orbit, .hero-grid i, .hero-rings, .hero-rings *, .hero-chip, .aura span { animation: none !important; }

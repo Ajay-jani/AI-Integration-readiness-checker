@@ -1,5 +1,5 @@
 import { HOW_WE_ADD_IT } from "./feature-cards";
-import { GROUP_PLAIN, plainBandSummary, plainCertainty, plainDetail, plainItem, SCORE_PLAIN, scoreLevel, scoreSentence } from "./plain";
+import { GROUP_PLAIN, plainCertainty, plainDetail, plainItem, SCORE_PLAIN, SCORE_SCALE, scoreLevel, scoreScale, scoreSentence } from "./plain";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 import type { PublicReport } from "./public";
 
@@ -102,16 +102,23 @@ class Writer {
   }
 }
 
+/** "#e5484d" -> pdf-lib colour */
+function hex(h: string): RGB {
+  const n = parseInt(h.slice(1), 16);
+  return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+}
+
 function scoreRing(w: Writer, cx: number, cy: number, r: number, score: number) {
+  const ring = hex(scoreScale(score).color); // red / orange / green, like the on-screen score
   w.page.drawCircle({ x: cx, y: cy, size: r, borderColor: C.track, borderWidth: 9 });
   const t = Math.max(0, Math.min(100, score)) / 100;
-  if (t >= 0.999) w.page.drawCircle({ x: cx, y: cy, size: r, borderColor: C.gold, borderWidth: 9 });
+  if (t >= 0.999) w.page.drawCircle({ x: cx, y: cy, size: r, borderColor: ring, borderWidth: 9 });
   else if (t > 0) {
     // SVG path coordinates: origin at the centre, y grows downwards; start at 12 o'clock, clockwise.
     const a = t * 2 * Math.PI;
     const ex = r * Math.sin(a);
     const ey = -r * Math.cos(a);
-    w.page.drawSvgPath(`M 0 ${-r} A ${r} ${r} 0 ${t > 0.5 ? 1 : 0} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}`, { x: cx, y: cy, borderColor: C.gold, borderWidth: 9 });
+    w.page.drawSvgPath(`M 0 ${-r} A ${r} ${r} 0 ${t > 0.5 ? 1 : 0} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}`, { x: cx, y: cy, borderColor: ring, borderWidth: 9 });
   }
   const s = String(score);
   w.page.drawText(s, { x: cx - w.bold.widthOfTextAtSize(s, 26) / 2, y: cy - 6, size: 26, font: w.bold, color: C.ink });
@@ -149,8 +156,9 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
     w.y = top - 18;
     const tx = M + 124;
     const tw = W - 140;
-    w.text(`${rd.bandLabel} · ${rd.score}/100`, { x: tx, width: tw, size: 13, font: w.bold, color: C.ink, gap: 2 });
-    w.text(plainBandSummary(rd), { x: tx, width: tw, size: 9.5, gap: 4 });
+    w.text(`${scoreScale(rd.score).heading} · ${rd.score}/100`, { x: tx, width: tw, size: 13, font: w.bold, color: hex(scoreScale(rd.score).text), gap: 2 });
+    w.text(scoreScale(rd.score).summary, { x: tx, width: tw, size: 9.5, gap: 4 });
+    w.text(SCORE_SCALE.slice().reverse().map((x) => `${x.range} ${x.label}`).join("  ·  "), { x: tx, width: tw, size: 7.5, color: C.muted, gap: 3 });
     w.text("How easily AI features can be added to the website you already have, without a rebuild. Worked out from what we found on your site, never guessed by AI.", { x: tx, width: tw, size: 8, color: C.muted });
     w.y = top - boxH - 14;
     for (const c of rd.components) {
@@ -161,7 +169,7 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
       w.page.drawText(pts, { x: M + W - w.bold.widthOfTextAtSize(pts, 10), y: w.y - 10, size: 10, font: w.bold, color: C.ink });
       w.y -= 16;
       w.page.drawRectangle({ x: M, y: w.y - 4, width: W, height: 4, color: C.track });
-      w.page.drawRectangle({ x: M, y: w.y - 4, width: (W * c.points) / c.max, height: 4, color: C.gold });
+      w.page.drawRectangle({ x: M, y: w.y - 4, width: (W * c.points) / c.max, height: 4, color: hex(scoreScale(Math.round((c.points / c.max) * 100)).color) });
       w.y -= 10;
       w.text(scoreSentence(c), { size: 9, color: C.body, gap: 6 });
     }

@@ -9,7 +9,7 @@ import type React from "react";
 import { ArrowRightIcon, BoltIcon, ChatIcon, CheckIcon, DownloadIcon, GaugeIcon, LayersIcon, SearchIcon, SparkIcon } from "@/components/icons";
 import { Badge, ButtonAnchor, ButtonLink, cx } from "@/components/ui";
 import { HOW_WE_ADD_IT, type FeatureCard } from "@/lib/report/feature-cards";
-import { GROUP_PLAIN, plainBandSummary, plainDetail, plainItem, platformPhrase, SCORE_PLAIN, scoreLevel } from "@/lib/report/plain";
+import { GROUP_PLAIN, plainDetail, plainItem, platformPhrase, SCORE_PLAIN, SCORE_SCALE, scoreLevel, scoreScale } from "@/lib/report/plain";
 import { getPublicReport, type PublicReport } from "@/lib/report/public";
 import { getProgress } from "@/lib/report/queries";
 import type { Readiness } from "@/lib/scoring/readiness";
@@ -125,8 +125,10 @@ function LeadStep({ r, readiness }: { r: PublicReport; readiness: Readiness }) {
             <ScoreRing score={readiness.score} />
             <div>
               <p className="eyebrow">Your AI readiness score</p>
-              <p className="h-section mt-1 text-[24px]">{readiness.bandLabel}</p>
-              <p className="mt-2 text-[14.5px] text-secondary">{plainBandSummary(readiness)}</p>
+              <p className="h-section mt-1 text-[24px]" style={{ color: scoreScale(readiness.score).text }}>
+                {scoreScale(readiness.score).heading}
+              </p>
+              <p className="mt-2 text-[14.5px] text-secondary">{scoreScale(readiness.score).summary}</p>
               {platform && (
                 <p className="mt-3 text-[14px]">
                   Your website runs on: <strong className="text-heading">{platformPhrase(platform)}</strong>
@@ -239,12 +241,13 @@ function AtAGlance({ r, readiness, platform }: { r: PublicReport; readiness: Rea
         <div className="flex flex-col items-center text-center">
           <ScoreRing score={readiness.score} size={176} label="AI readiness score" />
           <p className="mt-2 text-[13.5px] font-semibold text-secondary">AI readiness score</p>
+          <ScoreLegend score={readiness.score} />
         </div>
         <div>
-          <h2 id="glance-title" className="h-display text-[26px] md:text-[32px]">
-            {readiness.bandLabel}
+          <h2 id="glance-title" className="h-display text-[26px] md:text-[32px]" style={{ color: scoreScale(readiness.score).text }}>
+            {scoreScale(readiness.score).heading}
           </h2>
-          <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink">{plainBandSummary(readiness)}</p>
+          <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink">{scoreScale(readiness.score).summary}</p>
           <dl className="mt-6 grid gap-3 sm:grid-cols-3">
             {facts.map((f) => (
               <div key={f.label} className="rounded-[18px] border border-[#f0dfb4] bg-white/80 p-4">
@@ -264,6 +267,21 @@ function AtAGlance({ r, readiness, platform }: { r: PublicReport; readiness: Rea
         </div>
       </div>
     </Reveal>
+  );
+}
+
+/** PageSpeed-style key under the score, so the colours explain themselves. The visitor's own band is bold. */
+function ScoreLegend({ score }: { score: number }) {
+  const mine = scoreScale(score).key;
+  return (
+    <ul className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[12px] text-secondary" aria-label="Score colours">
+      {[...SCORE_SCALE].reverse().map((s) => (
+        <li key={s.key} className={cx("flex items-center gap-1.5", s.key === mine && "font-bold text-heading")}>
+          <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />
+          {s.range}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -308,7 +326,7 @@ function ScoreSection({ readiness }: { readiness: Readiness }) {
                   </div>
                 </div>
                 <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
-                  <BarFill value={Math.round((c.points / c.max) * 100)} className="h-full rounded-full bg-gradient-to-r from-gold to-[#f28c1e]" />
+                  <BarFill value={Math.round((c.points / c.max) * 100)} className="h-full rounded-full" color={scoreScale(Math.round((c.points / c.max) * 100)).color} />
                 </div>
                 <p className="mt-2.5 text-[15px] leading-relaxed text-ink">{plain?.[lv.key] ?? c.reasons.join(" ")}</p>
                 {plain && c.reasons.length > 0 && (

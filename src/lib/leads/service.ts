@@ -1,4 +1,5 @@
 import "server-only";
+import { scoreScale } from "@/lib/report/plain";
 import { eq } from "drizzle-orm";
 import { env } from "@/lib/config/env";
 import { getDb } from "@/lib/db/client";
@@ -97,7 +98,7 @@ function cardsList(r: PublicReport): string {
 }
 
 function visitorBody(r: PublicReport, name: string, link: string | undefined, hasPdf: boolean): string {
-  const score = r.readiness ? `<p style="font-size:15px">Integration Readiness Score: <strong style="font-size:22px">${r.readiness.score}/100</strong> (${esc(r.readiness.bandLabel)})</p>` : "";
+  const score = r.readiness ? `<p style="font-size:15px">Your AI readiness score: <strong style="font-size:22px;color:${scoreScale(r.readiness.score).text}">${r.readiness.score}/100</strong> (${esc(scoreScale(r.readiness.score).heading)})</p>` : "";
   return `<p>Hi ${esc(name)},</p><p>Thanks for scanning <strong>${esc(r.host)}</strong>. ${hasPdf ? "Your full audit is attached as a PDF." : "Your full audit is ready to view and save as a PDF from the link below."}</p>
 ${score}${r.cards.length ? `<p><strong>Recommended AI upgrades</strong></p><ul style="padding-left:18px">${cardsList(r)}</ul>` : ""}
 ${link ? `<p><a href="${esc(link)}" style="display:inline-block;background:#eda800;color:#141414;padding:10px 18px;border-radius:99px;text-decoration:none;font-weight:600">View your report</a></p>` : ""}
@@ -109,7 +110,7 @@ function visitorText(r: PublicReport, name: string, link: string | undefined, ha
   return [
     `Hi ${name},`,
     `Thanks for scanning ${r.host}. ${hasPdf ? "Your full audit is attached as a PDF." : "Your full audit is ready at the link below."}`,
-    r.readiness ? `Integration Readiness Score: ${r.readiness.score}/100 (${r.readiness.bandLabel})` : "",
+    r.readiness ? `Your AI readiness score: ${r.readiness.score}/100 (${scoreScale(r.readiness.score).heading})` : "",
     ...r.cards.map((c, i) => `${i + 1}. ${c.title} — ${c.effortLabel}, ${c.connectionLabel}`),
     link ? `View your report: ${link}` : "",
     "These are likely opportunities based on public pages, not a full audit.",
@@ -120,7 +121,7 @@ function visitorText(r: PublicReport, name: string, link: string | undefined, ha
 
 function teamBody(r: PublicReport, name: string, email: string, link: string | undefined): string {
   return `<p><strong>${esc(name)}</strong> &lt;${esc(email)}&gt;</p>
-<p>Scanned: ${esc(r.url)}<br>Score: <strong>${r.readiness?.score ?? "–"}/100</strong> ${r.readiness ? `(${esc(r.readiness.bandLabel)})` : ""}${r.objectiveLabel ? `<br>Objective: ${esc(r.objectiveLabel)}` : ""}${r.businessType ? `<br>Business type: ${esc(r.businessType)}` : ""}</p>
+<p>Scanned: ${esc(r.url)}<br>Score: <strong>${r.readiness?.score ?? "–"}/100</strong> ${r.readiness ? `(${esc(scoreScale(r.readiness.score).heading)})` : ""}${r.objectiveLabel ? `<br>Objective: ${esc(r.objectiveLabel)}` : ""}${r.businessType ? `<br>Business type: ${esc(r.businessType)}` : ""}</p>
 ${r.cards.length ? `<ul style="padding-left:18px">${cardsList(r)}</ul>` : "<p>No feature cards met the evidence bar.</p>"}
 ${link ? `<p><a href="${esc(link)}">Open the visitor report</a></p>` : ""}<p>Full technical report: admin panel → Scans.</p>`;
 }

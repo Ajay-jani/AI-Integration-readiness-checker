@@ -38,11 +38,17 @@ export const SCORE_PLAIN: Record<string, { label: string; strong: string; partia
   },
 };
 
+/**
+ * Status of one score part. Word and colour follow the same red/orange/green scale as the score and the bars
+ * (percentage of the part's points); the sentence uses its own cut-offs so "found some" is never called "none".
+ */
 export function scoreLevel(points: number, max: number) {
-  const ratio = max ? points / max : 0;
-  if (ratio >= 0.75) return { word: "Strong", tone: "success" as const, key: "strong" as const };
-  if (ratio >= 0.35) return { word: "Partly there", tone: "gold" as const, key: "partial" as const };
-  return { word: ratio > 0 ? "Limited" : "Not found", tone: "neutral" as const, key: "none" as const };
+  const pct = max ? Math.round((points / max) * 100) : 0;
+  const scale = scoreScale(pct).key;
+  const word = pct === 0 ? "Not found" : scale === "very_good" ? "Strong" : scale === "good" ? "Good" : scale === "moderate" ? "Partly there" : "Low";
+  const tone = scale === "low" ? ("error" as const) : scale === "moderate" ? ("warning" as const) : ("success" as const);
+  const key = pct >= 80 ? ("strong" as const) : pct >= 35 ? ("partial" as const) : ("none" as const);
+  return { word, tone, key };
 }
 
 /** One plain sentence for a score part (falls back to the rule's own reason for an unknown key). */
@@ -79,10 +85,31 @@ export function platformPhrase(item: { label: string; certainty?: string } | und
   return item.label;
 }
 
-/** The one-line verdict under the score, in everyday words (the band itself is set by readiness.ts). */
-const BAND_PLAIN: Record<string, string> = {
-  high: "Most AI ideas can be added quickly, using tools your website already supports.",
-  moderate: "Several AI ideas can be added now. Some need a little preparation first.",
-  groundwork: "AI can still help, but a few basics would make it much easier to add, such as clearer page structure and confirmed access to your platform.",
-};
-export const plainBandSummary = (r: { band?: string; bandSummary: string }) => (r.band && BAND_PLAIN[r.band]) || r.bandSummary;
+/**
+ * Colour scale for the 0–100 readiness score, read like Google PageSpeed: red is low, green is high.
+ * Display only: the score itself is computed by readiness.ts. Used by the ring, the bars, the PDF and emails.
+ */
+export interface ScoreScale {
+  key: "low" | "moderate" | "good" | "very_good";
+  range: string;
+  label: string;
+  heading: string;
+  summary: string;
+  /** fill colour (ring, bars) and a darker text colour that passes AA contrast on white */
+  color: string;
+  text: string;
+  soft: string;
+}
+export const SCORE_SCALE: (ScoreScale & { min: number })[] = [
+  { min: 90, key: "very_good", range: "90–100", label: "Very good", heading: "Very good readiness", color: "#0c8a4a", text: "#0b6b3a", soft: "#e3f6ea",
+    summary: "Your website is very well set up for AI. Most ideas can be added quickly, using tools it already supports." },
+  { min: 80, key: "good", range: "80–89", label: "Good", heading: "Good readiness", color: "#2fbf71", text: "#1e7a4a", soft: "#e6f5ec",
+    summary: "Your website is well set up for AI. Most ideas can be added with little change." },
+  { min: 50, key: "moderate", range: "50–79", label: "Moderate", heading: "Moderate readiness", color: "#f28c1e", text: "#9a4f00", soft: "#fdf0e1",
+    summary: "Several AI ideas can be added now. Some need a little preparation first." },
+  { min: 0, key: "low", range: "0–49", label: "Needs groundwork", heading: "Needs groundwork", color: "#e5484d", text: "#b42318", soft: "#fdecec",
+    summary: "AI can still help, but a few basics would make it much easier to add, such as clearer page structure and confirmed access to your platform." },
+];
+export function scoreScale(score: number): ScoreScale {
+  return SCORE_SCALE.find((s) => score >= s.min) ?? SCORE_SCALE[SCORE_SCALE.length - 1];
+}
