@@ -1,0 +1,123 @@
+import ipaddr from "ipaddr.js";
+import { lookup as dnsLookup } from "node:dns/promises";
+
+/**
+ * SSRF protection. Every outbound URL is checked here, and the safe-fetch dispatcher
+ * re-checks the IP actually being connected to (defeats DNS rebinding).
+ */
+
+export class BlockedUrlError extends Error {
+  constructor(
+    message: string,
+    public readonly code:
+      | "invalid_url"
+      | "protocol"
+      | "credentials"
+      | "port"
+      | "hostname"
+      | "private_ip"
+      | "dns_failure",
+  ) {
+    super(message);
+    this.name = "BlockedUrlError";
+  }
+}
+
+const ALLOWED_PROTOCOLS = new Set(["http:", "https:"]);
+const ALLOWED_PORTS = new Set(["", "80", "443"]);
+const BLOCKED_HOST_SUFFIXES = [".localhost", ".local", ".internal", ".intranet", ".lan", ".home.arpa", ".corp"];
+const BLOCKED_HOSTS = new Set(["localhost", "metadata.google.internal", "metadata", "instance-data"]);
+
+/** Only globally routable unicast addresses are allowed. */
+export function isPublicIp(address: string): boolean {
+  if (!ipaddr.isValid(address)) return false;
+  let ip = ipaddr.parse(address);
+  // Unwrap IPv4-mapped IPv6 (::ffff:10.0.0.1) so it is judged as IPv4.
+  if (ip.kind() === "ipv6" && (ip as ipaddr.IPv6).isIPv4MappedAddress()) {
+    ip = (ip as ipaddr.IPv6).toIPv4Address();
+  }
+  const range = ip.range();
+  if (range !== "unicast") return false; // private, loopback, linkLocal, uniqueLocal, carrierGradeNat, reserved, multicast...
+  if (ip.kind() === "ipv4") {
+    const [a, b] = (ip as ipaddr.IPv4).octets;
+    // Extra IPv4 ranges ipaddr.js reports as unicast but that are not public.
+    if (a === 0) return false;
+    if (a === 192 && b === 0) return false; // 192.0.0.0/24 IETF + 192.0.2.0/24 TEST-NET-1
+    if (a === 198 && (b === 18 || b === 19)) return false; // benchmarking
+  } else {
+    const parts = (ip as ipaddr.IPv6).parts;
+    if (parts[0] === 0x2001 && parts[1] === 0x0db8) return false; // documentation
+    if (parts[0] === 0x0064 && parts[1] === 0xff9b) return false; // NAT64 can reach internal IPv4
+  }
+  return true;
+}
+
+export interface ValidatedUrl {
+  url: URL;
+  addresses: string[];
+}
+
+/** Normalises user input like "example.com" to https://example.com/ and checks the syntax-level rules. */
+export function parseTargetUrl(input: string): URL {
+  const trimmed = input.trim();
+  if (!trimmed || trimmed.length > 2048) throw new BlockedUrlError("URL is empty or too long.", "invalid_url");
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  let url: URL;
+  try {
+    url = new URL(withScheme);
+  } catch {
+    throw new BlockedUrlError("That does not look like a valid web address.", "invalid_url");
+  }
+  assertUrlShape(url);
+  url.hash = "";
+  return url;
+}
+
+export function assertUrlShape(url: URL): void {
+  if (!ALLOWED_PROTOCOLS.has(url.protocol)) {
+    throw new BlockedUrlError("Only http and https addresses can be analysed.", "protocol");
+  }
+  if (url.username || url.password) {
+    throw new BlockedUrlError("Addresses with embedded credentials are not allowed.", "credentials");
+  }
+  if (!ALLOWED_PORTS.has(url.port)) {
+    throw new BlockedUrlError("Only standard web ports (80/443) are allowed.", "port");
+  }
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  if (!host || BLOCKED_HOSTS.has(host) || BLOCKED_HOST_SUFFIXES.some((s) => host.endsWith(s))) {
+    throw new BlockedUrlError("Internal or local hostnames are not allowed.", "hostname");
+  }
+  const bare = host.startsWith("[") ? host.slice(1, -1) : host;
+  if (ipaddr.isValid(bare)) {
+    if (!isPublicIp(bare)) throw new BlockedUrlError("Private or reserved IP addresses are not allowed.", "private_ip");
+  } else if (!host.includes(".")) {
+    throw new BlockedUrlError("Single-label hostnames are not allowed.", "hostname");
+  } else if (/^\d+$/.test(host.split(".").pop() ?? "")) {
+    // Numeric TLD => some odd IP notation (e.g. 0x7f.1) — refuse rather than guess.
+    throw new BlockedUrlError("Unusual numeric hostnames are not allowed.", "hostname");
+  }
+}
+
+export type Resolver = (hostname: string) => Promise<string[]>;
+
+const defaultResolver: Resolver = async (hostname) => {
+  const records = await dnsLookup(hostname, { all: true, verbatim: true });
+  return records.map((r) => r.address);
+};
+
+/** Full check: shape + DNS. Every resolved address must be public (one bad record = reject). */
+export async function validateOutboundUrl(url: URL, resolve: Resolver = defaultResolver): Promise<ValidatedUrl> {
+  assertUrlShape(url);
+  const host = url.hostname.startsWith("[") ? url.hostname.slice(1, -1) : url.hostname;
+  if (ipaddr.isValid(host)) return { url, addresses: [host] };
+  let addresses: string[];
+  try {
+    addresses = await resolve(host);
+  } catch {
+    throw new BlockedUrlError(`Could not resolve ${host}.`, "dns_failure");
+  }
+  if (addresses.length === 0) throw new BlockedUrlError(`No DNS records for ${host}.`, "dns_failure");
+  const bad = addresses.find((a) => !isPublicIp(a));
+  if (bad) throw new BlockedUrlError(`${host} resolves to a non-public address.`, "private_ip");
+  return { url, addresses };
+}

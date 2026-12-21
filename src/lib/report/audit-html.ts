@@ -1,0 +1,93 @@
+import type { PublicReport } from "./public";
+
+/**
+ * The full audit as one self-contained HTML document (inline CSS, logo inlined). Used for the PDF (Playwright
+ * page.pdf with all network requests blocked) and as the printable fallback when no browser is available.
+ * All values that come from the scanned website are escaped: website text is untrusted.
+ */
+export function escapeHtml(v: unknown): string {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const fmt = (d: Date | null) => (d ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(d)) : "");
+
+export function renderAuditHtml(r: PublicReport, opts: { logoSvg?: string; reportUrl?: string; autoPrint?: boolean } = {}): string {
+  const e = escapeHtml;
+  const rd = r.readiness;
+  const logo = opts.logoSvg ? `<img class="logo" alt="Encircle Technologies" src="data:image/svg+xml;base64,${Buffer.from(opts.logoSvg).toString("base64")}">` : `<strong>Encircle Technologies</strong>`;
+  const components = (rd?.components ?? [])
+    .map(
+      (c) => `<tr><td><strong>${e(c.label)}</strong><div class="muted">${c.reasons.map(e).join(" ")}</div></td><td class="num">${c.points}/${c.max}</td><td class="barcell"><div class="bar"><span style="width:${Math.round((c.points / c.max) * 100)}%"></span></div></td></tr>`,
+    )
+    .join("");
+  const signals = (rd?.signals ?? [])
+    .map(
+      (g) =>
+        `<div class="sig"><h4>${e(g.label)}</h4><ul>${g.items
+          .map((i) => `<li class="${i.status}"><span class="dot"></span>${e(i.label)}${i.detail ? ` <span class="muted">(${e(i.detail)})</span>` : ""}${i.certainty && i.certainty !== "confirmed" && i.status === "found" ? ` <span class="muted">· ${e(i.certainty)}</span>` : ""}</li>`)
+          .join("")}</ul></div>`,
+    )
+    .join("");
+  const cards = r.cards
+    .map(
+      (c, i) => `<section class="card">
+  <div class="card-head"><span class="idx">${String(i + 1).padStart(2, "0")}</span><div><h3>${e(c.title)}</h3><div class="tags"><span class="tag gold">${e(c.effortLabel)}</span><span class="tag">${e(c.connectionLabel)}</span><span class="tag">${c.source === "ai" ? "AI suggestion · verified" : "Rule-based suggestion · verified"}</span></div></div></div>
+  <div class="cols">
+    <div><h5>What it does</h5><p>${e(c.whatItDoes)}</p></div>
+    <div><h5>How it plugs in (no rebuild)</h5><p>${e(c.howItPlugsIn)}</p></div>
+    <div><h5>Expected business value</h5><p>${e(c.businessValue)}</p></div>
+  </div>
+  ${c.basedOn.length ? `<p class="based"><strong>Based on what we found:</strong> ${c.basedOn.map((b) => `“${e(b.text)}”`).join(" · ")}</p>` : ""}
+</section>`,
+    )
+    .join("");
+
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>AI Integration Readiness — ${e(r.host)}</title>
+<style>
+@page{size:A4;margin:16mm 14mm}
+*{box-sizing:border-box}body{font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#141414;font-size:10.5pt;line-height:1.5;margin:0}
+.logo{height:34px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #eda800;padding-bottom:10px;margin-bottom:18px}
+.eyebrow{font:600 8pt/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8d6500}
+h1{font-size:22pt;letter-spacing:-.03em;margin:6px 0 2px}h2{font-size:14pt;margin:22px 0 8px;letter-spacing:-.02em}h3{font-size:12pt;margin:0}h4{margin:0 0 6px;font-size:10pt}h5{margin:0 0 3px;font-size:8.5pt;text-transform:uppercase;letter-spacing:.06em;color:#6b7079}
+.muted{color:#6b7079;font-size:9pt}.hero{display:flex;gap:18px;align-items:center;background:#fffaf0;border:1px solid #f3dca0;border-radius:14px;padding:16px 18px}
+.score{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#eda800 ${rd ? rd.score * 3.6 : 0}deg,#efe8d8 0);flex:none}
+.score div{width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:22pt}
+table{width:100%;border-collapse:collapse}td{padding:7px 6px;border-bottom:1px solid #ebe6da;vertical-align:top}.num{white-space:nowrap;font-weight:700;width:52px}.barcell{width:110px}
+.bar{height:6px;background:#efe8d8;border-radius:9px;overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:#eda800}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sig{border:1px solid #ebe6da;border-radius:10px;padding:10px 12px}.sig ul{list-style:none;margin:0;padding:0}.sig li{margin:3px 0}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:#2fbf71}.not_found .dot{background:#c9c4b8}.not_found{color:#6b7079}
+.card{border:1px solid #ebe6da;border-radius:12px;padding:12px 14px;margin:10px 0;break-inside:avoid}.card-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.idx{font:700 9pt ui-monospace,Menlo,monospace;background:#eda800;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;flex:none}
+.tags{margin-top:4px}.tag{display:inline-block;font-size:8pt;border:1px solid #e6dfcf;border-radius:99px;padding:1px 8px;margin-right:4px}.tag.gold{background:#fff6dc;border-color:#f3dca0}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.cols p{margin:0}.based{font-size:8.5pt;color:#4b5058;margin:8px 0 0}
+.cta{margin-top:18px;background:#141414;color:#f3efe8;border-radius:14px;padding:14px 18px}.cta a{color:#eda800}
+.note{font-size:8.5pt;color:#6b7079;margin-top:16px;border-top:1px solid #ebe6da;padding-top:10px}
+@media screen{body{max-width:860px;margin:24px auto;padding:0 20px}}
+</style></head><body>
+<div class="top">${logo}<div class="muted">${e(fmt(r.completedAt ?? r.createdAt))}</div></div>
+<div class="eyebrow">AI Integration Readiness Audit</div>
+<h1>${e(r.businessName ?? r.host)}</h1>
+<div class="muted">${e(r.url)} · ${r.pagesAnalysed} public pages read${r.objectiveLabel ? ` · Objective: ${e(r.objectiveLabel)}` : ""}</div>
+
+<h2>Integration Readiness Score</h2>
+${rd ? `<div class="hero"><div class="score"><div>${rd.score}</div></div><div><strong style="font-size:13pt">${e(rd.bandLabel)} · ${rd.score}/100</strong><p style="margin:4px 0 0">${e(rd.bandSummary)}</p><p class="muted" style="margin:6px 0 0">How easily AI features can connect through APIs, webhooks or embeddable components without rewriting core systems. Calculated by fixed rules from the signals below (automated check, ${e(rd.version)}).</p></div></div>
+<table style="margin-top:10px">${components}</table>` : `<p class="muted">The score could not be calculated for this scan.</p>`}
+
+<h2>What we detected on the site</h2>
+<p class="muted" style="margin-top:-4px">Automated checks of public pages only.</p>
+<div class="sigs">${signals}</div>
+
+<h2>Recommended AI upgrades</h2>
+${cards || `<p>No AI upgrade met our evidence bar for this site yet. That is a valid result: we only recommend what the evidence supports. Our team can review the site with you.</p>`}
+
+<div class="cta"><strong>Want to see one of these working on your site?</strong><br>Request a live prototype or an integration walkthrough with the Encircle team${opts.reportUrl ? `: <a href="${e(opts.reportUrl)}">${e(opts.reportUrl)}</a>` : "."}</div>
+
+<p class="note">These are likely opportunities based on public pages, not a full audit. We never log in, read back-end systems, code or databases, or access private addresses. Each recommendation is tied to a detected signal or a page we actually read; anything unsupported is dropped.</p>
+${opts.autoPrint ? `<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},300)})</script>` : ""}
+</body></html>`;
+}

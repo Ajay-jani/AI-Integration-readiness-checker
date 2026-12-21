@@ -1,0 +1,153 @@
+@import "tailwindcss";
+@import "./motion.css";
+
+/*
+ * Encircle design tokens — extracted from the reference site's CSS (see docs/DESIGN_REFERENCE_ANALYSIS.md).
+ * Components use these semantic tokens only; no raw hex values in components.
+ */
+:root {
+  /* Brand */
+  --brand-gold: #eda800;          /* logo gold — fills, bars, accents (not for text on white) */
+  --brand-gold-hover: #d49600;
+  --brand-gold-text: #8d6500;     /* gold for text/links: 5.3:1 on white (AA) */
+  --brand-gold-soft: #fde7a6;
+  --brand-gold-wash: #fff6dc;
+  --brand-ink: #1a1a1a;           /* logo dark */
+
+  /* Surfaces */
+  --bg: #fbf9f4;                  /* warm canvas (between #ffffff and #fffaf0) */
+  --surface: #ffffff;
+  --surface-warm: #fffaf0;
+  --surface-sunken: #f6f2e9;
+  --surface-inverse: #141414;
+
+  /* Text */
+  --text: #0f0f10;
+  --text-heading: #141414;
+  --text-secondary: #4b5058;
+  --text-muted: #6b7079;          /* 4.8:1 on white */
+  --text-inverse: #f3efe8;
+
+  /* Lines */
+  --border: #e6dfcf;              /* warm border */
+  --border-strong: #d9dbe0;
+  --divider: #ebe6da;
+
+  /* Status (text colours meet AA on their soft backgrounds) */
+  --success: #1e7a4a;  --success-soft: #e6f5ec;  --success-fill: #2fbf71;
+  --warning: #9a4f00;  --warning-soft: #fdf0e1;  --warning-fill: #f28c1e;
+  --error: #a11d16;    --error-soft: #fbe9e7;    --error-fill: #c8241b;
+  --info: #3f4650;     --info-soft: #eef0f3;     --info-fill: #6b7079;
+
+  --focus-ring: #8d6500;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-card: 0 1px 2px rgba(20, 20, 20, 0.04), 0 4px 16px rgba(20, 20, 20, 0.04);
+}
+
+@theme inline {
+  --color-gold: var(--brand-gold);
+  --color-gold-hover: var(--brand-gold-hover);
+  --color-gold-text: var(--brand-gold-text);
+  --color-gold-soft: var(--brand-gold-soft);
+  --color-gold-wash: var(--brand-gold-wash);
+  --color-brand-ink: var(--brand-ink);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-warm: var(--surface-warm);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-ink: var(--text);
+  --color-heading: var(--text-heading);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-inverse: var(--text-inverse);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-divider: var(--divider);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-fill: var(--success-fill);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-fill: var(--warning-fill);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-error-fill: var(--error-fill);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-fill: var(--info-fill);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --shadow-card: var(--shadow-card);
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-inter), system-ui, sans-serif;
+  --font-nav: var(--font-figtree), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+/* Layered so Tailwind utilities (e.g. text-white on a link button) always win over these defaults. */
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  a { color: inherit; }
+}
+
+@layer components {
+  /* Display headings: Encircle's tight, heavy headline style. */
+  .h-display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    color: var(--text-heading);
+  }
+  .h-section {
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--text-heading);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brand-gold-text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Print: the full report is designed to be saved as PDF from the browser. */
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+  html, body { background: #fff !important; font-size: 11pt; }
+  .no-print { display: none !important; }
+  .print-break { break-before: page; }
+  .avoid-break { break-inside: avoid; }
+  a[href^="#"] { text-decoration: none; }
+  .shadow-card { box-shadow: none !important; }
+}

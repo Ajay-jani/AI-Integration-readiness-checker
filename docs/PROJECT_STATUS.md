@@ -1,0 +1,40 @@
+# Project status — 2026-12-21
+
+**Milestone:** the plan document ("Encircle AI Tool Plan") is implemented: a public lead-generation tool with a guided
+3-step flow, an Integration Readiness Score, 3–4 feature cards, lead capture with consent, audit PDF + email, walkthrough
+requests and an admin panel. Requirement-by-requirement status: `docs/PLAN_COMPLIANCE.md`.
+
+## Verified today
+- `npm run typecheck` ✓ · `npm run lint` ✓ · `npm test` 101/101 ✓ · `npm run eval:detect` 100%/100% (synthetic) ✓ · `next build` ✓
+- Playwright e2e ✓ against a production build (`next start`, fresh PGlite DB): landing → field errors (empty, 127.0.0.1)
+  → real scan of encircle-ai.vercel.app → score preview → consent required → report → walkthrough request → printable
+  audit → mobile 390 px without horizontal scroll; admin: wrong password rejected, sign-in, leads table.
+- Audit PDF generated with local Chrome (`BROWSER_CHANNEL=chrome`): valid 255 KB PDF.
+
+## Not verified
+- Email delivery (paused by choice) · Docker image build (Docker daemon was off) · JS rendering on a real
+  client-rendered site · Gemini Flash under normal load (it was overloaded during testing; the chain covered it) · Supabase + Vercel deployment · real-site accuracy benchmark.
+
+## Run locally
+```
+cp .env.example .env.local      # works as-is: no AI key needed
+npm install
+npm run dev                      # http://localhost:3000 (public tool) · /admin (team)
+```
+Local admin sign-in: set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ chars) in `.env.local`, restart, sign in at `/admin`.
+Local PDF: `BROWSER_CHANNEL=chrome` uses your installed Chrome.
+
+## Production — all free (Vercel Hobby + Neon free + free AI chain; email paused)
+1. Push the code to a private GitHub repository.
+2. vercel.com → Add New → Project → import the repository → Deploy.
+3. Project → Storage → Create Database → Neon (free) → connect to the project. This sets `DATABASE_URL`.
+4. Project → Settings → Environment Variables → paste the contents of `.env.local` (without `BROWSER_CHANNEL`).
+   Needed: `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`; optional: `GEMINI_API_KEY`, `OPENROUTER_API_KEY`,
+   `GROQ_API_KEY` (any subset; none = rule-based analyst), SMTP lines (empty = email paused).
+5. Redeploy. Tables are created on the first request. Sign in at `/admin/login` with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+
+On Vercel free there is no Chromium: the PDF is built in pure JavaScript and JS-built sites are read without rendering.
+Vercel's Hobby plan is meant for non-commercial use; move to Pro (or Docker on any host) if Vercel asks.
+
+## Production — Docker (adds Chromium: browser-printed PDF + JS rendering)
+Fill `.env` from `.env.example` (+ `POSTGRES_PASSWORD`) → `docker compose up -d --build`, behind an HTTPS reverse proxy.

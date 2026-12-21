@@ -1,0 +1,135 @@
+# Changelog
+
+## 0.3.4 — 2026-12-21 — newer free Gemini models, settings can't crash the site
+### Changed
+- Gemini chain: `gemini-4-hydrogen` first, then `GEMINI_FALLBACK_MODELS` = gemini-4-helium, gemini-3.5-flash,
+  gemini-3.5-flash-lite, gemini-3.1-flash-lite (each has its own free quota on the same key). `GEMINI_LITE_MODEL` is
+  replaced by `GEMINI_FALLBACK_MODELS`, and the chain step `gemini-lite` by `gemini-fallbacks` (old name still accepted).
+  Tested with a free key: Hydrogen and the 3.x Flash models were overloaded (503), Helium answered, gemini-4-neon is
+  paid only.
+- An invalid setting (e.g. an `ADMIN_PASSWORD` shorter than 12 characters) is now ignored with a warning instead of
+  crashing every page. The warning shows in `check:setup` and, while no admin exists, on the admin sign-in form. This
+  was the cause of the admin errors.
+- Over-long model text is trimmed to the schema's limits instead of rejecting the whole answer
+  (`src/lib/llm/clip.ts`). Gemini 4 Helium's 650-character rationale used to throw away 4 good ideas.
+- `.env.example` documents Claude as the optional paid last AI step before the rule-based analyst.
+
+## 0.3.3 — 2026-12-21 — live free keys verified
+### Changed
+- Prompt `opportunities@1.2.0`: aims for 3–4 evidence-backed ideas in different categories, quick plug-ins first
+  (plan §2). The rule against padding is unchanged.
+- If fewer than 3 AI ideas pass verification, rule-based ideas for other categories are added, labelled "Rule-based
+  suggestion", and dropped from "not recommended". The tool never pads without evidence.
+- Gemini defaults are `gemini-3.5-flash`, then `gemini-3.5-flash-lite,gemini-3.1-flash-lite` (the old `-latest` aliases
+  return 404 for new keys). When a model rejects the strict schema ("too many states"), the tool retries in plain JSON
+  mode with the schema in the instructions.
+- OpenRouter tries up to 4 free models one by one. Free models are often rate-limited at the source. It stops at once on
+  the account's daily free quota, and skips tiny (<20B) models and models without JSON output.
+- Each AI provider gets 60 s (was 90 s) before the chain moves on.
+### Verified
+- `check:setup` with live free keys: Gemini Flash-Lite ×2, OpenRouter and Groq answer. Gemini Flash was temporarily
+  overloaded (503), and the chain moved on.
+- Real scans: encircle-ai.vercel.app gave 3 ideas from Gemini Flash, none dropped. allbirds.com: Shopify confirmed,
+  score 80/100, 4 ideas from Gemini Flash. Earlier run: 4 ideas via Groq after Gemini/OpenRouter failed.
+
+## 0.3.2 — 2026-12-21 — free AI chain, AI only where needed, email paused
+### Added
+- **Free AI provider chain** (`src/lib/llm/chain.ts`, `LLM_CHAIN`): Gemini Flash → Gemini Flash-Lite (second free quota,
+  same key) → OpenRouter free models → Groq free → Claude (paid, optional) → built-in rule-based analyst. Each provider
+  gets one quick try. Daily quota → skipped for 60 min, rate limit → 2 min, wrong key → 30 min, so later scans don't wait.
+- OpenAI-compatible adapter (`src/lib/llm/openai-compatible.ts`) for OpenRouter and Groq. It uses a strict JSON schema
+  and falls back to JSON mode when a free model lacks it; Zod validates either way. With `OPENROUTER_MODEL=auto` the
+  current `:free` models come from OpenRouter's public list.
+- `npm run check:setup` makes one test call per AI key in the chain.
+### Changed
+- **AI only where it is needed** (`AI_STAGES`, default `opportunities`). Business understanding, detection, scores and
+  report wording are code by default. AI drafts only the recommendations, and those still pass the same evidence checks.
+  Free quotas last longer this way.
+- Email is optional and paused by default. With an empty `SMTP_HOST`, leads are saved, shown in `/admin`, and visitors
+  download the PDF. Page copy no longer promises an email when email is off. Brevo relay logins are never used as the sender address.
+- Privacy notice lists Gemini, OpenRouter and Groq.
+- `.env.example` is no longer hidden by `.gitignore`.
+- Versions are unchanged: prompts, catalogue, rubric, rules and `local-analyst@1.0.0` stay the same. Only which step calls
+  AI changed (recorded per report in `versions.aiStages`).
+
+## 0.3.1 — 2026-12-21 — fully free setup
+### Added
+- Audit PDF without a browser (`src/lib/report/pdf-lite.ts`, pdf-lib): PDF download and email attachment now work on
+  Vercel Hobby. Chromium is still used when available.
+- `npm run check:setup`: checks admin settings, tests the AI key and the SMTP login (`-- --send` sends a test email).
+### Changed
+- AI stages run inside a time budget (inline runs finish within Vercel's 300 s), at most 2 attempts, and fall back to the
+  rule-based analyst on any AI failure, quota/rate limit (10-minute cool-down), or when no AI idea passes verification.
+- Email defaults for free Gmail: `SMTP_FROM` and `NOTIFY_EMAIL` default to `SMTP_USER`; report links use Vercel's
+  production domain when `APP_URL` is empty.
+- First-request migrations retry once (two serverless instances starting together); a failed DB start-up is not cached.
+- Privacy notice names Gemini and its free-tier data use.
+
+## 0.3.0 — 2026-12-21
+Implements the "Encircle AI Tool Plan" document (mapping: `docs/PLAN_COMPLIANCE.md`, decision: ADR 0007).
+### Added
+- **Public lead-generation flow** with a 3-step stepper: landing page with the scan form (URL + optional business type and
+  main objective) → live progress in plain language → score preview + lead step (name, email, explicit consent) →
+  report. Privacy notice at `/privacy`.
+- **Integration Readiness Score** `readiness@1.0.0` (`src/lib/scoring/readiness.ts`): 5 fixed-rule components summing to
+  100, each with reasons and evidence refs; 4 visitor signal groups (platform, chat & support, search & forms, structured
+  data & sitemaps).
+- **3–4 feature cards** (`src/lib/report/feature-cards.ts`): what it does, how it plugs in (API / webhook / embeddable
+  component), business value, quick plug-ins first, evidence quotes, "AI suggestion" vs "Rule-based suggestion" label.
+- **Walkthrough request** button (sends the scan + findings to `NOTIFY_EMAIL`), **audit email** with PDF (Nodemailer +
+  SMTP), **audit PDF** via headless Chromium with a printable HTML fallback.
+- **Admin panel** `/admin`: email + password accounts (scrypt, signed session cookie), leads & scans table, full technical
+  report, internal scan form, methodology. `npm run admin:create`.
+- **Per-visitor rate limit** (5 scans/hour by default, salted IP hash) on top of the daily cap.
+- **OpenRouter provider**; `LLM_PROVIDER=auto` (Claude → OpenRouter → Gemini → built-in analyst).
+- **Optional JS rendering** of client-rendered pages with Chromium, every request fetched through `safeFetch`.
+- **Docker**: `Dockerfile` (Playwright base image) and `docker-compose.yml` (Postgres + app). `DB_AUTO_MIGRATE`,
+  `DATABASE_URL=pglite:<dir>`.
+- Migration `drizzle/0001_public_tool.sql` (assessments columns, `leads`, `admins`).
+### Changed
+- `catalogue@2026.12.2`: `defaultConnection` per category. Prompt `opportunities@1.1.0`: required `connection` field.
+- Local analyst: objective boost; plan-style titles for stores (shopping assistant by product type, product & order
+  support chatbot, catalogue & schema enrichment).
+- Internal pages moved from `/`, `/assessments/*`, `/methodology` to `/admin`, `/admin/scans/*`, `/admin/methodology`.
+- `ACCESS_TOKEN` gate removed (replaced by admin accounts); `SESSION_SECRET` required in production.
+- Blank values in env files are treated as unset.
+### Tests
+- 15 new unit tests (readiness, feature cards, session, passwords, OpenRouter, audit escaping, rate limit, lead
+  validation); e2e rewritten for the public flow + admin sign-in.
+
+## 0.2.0 — 2026-12-21
+### Added
+- **Local analyst `local-analyst@1.0.0`** (`src/lib/intel/local/`): no-API business understanding (name, industry from
+  weighted cues + JSON-LD, business model rules, offerings, segments, journeys, operational signals, gaps) and
+  catalogue-bounded opportunities with specific text, ratings and reasons. Cites existing evidence or verbatim page
+  passages (new E-refs), then runs the same grounding checks as AI output. Default when no AI key is configured.
+- Vercel Hobby support: `PIPELINE_RUNNER=inline` allowed in production; `maxDuration = 300` on the new-assessment page;
+  stalled runs marked failed after 7 minutes. Inngest is now optional.
+- Crawler: nav-label and service-slug priority, broken pages (≥400) excluded from the page budget and reported as evidence.
+- Motion UI matching encircle-ai.vercel.app: glass pill header, nav text roll, orbit-comet + bubble buttons, hero grid with
+  cursor spotlight and beams, halo, orbit rings and floating chips, drifting auras, blur-up reveals, count-ups, animated score
+  bars, agent-style progress, Lenis smooth scroll. Hydration-safe client primitives; `prefers-reduced-motion` respected.
+- 15 unit tests for the local analyst and the form classifier.
+### Fixed
+- Form classifier matched substrings ("facebook" → booking, "update" → date, "profile" → file upload). Now whole-word.
+- SaaS sites no longer classified as marketplaces; noisy offerings (UI strings, lone words, sector tags) filtered.
+- Executive summary no longer repeats the business name or cuts words.
+
+## 0.1.0 — 2026-12-21
+### Added
+- Next.js 16 app with Encircle brand design system (tokens from encircle-ai.vercel.app, AA-adjusted gold text).
+- SSRF-guarded fetch, polite crawler (robots, sitemap, priority frontier), page extraction.
+- `detect-rules@2026.12.1`: ~100 technology rules with certainty aggregation, implications, spoofable/external-host limitations.
+- Capability detection (forms, search, accounts, checkout, booking, docs, content, catalogue, uploads, structured data).
+- Provider-independent LLM layer (Gemini default, Claude adapter), retries, confidential-data block, call log.
+- `catalogue@2026.12.1` (14 categories), prompts `business@1.0.0`, `opportunities@1.0.0`, `narrative@1.0.0`, grounding.
+- `rubric@1.0.0`: 8 weighted criteria, deterministic adjustments, feasibility rules, ranking.
+- Pipeline with idempotent stages, Inngest + inline runners, partial results.
+- UI: dashboard, new assessment, live progress, summary, 16-section full report, methodology, access gate, print/PDF.
+- Tests: 63 unit tests, detection benchmark, Playwright e2e smoke; `npm run assess` CLI.
+
+### Fixed during first real run
+- CMS asset paths on a different host (e.g. a separate headless CMS) were inferring the site's platform → now labelled
+  external and capped at "possible".
+- Global link colour overrode button text colour (CSS moved into cascade layers).
+- Wide tables overflowed on mobile.
