@@ -19,6 +19,13 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Native/binary-backed packages stay out of the bundler: PGlite (WASM), Playwright (browser driver), Nodemailer.
   serverExternalPackages: ["@electric-sql/pglite", "playwright-core", "nodemailer", "pdf-lib"],
+  // The DB client reads the SQL migrations from ./drizzle at runtime (path built from process.cwd(), so the file
+  // tracer can't see it). Without this, Vercel functions ship without them and every DB call fails with
+  // "Can't find meta/_journal.json file". '/*' and '/**/*' cover top-level and nested routes.
+  outputFileTracingIncludes: {
+    "/*": ["./drizzle/**/*"],
+    "/**/*": ["./drizzle/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {
