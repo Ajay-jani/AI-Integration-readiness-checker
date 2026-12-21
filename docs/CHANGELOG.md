@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.3 — 2026-12-21 — one smooth score colour scale everywhere, brand gold titles
+### Fixed
+- Score colour is one smooth scale, red -> orange -> olive -> green -> deep green, mixed in OKLab between five anchor
+  colours (`scoreColor` in `src/lib/report/plain.ts`, hex output). Every number is a step greener than the one
+  before, so the ring visibly turns greener while it counts up; no flat bands, and no score comes closer to the brand
+  gold (#eda800) than 0.12 in OKLab (tested).
+- The same ring and colour everywhere: report, lead step, home example, and now the admin scan page (new "AI readiness
+  score" card) and the admin scans list (score number coloured). PDF, printable audit and emails use the same hex.
+- The band heading next to the ring ("Moderate readiness", …) uses the score's own colour, on screen, in the PDF and
+  in the printable audit, so ring and heading match.
+- All title accents use brand gold #eda800 (`.text-accent` now equals `.brand-gold`), including the website address
+  on the scanning, "your scan is ready" and "couldn't scan" screens. The address sits on its own line, smaller, and
+  may break anywhere, so a long address no longer pushes the centred title wider than the step list.
+- Scanning step 5 reads "Calculating your AI readiness score", matching the rest of the site.
+
 ## 0.4.2 — 2026-12-21 — score ring colour per number, home page cards, brand gold
 ### Changed
 - Title gold is solid logo gold #eda800 (as on encircle-ai "and in yours" and the health checker's `.ec-gold`), not a

@@ -1,3 +1,4 @@
+import { scoreColor } from "@/lib/report/plain";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -66,7 +67,9 @@ async function Rows() {
                     {r.pages} pages · {r.opportunities} ideas
                   </div>
                 </td>
-                <td className="px-4 py-3.5 text-right font-display text-[18px] font-extrabold tabular-nums text-heading">{r.readinessScore ?? "–"}</td>
+                <td className="px-4 py-3.5 text-right font-display text-[18px] font-extrabold tabular-nums text-heading" style={r.readinessScore != null ? { color: scoreColor(r.readinessScore).text } : undefined}>
+                  {r.readinessScore ?? "–"}
+                </td>
                 <td className="px-4 py-3.5">
                   <StatusBadge status={r.status} />
                 </td>

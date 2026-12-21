@@ -1,3 +1,5 @@
+import { ScoreRing } from "@/components/score-ring";
+import { scoreColor, scoreScale } from "@/lib/report/plain";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -106,6 +108,19 @@ async function AssessmentContent({ params }: { params: Promise<{ id: string }> }
         )}
 
         <StageNotices view={view} />
+
+        {a.readinessScore != null && (
+          <Reveal as="section" aria-label="AI readiness score" className="card-lift flex flex-col items-center gap-5 rounded-[var(--radius-lg)] border border-line bg-surface p-5 shadow-card sm:flex-row md:p-6">
+            <ScoreRing score={a.readinessScore} size={112} label="AI readiness score" />
+            <div className="text-center sm:text-left">
+              <p className="text-[13px] font-semibold text-secondary">AI readiness score</p>
+              <p className="h-section mt-0.5 text-[22px]" style={{ color: scoreColor(a.readinessScore).text }}>
+                {scoreScale(a.readinessScore).heading}
+              </p>
+              <p className="mt-1 max-w-2xl text-[14.5px] leading-relaxed text-secondary">{scoreScale(a.readinessScore).summary}</p>
+            </div>
+          </Reveal>
+        )}
 
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-5">
           <Stat reveal={0} label="Pages read" value={view.pages.length} hint={a.config.maxPages ? `of up to ${a.config.maxPages}` : undefined} />

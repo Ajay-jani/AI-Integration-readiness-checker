@@ -102,26 +102,14 @@ class Writer {
   }
 }
 
-/** "#e5484d" -> pdf-lib colour */
+/** "#d92d20" (from scoreColor) -> pdf-lib colour */
 function hex(h: string): RGB {
   const n = parseInt(h.slice(1), 16);
   return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 }
 
-/** "hsl(30 82% 49%)" (from scoreColor) -> pdf-lib colour */
-function hsl(css: string): RGB {
-  const [h, sat, l] = (css.match(/[\d.]+/g) ?? ["0", "0", "0"]).map(Number);
-  const s1 = sat / 100;
-  const l1 = l / 100;
-  const f = (n: number) => {
-    const k = (n + h / 30) % 12;
-    return l1 - s1 * Math.min(l1, 1 - l1) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-  };
-  return rgb(f(0), f(8), f(4));
-}
-
 function scoreRing(w: Writer, cx: number, cy: number, r: number, score: number) {
-  const ring = hsl(scoreColor(score).stroke); // this exact score's colour, as on screen
+  const ring = hex(scoreColor(score).stroke); // this exact score's colour, as on screen
   w.page.drawCircle({ x: cx, y: cy, size: r, borderColor: C.track, borderWidth: 9 });
   const t = Math.max(0, Math.min(100, score)) / 100;
   if (t >= 0.999) w.page.drawCircle({ x: cx, y: cy, size: r, borderColor: ring, borderWidth: 9 });
@@ -168,7 +156,7 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
     w.y = top - 18;
     const tx = M + 124;
     const tw = W - 140;
-    w.text(`${scoreScale(rd.score).heading} · ${rd.score}/100`, { x: tx, width: tw, size: 13, font: w.bold, color: hex(scoreScale(rd.score).text), gap: 2 });
+    w.text(`${scoreScale(rd.score).heading} · ${rd.score}/100`, { x: tx, width: tw, size: 13, font: w.bold, color: hex(scoreColor(rd.score).text), gap: 2 });
     w.text(scoreScale(rd.score).summary, { x: tx, width: tw, size: 9.5, gap: 4 });
     w.text("How easily AI features can be added to the website you already have, without a rebuild. Worked out from what we found on your site, never guessed by AI.", { x: tx, width: tw, size: 8, color: C.muted });
     w.y = top - boxH - 14;
@@ -180,7 +168,7 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
       w.page.drawText(pts, { x: M + W - w.bold.widthOfTextAtSize(pts, 10), y: w.y - 10, size: 10, font: w.bold, color: C.ink });
       w.y -= 16;
       w.page.drawRectangle({ x: M, y: w.y - 4, width: W, height: 4, color: C.track });
-      w.page.drawRectangle({ x: M, y: w.y - 4, width: (W * c.points) / c.max, height: 4, color: hsl(scoreColor(Math.round((c.points / c.max) * 100)).stroke) });
+      w.page.drawRectangle({ x: M, y: w.y - 4, width: (W * c.points) / c.max, height: 4, color: hex(scoreColor(Math.round((c.points / c.max) * 100)).stroke) });
       w.y -= 10;
       w.text(scoreSentence(c), { size: 9, color: C.body, gap: 6 });
     }

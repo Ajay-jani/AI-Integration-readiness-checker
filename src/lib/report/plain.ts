@@ -105,33 +105,61 @@ export const SCORE_SCALE: (ScoreScale & { min: number })[] = [
     summary: "Your website is very well set up for AI. Most ideas can be added quickly, using tools it already supports." },
   { min: 80, key: "good", range: "80–89", label: "Good", heading: "Good readiness", color: "#2fbf71", text: "#1e7a4a", soft: "#e6f5ec",
     summary: "Your website is well set up for AI. Most ideas can be added with little change." },
-  { min: 50, key: "moderate", range: "50–79", label: "Moderate", heading: "Moderate readiness", color: "#f28c1e", text: "#9a4f00", soft: "#fdf0e1",
+  { min: 50, key: "moderate", range: "50–79", label: "Moderate", heading: "Moderate readiness", color: "#f0700f", text: "#9a3f00", soft: "#fdece1",
     summary: "Several AI ideas can be added now. Some need a little preparation first." },
   { min: 0, key: "low", range: "0–49", label: "Needs groundwork", heading: "Needs groundwork", color: "#e5484d", text: "#b42318", soft: "#fdecec",
     summary: "AI can still help, but a few basics would make it much easier to add, such as clearer page structure and confirmed access to your platform." },
 ];
 /**
- * A distinct colour for every score from 0 to 100, for the ring as it counts up and for the bars.
- * Hue climbs from red to green; inside each band it moves step by step, so 41 and 47 differ, and 80+ is clearly
- * green. `text` is a darker shade of the same hue for the number, so it stays readable on the light background.
+ * Score colour: one smooth scale from red to green, used by every score ring, bar, heading, PDF and email.
+ * Every number is a step greener than the one before (no flat bands), so the ring visibly turns greener while it
+ * counts up. Colours are mixed in OKLab, where equal steps look equal, which also keeps the middle of the scale a dark
+ * olive instead of a bright yellow that would read as the brand gold (#eda800): no score comes closer to it than
+ * 0.12 in OKLab (tested). `text` is a darker shade of the same colour, for numbers and headings on light backgrounds.
  */
-const HUE_STOPS: [score: number, hue: number, light: number][] = [
-  [0, 0, 47], [49, 20, 49], // red -> red-orange
-  [50, 26, 49], [79, 44, 47], // orange -> amber
-  [80, 108, 40], [89, 138, 38], // yellow-green -> green
-  [90, 145, 34], [100, 152, 28], // green -> deep green
+const SCORE_STOPS: [score: number, hex: string][] = [
+  [0, "#d92d20"], // red
+  [45, "#ec5f12"], // orange
+  [70, "#7da21c"], // yellow-green
+  [85, "#1f9a4c"], // green
+  [100, "#0a6b40"], // deep green
 ];
+
+type Lab = [number, number, number];
+const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const toGamma = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+
+export function hexToOklab(hex: string): Lab {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => toLinear(v / 255));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+
+function oklabToHex([L, A, B]: Lab): string {
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  return "#" + rgb.map((c) => Math.round(Math.max(0, Math.min(1, toGamma(c))) * 255).toString(16).padStart(2, "0")).join("");
+}
+
+const STOPS_LAB = SCORE_STOPS.map(([n, hex]) => [n, hexToOklab(hex)] as const);
+
+/** Colour of a score (0–100) as hex, so the same value works in CSS, SVG, the PDF and email clients. */
 export function scoreColor(score: number): { stroke: string; text: string } {
   const n = Math.max(0, Math.min(100, Math.round(score)));
   let i = 0;
-  while (i < HUE_STOPS.length - 2 && n > HUE_STOPS[i + 1][0]) i++;
-  const [a, ha, la] = HUE_STOPS[i];
-  const [b, hb, lb] = HUE_STOPS[i + 1];
-  const k = b === a ? 0 : (n - a) / (b - a);
-  // one decimal, so every number gets its own shade (whole degrees would repeat in the narrow red range)
-  const hue = (ha + (hb - ha) * k).toFixed(1);
-  const light = la + (lb - la) * k;
-  return { stroke: `hsl(${hue} 82% ${light.toFixed(1)}%)`, text: `hsl(${hue} 85% ${Math.max(22, light - 16).toFixed(1)}%)` };
+  while (i < STOPS_LAB.length - 2 && n > STOPS_LAB[i + 1][0]) i++;
+  const [a, A] = STOPS_LAB[i];
+  const [b, B] = STOPS_LAB[i + 1];
+  const k = (n - a) / (b - a);
+  const lab = A.map((v, j) => v + (B[j] - v) * k) as Lab;
+  // text: same hue, darker (lower lightness, slightly less chroma) so it reads on cream and white
+  const text: Lab = [Math.max(0.3, lab[0] - 0.17), lab[1] * 0.85, lab[2] * 0.85];
+  return { stroke: oklabToHex(lab), text: oklabToHex(text) };
 }
 
 export function scoreScale(score: number): ScoreScale {

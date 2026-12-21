@@ -207,8 +207,8 @@
   }
   @keyframes brand-gold-mark { to { background-size: 100% 30%; } }
 
-  /* Gold accent words in headings. #b37800 = 3.75:1 on white (AA for large text); the reference's #eda800 is 2.1:1. */
-  .text-accent { color: var(--accent-text); }
+  /* Gold words in titles: brand gold, same as .brand-gold (kept so older markup matches). */
+  .text-accent { color: #eda800; }
 
   /* ---------------- Hero backdrop: grid + gold spotlight following the cursor + light beams ---------------- */
   .hero { position: relative; isolation: isolate; }

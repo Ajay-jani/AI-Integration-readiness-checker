@@ -441,14 +441,16 @@ describe("score colour scale (PageSpeed-style)", () => {
 });
 
 describe("score colour per number", () => {
-  it("gives every score its own colour, moving from red to green", async () => {
-    const { scoreColor } = await import("@/lib/report/plain");
-    const hue = (n: number) => Number(scoreColor(n).stroke.match(/hsl\(([\d.]+)/)![1]);
-    const all = Array.from({ length: 101 }, (_, n) => scoreColor(n).stroke);
-    expect(new Set(all).size).toBe(101); // every number has its own colour
+  it("turns a step greener with every number, never close to the brand gold", async () => {
+    const { scoreColor, hexToOklab } = await import("@/lib/report/plain");
+    const lab = (n: number) => hexToOklab(scoreColor(n).stroke);
+    const hue = (n: number) => { const [, a, b] = lab(n); return (Math.atan2(b, a) * 180) / Math.PI; };
+    expect(new Set(Array.from({ length: 101 }, (_, n) => scoreColor(n).stroke)).size).toBe(101); // own colour each
     for (let n = 1; n <= 100; n++) expect(hue(n)).toBeGreaterThan(hue(n - 1)); // each step moves toward green
-    expect(hue(10)).toBeLessThan(20); // red
-    expect(hue(66)).toBeGreaterThan(25); expect(hue(66)).toBeLessThan(50); // orange
-    expect(hue(85)).toBeGreaterThan(100); // green
+    expect(hue(10)).toBeLessThan(45); // red
+    expect(hue(90)).toBeGreaterThan(140); // green
+    const gold = hexToOklab("#eda800");
+    for (let n = 0; n <= 100; n++) expect(Math.hypot(...lab(n).map((v, j) => v - gold[j]))).toBeGreaterThan(0.11);
+    expect(scoreColor(66).stroke).toMatch(/^#[0-9a-f]{6}$/); // hex: works in CSS, PDF and email
   });
 });

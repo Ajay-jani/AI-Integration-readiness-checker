@@ -31,7 +31,7 @@ const VISITOR_LABELS: Record<string, { title: string; detail: string }> = {
   detect: { title: "Detecting your platform and site signals", detail: "Platform or framework, chat and support widgets, search and forms, structured data." },
   business: { title: "Understanding what your business does", detail: "Offerings, customers and the processes visible on your site." },
   opportunities: { title: "Matching practical AI upgrades", detail: "Only ideas that connect to what we actually found." },
-  score: { title: "Calculating your Integration Readiness Score", detail: "Fixed rules, so the same site always gets the same score." },
+  score: { title: "Calculating your AI readiness score", detail: "Fixed rules, so the same site always gets the same score." },
   report: { title: "Preparing your report", detail: "Almost there." },
 };
 

@@ -40,7 +40,8 @@ async function ScanContent({ params }: { params: Promise<{ id: string }> }) {
       <div className="mx-auto max-w-3xl">
         <Stepper step={1} />
         <Reveal as="h1" className="h-display text-center text-[30px] md:text-[40px]">
-          Scanning <span className="text-accent">{progress.host}</span>
+          Scanning
+          <HostLine host={progress.host} />
         </Reveal>
         <p className="mt-3 text-center text-[15.5px] text-secondary">This usually takes about a minute. Keep this tab open: the page updates by itself.</p>
         <div className="mt-8">
@@ -57,7 +58,10 @@ async function ScanContent({ params }: { params: Promise<{ id: string }> }) {
     return (
       <div className="mx-auto max-w-2xl text-center">
         <Stepper step={1} failed />
-        <h1 className="h-display text-[30px]">We couldn&rsquo;t scan {r.host}</h1>
+        <h1 className="h-display text-[30px]">
+          We couldn&rsquo;t scan
+          <HostLine host={r.host} />
+        </h1>
         <p className="mt-3 text-secondary">{friendlyError(r.error)}</p>
         <ButtonLink href="/#scan" variant="gold" className="mt-6">
           Try another address
@@ -68,6 +72,17 @@ async function ScanContent({ params }: { params: Promise<{ id: string }> }) {
 
   if (!r.unlocked) return <LeadStep r={r} readiness={r.readiness} />;
   return <FullReport r={r} readiness={r.readiness} />;
+}
+
+/**
+ * A website address inside a centred page title, in brand gold on its own line. Addresses are often one long word
+ * (e.g. a staging subdomain), so it may break anywhere and is sized down: the title then never grows wider than the
+ * content under it and stays centred with it.
+ */
+function HostLine({ host }: { host: string }) {
+  return (
+    <span className="brand-gold mt-1.5 block text-[22px] leading-tight tracking-[-0.03em] [overflow-wrap:anywhere] md:text-[28px]">{host}</span>
+  );
 }
 
 function friendlyError(error: string | null): string {
@@ -112,7 +127,8 @@ function LeadStep({ r, readiness }: { r: PublicReport; readiness: Readiness }) {
     <div className="mx-auto max-w-5xl">
       <Stepper step={2} />
       <Reveal as="h1" className="h-display text-center text-[30px] md:text-[42px]">
-        Your scan of <span className="text-accent">{r.host}</span> is ready
+        Your scan is ready
+        <HostLine host={r.host} />
       </Reveal>
       <p className="mx-auto mt-3 max-w-xl text-center text-secondary">
         Add your name and email to see the full report
@@ -125,7 +141,7 @@ function LeadStep({ r, readiness }: { r: PublicReport; readiness: Readiness }) {
             <ScoreRing score={readiness.score} />
             <div>
               <p className="eyebrow">Your AI readiness score</p>
-              <p className="h-section mt-1 text-[24px]" style={{ color: scoreScale(readiness.score).text }}>
+              <p className="h-section mt-1 text-[24px]" style={{ color: scoreColor(readiness.score).text }}>
                 {scoreScale(readiness.score).heading}
               </p>
               <p className="mt-2 text-[14.5px] text-secondary">{scoreScale(readiness.score).summary}</p>
@@ -243,7 +259,7 @@ function AtAGlance({ r, readiness, platform }: { r: PublicReport; readiness: Rea
           <p className="mt-2 text-[13.5px] font-semibold text-secondary">AI readiness score</p>
         </div>
         <div>
-          <h2 id="glance-title" className="h-display text-[26px] md:text-[32px]" style={{ color: scoreScale(readiness.score).text }}>
+          <h2 id="glance-title" className="h-display text-[26px] md:text-[32px]" style={{ color: scoreColor(readiness.score).text }}>
             {scoreScale(readiness.score).heading}
           </h2>
           <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink">{scoreScale(readiness.score).summary}</p>

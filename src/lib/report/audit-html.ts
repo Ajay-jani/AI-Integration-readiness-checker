@@ -77,7 +77,7 @@ table{width:100%;border-collapse:collapse}td{padding:7px 6px;border-bottom:1px s
 <div class="muted">${e(r.host)} · We read ${r.pagesAnalysed} page${r.pagesAnalysed === 1 ? "" : "s"} of your public website${r.objectiveLabel ? ` · Your goal: ${e(r.objectiveLabel.toLowerCase())}` : ""}</div>
 
 <h2>Your AI readiness score</h2>
-${rd ? `<div class="hero"><div class="score"><div>${rd.score}</div></div><div><strong style="font-size:13pt;color:${scoreScale(rd.score).text}">${e(scoreScale(rd.score).heading)} · ${rd.score}/100</strong><p style="margin:4px 0 0">${e(scoreScale(rd.score).summary)}</p><p class="muted" style="margin:6px 0 0">How easily AI features can be added to the website you already have, without a rebuild. Worked out by our software from what we found on your site, never guessed by AI.</p></div></div>
+${rd ? `<div class="hero"><div class="score"><div>${rd.score}</div></div><div><strong style="font-size:13pt;color:${scoreColor(rd.score).text}">${e(scoreScale(rd.score).heading)} · ${rd.score}/100</strong><p style="margin:4px 0 0">${e(scoreScale(rd.score).summary)}</p><p class="muted" style="margin:6px 0 0">How easily AI features can be added to the website you already have, without a rebuild. Worked out by our software from what we found on your site, never guessed by AI.</p></div></div>
 <table style="margin-top:10px">${components}</table>` : `<p class="muted">The score could not be calculated for this scan.</p>`}
 
 <h2>What we found on your site</h2>
