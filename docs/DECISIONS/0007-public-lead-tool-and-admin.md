@@ -12,7 +12,7 @@ previous build was an internal tool behind one shared token, and first-time user
    Everything technical (16-section report, evidence appendix, internal scans, methodology) moved to `/admin`.
 2. **Admin accounts** replace the shared token: `admins` table, scrypt password hashes, HMAC-signed httpOnly session cookie
    (7 days), checked in `proxy.ts` *and* in every admin page/route (`requireAdmin`). First admin is bootstrapped from
-   `ADMIN_EMAIL` / `ADMIN_PASSWORD` only while no admin exists; more via `npm run admin:create`.
+   `ADMIN_USERNAME` / `ADMIN_PASSWORD`, which stay the source of truth for it (0.8.3); more via `npm run admin:create`.
 3. **Leads** are stored with the exact consent wording and time. The report is "held" (cards hidden) until the lead step.
 4. **Per-visitor rate limit** on a salted SHA-256 of the IP (the IP itself is never stored), plus the global daily cap.
 5. **Optional Chromium** (`playwright-core`) for (a) the audit PDF and (b) rendering client-rendered shells. Rendering keeps

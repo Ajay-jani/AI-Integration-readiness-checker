@@ -17,8 +17,8 @@ source grouping in `src/lib/report/brief.ts`, styling in `src/app/tool.css` (sco
   scans after 7; leads and team scans are kept. Admin: select scans, move them to the trash
   (`/admin/trash`) or delete them forever (test data, deletion requests: use "Delete forever", the trash keeps the data).
 - Vercel settings are stored as Secret (not readable back). Hobby keeps runtime logs for 30 minutes only.
-- To change the admin password: edit `ADMIN_PASSWORD` in Vercel (12+ characters), redeploy, then sign in with the new
-  password once. That updates the stored password; the old one stops working.
+- To change the admin username or password: edit `ADMIN_USERNAME` / `ADMIN_PASSWORD` (12+ characters) in Vercel,
+  redeploy, then sign in with the new values once. That updates the saved account; the old values stop working.
 
 ## Verified today
 - `npm run typecheck` ✓ · `npm run lint` ✓ · `npm test` 101/101 ✓ · `npm run eval:detect` 100%/100% (synthetic) ✓ · `next build` ✓
@@ -37,7 +37,7 @@ cp .env.example .env.local      # works as-is: no AI key needed
 npm install
 npm run dev                      # http://localhost:3000 (public tool) · /admin (team)
 ```
-Local admin sign-in: set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ chars) in `.env.local`, restart, sign in at `/admin`.
+Local admin sign-in: set `ADMIN_USERNAME` and `ADMIN_PASSWORD` (12+ chars) in `.env.local`, restart, sign in at `/admin`.
 Local PDF: `BROWSER_CHANNEL=chrome` uses your installed Chrome.
 
 ## Production - all free (Vercel Hobby + Neon free + free AI chain; email paused)
@@ -45,9 +45,9 @@ Local PDF: `BROWSER_CHANNEL=chrome` uses your installed Chrome.
 2. vercel.com → Add New → Project → import the repository → Deploy.
 3. Project → Storage → Create Database → Neon (free) → connect to the project. This sets `DATABASE_URL`.
 4. Project → Settings → Environment Variables → paste the contents of `.env.local` (without `BROWSER_CHANNEL`).
-   Needed: `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`; optional: `GEMINI_API_KEY`, `OPENROUTER_API_KEY`,
+   Needed: `SESSION_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`; optional: `GEMINI_API_KEY`, `OPENROUTER_API_KEY`,
    `GROQ_API_KEY` (any subset; none = rule-based analyst), SMTP lines (empty = email paused).
-5. Redeploy. Tables are created on the first request. Sign in at `/admin/login` with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+5. Redeploy. Tables are created on the first request. Sign in at `/admin/login` with `ADMIN_USERNAME` / `ADMIN_PASSWORD`.
 
 On Vercel free there is no Chromium: the PDF is built in pure JavaScript and JS-built sites are read without rendering.
 Vercel's Hobby plan is meant for non-commercial use; move to Pro (or Docker on any host) if Vercel asks.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.3 - 2026-12-22 - admin signs in with a username
+### Changed
+- The admin sign-in asks for a username (an email address also works). `ADMIN_USERNAME` replaces `ADMIN_EMAIL`.
+- Signing in with the settings' username and password renames the one saved account, so a changed username cannot lock
+  the team out and the old one stops working. No database migration (`src/lib/auth/account.ts`).
+
 ## 0.8.2 - 2026-12-22 - tested as a visitor
 ### Changed
 - Home: title on two lines; label above it and the circle animation removed. Header: white bar, logo and outlined

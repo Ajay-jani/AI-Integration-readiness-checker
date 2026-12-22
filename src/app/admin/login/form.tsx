@@ -17,10 +17,10 @@ export function LoginForm() {
         </p>
       )}
       <div>
-        <label htmlFor="email" className="block text-small font-semibold text-heading">
-          Email
+        <label htmlFor="username" className="block text-small font-semibold text-heading">
+          Username
         </label>
-        <input id="email" name="email" type="email" required autoComplete="username" defaultValue={state.email} className={field} />
+        <input id="username" name="username" type="text" required autoComplete="username" autoCapitalize="none" spellCheck={false} defaultValue={state.username} className={field} />
       </div>
       <div>
         <label htmlFor="password" className="block text-small font-semibold text-heading">

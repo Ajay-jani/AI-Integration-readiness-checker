@@ -298,7 +298,8 @@ export const leads = pgTable(
 /** Encircle team accounts for the admin panel. Passwords are scrypt hashes (src/lib/auth/password.ts). */
 export const admins = pgTable("admins", {
   id: id(),
-  email: text("email").notNull().unique(),
+  /** Sign-in name; may also be an email address. The column keeps its first name, so live data needs no migration. */
+  username: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   createdAt: createdAt(),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),

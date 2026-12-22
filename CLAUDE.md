@@ -34,7 +34,7 @@ business, and recommend only the AI integrations the evidence supports. Read `do
   Gemini (4 Hydrogen, then fallback models) → OpenRouter free → Groq → Claude → local analyst. Don't add AI to a step code can do.
 
 ## Commands
-`npm run dev` · `npm test` · `npm run typecheck` · `npm run lint` · `npm run eval:detect` · `npm run assess -- <url> [pages]` · `npm run admin:create -- <email>`
+`npm run dev` · `npm test` · `npm run typecheck` · `npm run lint` · `npm run eval:detect` · `npm run assess -- <url> [pages]` · `npm run admin:create -- <username>`
 · `npx playwright test` (needs dev server; `E2E_BASE_URL`) · `npm run db:generate` after schema changes.
 
 ## Process

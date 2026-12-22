@@ -132,7 +132,7 @@ describe("admin session", () => {
   const secret = "x".repeat(40);
   it("verifies a valid token and rejects tampering, wrong secret and expiry", async () => {
     const exp = Math.floor(Date.now() / 1000) + 60;
-    const t = await signSession({ sub: "id1", email: "a@b.co", exp }, secret);
+    const t = await signSession({ sub: "id1", username: "asha", exp }, secret);
     expect((await verifySession(t, secret))?.sub).toBe("id1");
     expect(await verifySession(t.slice(0, -2) + (t.endsWith("A") ? "BB" : "AA"), secret)).toBeNull();
     expect(await verifySession(t, "y".repeat(40))).toBeNull();

@@ -7,7 +7,7 @@ export const SESSION_TTL_S = 7 * 24 * 3600;
 
 export interface AdminSession {
   sub: string; // admin id
-  email: string;
+  username: string;
   exp: number; // unix seconds
 }
 

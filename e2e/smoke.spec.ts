@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
  * End-to-end smoke of the public tool (plan §1–§2) and the admin panel:
  * landing → scan (real crawl of a public site) → lead step → report → walkthrough request → admin sees the lead.
  * Target defaults to Encircle's own reference site (polite, we own it). Override with E2E_TARGET.
- * Admin login uses E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD (the server's ADMIN_EMAIL / ADMIN_PASSWORD bootstrap).
+ * Admin login uses E2E_ADMIN_USERNAME / E2E_ADMIN_PASSWORD (the server's ADMIN_USERNAME / ADMIN_PASSWORD bootstrap).
  */
 const TARGET = process.env.E2E_TARGET ?? "https://encircle-ai.vercel.app/index.html";
 const SHOTS = process.env.E2E_SHOTS ?? "test-results/shots";
@@ -89,15 +89,15 @@ test("visitor scans a site, unlocks the report and requests a walkthrough", asyn
 test("admin panel requires sign-in and lists leads", async ({ page }) => {
   await page.goto("/admin");
   await page.waitForURL(/\/admin\/login/);
-  await page.getByLabel("Email").fill("nobody@example.com");
+  await page.getByLabel("Username").fill("nobody");
   await page.getByLabel("Password").fill("wrong-password-123");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText("Email or password is incorrect.")).toBeVisible();
+  await expect(page.getByText("Username or password is incorrect.")).toBeVisible();
 
-  const email = process.env.E2E_ADMIN_EMAIL;
+  const username = process.env.E2E_ADMIN_USERNAME;
   const password = process.env.E2E_ADMIN_PASSWORD;
-  test.skip(!email || !password, "Set E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD to test a real sign-in");
-  await page.getByLabel("Email").fill(email!);
+  test.skip(!username || !password, "Set E2E_ADMIN_USERNAME / E2E_ADMIN_PASSWORD to test a real sign-in");
+  await page.getByLabel("Username").fill(username!);
   await page.getByLabel("Password").fill(password!);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL(/\/admin$/);

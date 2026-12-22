@@ -1,6 +1,6 @@
 /**
  * Create or reset an admin account for the /admin panel.
- *   npm run admin:create -- name@yourcompany.com
+ *   npm run admin:create -- <username>
  * The password is asked for interactively (not echoed, never passed on the command line).
  */
 import { createInterface } from "node:readline";
@@ -8,6 +8,7 @@ import { Writable } from "node:stream";
 import { eq } from "drizzle-orm";
 import { getDb } from "../src/lib/db/client";
 import { admins } from "../src/lib/db/schema";
+import { cleanUsername } from "../src/lib/auth/account";
 import { hashPassword } from "../src/lib/auth/password";
 
 async function askHidden(question: string): Promise<string> {
@@ -28,9 +29,9 @@ async function askHidden(question: string): Promise<string> {
 }
 
 async function main() {
-  const email = (process.argv[2] ?? "").trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-    console.error("Usage: npm run admin:create -- name@yourcompany.com");
+  const username = cleanUsername(process.argv[2] ?? "");
+  if (!/^\S{3,}$/.test(username)) {
+    console.error("Usage: npm run admin:create -- <username>");
     process.exit(1);
   }
   const password = await askHidden("Password (min 12 characters): ");
@@ -45,10 +46,10 @@ async function main() {
   }
   const db = await getDb();
   const passwordHash = await hashPassword(password);
-  const [existing] = await db.select({ id: admins.id }).from(admins).where(eq(admins.email, email));
+  const [existing] = await db.select({ id: admins.id }).from(admins).where(eq(admins.username, username));
   if (existing) await db.update(admins).set({ passwordHash }).where(eq(admins.id, existing.id));
-  else await db.insert(admins).values({ email, passwordHash });
-  console.log(existing ? `Password updated for ${email}.` : `Admin ${email} created.`);
+  else await db.insert(admins).values({ username, passwordHash });
+  console.log(existing ? `Password updated for ${username}.` : `Admin ${username} created.`);
   process.exit(0);
 }
 

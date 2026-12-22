@@ -31,8 +31,8 @@ async function main() {
   console.log("Admin");
   if (e.SESSION_SECRET && e.SESSION_SECRET.length >= 32) ok("SESSION_SECRET set");
   else fail("SESSION_SECRET missing or shorter than 32 characters");
-  if (e.ADMIN_EMAIL && e.ADMIN_PASSWORD) ok(`first admin: ${e.ADMIN_EMAIL} (sign in at /admin/login)`);
-  else fail("ADMIN_EMAIL / ADMIN_PASSWORD missing (password needs 12+ characters)");
+  if (e.ADMIN_USERNAME && e.ADMIN_PASSWORD) ok(`main admin: ${e.ADMIN_USERNAME} (sign in at /admin/login)`);
+  else fail("ADMIN_USERNAME / ADMIN_PASSWORD missing (password needs 12+ characters)");
 
   console.log(`\nAI chain (optional, tried in order; steps using AI: ${e.AI_STAGES || "none"}; last resort = rule-based analyst)`);
   const chain = getProviderChain();

@@ -66,8 +66,8 @@ const EnvSchema = z.object({
   // ---- Admin panel ----
   // Signs admin session cookies and salts visitor IP hashes. Required in production (32+ random chars).
   SESSION_SECRET: z.string().min(32).optional(),
-  // First-admin bootstrap: if no admin exists yet, logging in with these creates the account. Remove after first login.
-  ADMIN_EMAIL: z.string().email().optional(),
+  // The main admin: signing in with these creates or updates the account (src/lib/auth/account.ts).
+  ADMIN_USERNAME: z.string().trim().min(3).max(200).optional(),
   ADMIN_PASSWORD: z.string().min(12).optional(),
 
   // ---- Email (Nodemailer over any SMTP server). Unset => emails are skipped and shown as "not sent" in admin. ----
