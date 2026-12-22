@@ -73,7 +73,7 @@ async function AssessmentContent({ params }: { params: Promise<{ id: string }> }
               Full report
             </ButtonLink>
             <ButtonLink href="/admin/new" variant="secondary">
-              New assessment
+              New scan
             </ButtonLink>
             <DeleteScanButton id={id} />
           </>
@@ -114,7 +114,7 @@ async function AssessmentContent({ params }: { params: Promise<{ id: string }> }
             <ScoreRing score={a.readinessScore} size={112} label="AI readiness score" />
             <div className="text-center sm:text-left">
               <p className="text-[13px] font-semibold text-secondary">AI readiness score</p>
-              <p className="h-section mt-0.5 text-[22px]" style={{ color: scoreColor(a.readinessScore).text }}>
+              <p className="h-section mt-0.5 text-[22px]" style={{ color: scoreColor(a.readinessScore).stroke }}>
                 {scoreScale(a.readinessScore).heading}
               </p>
               <p className="mt-1 max-w-2xl text-[14.5px] leading-relaxed text-secondary">{scoreScale(a.readinessScore).summary}</p>
@@ -159,7 +159,7 @@ async function AssessmentContent({ params }: { params: Promise<{ id: string }> }
           )
         )}
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
           <Card className="p-6">
             <SectionTitle eyebrow="Business understanding">What the business does</SectionTitle>
             <BusinessOverview view={view} reportHref={reportHref} />

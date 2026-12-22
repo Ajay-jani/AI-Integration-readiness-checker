@@ -440,18 +440,45 @@ describe("score colour scale (PageSpeed-style)", () => {
   });
 });
 
-describe("score colour per number", () => {
-  it("turns a step greener with every number, never close to the brand gold", async () => {
-    const { scoreColor, hexToOklab } = await import("@/lib/report/plain");
-    const lab = (n: number) => hexToOklab(scoreColor(n).stroke);
-    const hue = (n: number) => { const [, a, b] = lab(n); return (Math.atan2(b, a) * 180) / Math.PI; };
-    expect(new Set(Array.from({ length: 101 }, (_, n) => scoreColor(n).stroke)).size).toBe(101); // own colour each
-    for (let n = 1; n <= 100; n++) expect(hue(n)).toBeGreaterThan(hue(n - 1)); // each step moves toward green
-    expect(hue(10)).toBeLessThan(45); // red
-    expect(hue(90)).toBeGreaterThan(140); // green
-    const gold = hexToOklab("#eda800");
-    for (let n = 0; n <= 100; n++) expect(Math.hypot(...lab(n).map((v, j) => v - gold[j]))).toBeGreaterThan(0.11);
-    expect(scoreColor(66).stroke).toMatch(/^#[0-9a-f]{6}$/); // hex: works in CSS, PDF and email
+describe("score colour", () => {
+  it("uses 20 colours, pure red below 30, then greener at every step, with readable text", async () => {
+    const { scoreColor } = await import("@/lib/report/plain");
+    const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const hue = (hex: string) => {
+      const [r, g, b] = rgb(hex);
+      return (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI;
+    };
+    const lum = (hex: string) => {
+      const [r, g, b] = rgb(hex).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const all = Array.from({ length: 101 }, (_, n) => scoreColor(n));
+    const strokes = [...new Set(all.map((c) => c.stroke))];
+    expect(strokes).toHaveLength(20);
+    for (let n = 0; n < 30; n++) expect(all[n].stroke).toBe("#ff0000");
+    expect(all[30].stroke).not.toBe("#ff0000");
+    for (let i = 1; i < strokes.length; i++) expect(hue(strokes[i])).toBeGreaterThan(hue(strokes[i - 1]));
+    // middle scores are yellow-green; true green starts at exactly 90
+    expect(hue(all[66].stroke)).toBeGreaterThan(75);
+    expect(hue(all[66].stroke)).toBeLessThan(85);
+    expect(hue(all[89].stroke)).toBeLessThan(110);
+    expect(hue(all[90].stroke)).toBeGreaterThan(130);
+    // text is never olive (a dark yellow)
+    for (const c of all) expect(hue(c.text) < 35 || hue(c.text) > 80).toBe(true);
+    // ring, big number and heading share `stroke`: readable as large text (3:1) on the cream card, and never olive
+    for (const c of all) expect((lum("#fff3d6") + 0.05) / (lum(c.stroke) + 0.05)).toBeGreaterThanOrEqual(3);
+    for (const c of all) expect(hue(c.stroke) < 35 || hue(c.stroke) > 75).toBe(true);
+    // small text: WCAG AA against the cream card background
+    for (const c of all) expect((lum("#fff3d6") + 0.05) / (lum(c.text) + 0.05)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("strongestFirst", () => {
+  it("orders score parts by share of points, not raw points, without changing the input", async () => {
+    const { strongestFirst } = await import("@/lib/report/plain");
+    const parts = [{ points: 18, max: 30 }, { points: 4, max: 20 }, { points: 3, max: 15 }, { points: 19, max: 20 }, { points: 5, max: 15 }];
+    expect(strongestFirst(parts).map((p) => p.points)).toEqual([19, 18, 5, 4, 3]);
+    expect(parts[0].points).toBe(18);
   });
 });
 

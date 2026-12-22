@@ -55,6 +55,7 @@
 
   /* Nav text roll: label rolls up, its copy rolls in from below */
   .nav-link {
+    flex: none;
     position: relative;
     display: inline-flex;
     overflow: hidden;
@@ -72,6 +73,8 @@
     cursor: pointer;
     transition: background-color 0.25s;
   }
+  /* inside the pill: the nav scrolls sideways on phones, which cuts off an outline drawn outside it */
+  .nav-link:focus-visible { outline-offset: -2px; border-radius: 999px; }
   .nav-link[aria-current="page"] { background: var(--brand-gold-wash); }
   .nav-roll { position: relative; display: inline-block; }
   .nav-roll > span { display: inline-block; transition: transform 0.3s ease, opacity 0.3s ease; }
@@ -164,7 +167,7 @@
     border: 1px solid rgba(237, 168, 0, 0.4);
     border-radius: 999px;
     background: rgba(237, 168, 0, 0.08);
-    color: var(--brand-gold-text);
+    color: var(--text-heading);
     font-family: var(--font-sans);
     font-size: 11.5px;
     font-weight: 700;
@@ -177,8 +180,9 @@
     height: 6px;
     border-radius: 50%;
     background: var(--brand-gold);
-    animation: ping 2.4s infinite;
+    animation: ec-ping 2.4s infinite; /* not "ping": Tailwind has its own, which fades the dot out */
   }
+  .panel-dark .eyebrow-pill { color: #f7c14a; }
   .eyebrow-pill--light { background: #fff; border-color: rgba(15, 15, 16, 0.1); color: var(--text-secondary); }
 
   /* Highlighted word (the gold "AI" mark in the hero): a soft gold highlighter sweeps in under it */
@@ -359,19 +363,51 @@
   }
   .panel-dark { border-radius: 28px; background: #0c0c0c; color: #f3efe8; }
 
-  /* ---------------- Cards: lift + gold edge on hover ---------------- */
-  /* Card hover from encircle-ai (.v4-cs-card, .v4-ind): lifts 3px, gold edge, soft shadow; its icon tile tilts and
-     warms (.v3-ai-tile) and an arrow nudges right. */
-  .card-lift { transition: transform 0.35s var(--ease), border-color 0.35s, box-shadow 0.35s; }
-  .card-lift:hover {
-    transform: translateY(-3px);
-    border-color: rgba(237, 168, 0, 0.55);
-    box-shadow: 0 22px 44px -32px rgba(15, 23, 42, 0.4);
+  /* Closing call to action, as on the website health checker (values measured there) */
+  .cta-panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 28px;
+    background: #111;
+    color: #fff;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.55);
   }
-  .ec-icon { transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.35s, border-color 0.35s, color 0.35s; }
-  .card-lift:hover .ec-icon { transform: rotate(-6deg) scale(1.06); background-color: #fff1cc; border-color: #f1e2b8; color: #a87600; }
-  .ec-arrow { transition: transform 0.35s var(--ease); }
-  .card-lift:hover .ec-arrow { transform: translateX(4px); }
+  .cta-panel::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -96px;
+    right: -96px;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(237, 168, 0, 0.28), transparent 68%);
+    pointer-events: none;
+  }
+  .cta-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1.3px) 0 0 / 18px 18px;
+    -webkit-mask-image: linear-gradient(to left, #000, transparent 60%);
+    mask-image: linear-gradient(to left, #000, transparent 60%);
+    pointer-events: none;
+  }
+  .cta-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border: 1px solid rgba(237, 168, 0, 0.45);
+    border-radius: 999px;
+    background: rgba(237, 168, 0, 0.1);
+    color: var(--brand-gold);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .cta-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-gold); animation: ec-ping 2.4s infinite; }
 
   /* Feature card, as on the health checker: warm cream-to-white, soft gold border, small number top-right */
   .ec-card {
@@ -433,11 +469,101 @@
   /* Locked report preview behind the lead step */
   .locked-card { filter: blur(5px); user-select: none; pointer-events: none; }
 
+  /* ---------------- Report contents: a reading journey (report-nav.tsx) ---------------- */
+  .journey { position: relative; }
+  .journey-chapter { position: relative; padding-left: 50px; }
+  /* rail between chapter tiles; the gold part grows with how much of the chapter has been read (--p, 0-1) */
+  .journey-rail { position: absolute; left: 17px; top: 40px; bottom: -4px; width: 3px; border-radius: 3px; background: var(--divider); overflow: hidden; }
+  .journey-rail::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--brand-gold), #f28c1e);
+    transform: scaleY(var(--p, 0));
+    transform-origin: top;
+    transition: transform 0.25s linear;
+  }
+  .journey-tile {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    border: 1px solid #f1dfb5;
+    background: #fff;
+    color: var(--text-secondary);
+    transition: background-color 0.4s, color 0.4s, border-color 0.4s, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.4s;
+  }
+  .is-read > .journey-tile { background: var(--brand-gold-soft); border-color: var(--brand-gold); color: var(--brand-ink); }
+  .is-now > .journey-tile { background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-ink); transform: scale(1.08) rotate(-4deg); box-shadow: 0 8px 20px -8px rgba(237, 168, 0, 0.9); }
+  .is-now > .journey-tile::after { content: ""; position: absolute; inset: -5px; border-radius: 16px; border: 2px solid rgba(237, 168, 0, 0.55); animation: ping-ring 2.2s var(--ease) infinite; }
+  /* only the chapter being read is open */
+  .journey-parts { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.5s var(--ease), visibility 0.5s; }
+  .is-now > .journey-parts { grid-template-rows: 1fr; visibility: visible; }
+  .journey-parts > ol { overflow: hidden; min-height: 0; }
+  .journey-part { position: relative; display: block; padding: 6px 10px; border-radius: 9px; font-size: 14px; line-height: 1.35; color: var(--text-secondary); transition: color 0.25s, background-color 0.25s, padding 0.35s var(--ease); }
+  .journey-part:hover { color: var(--text-heading); background: var(--surface-sunken); }
+  .journey-part[aria-current] { padding-left: 20px; background: var(--brand-gold-wash); color: var(--text-heading); font-weight: 650; }
+  .journey-part::before { content: ""; position: absolute; left: 8px; top: 50%; width: 4px; height: 0; border-radius: 4px; background: var(--brand-gold); translate: 0 -50%; transition: height 0.35s var(--ease); }
+  .journey-part[aria-current]::before { height: 16px; }
+
+  /* Number tile of a report section: solid brand gold with dark text */
+  .sec-num { display: grid; place-items: center; flex: none; min-width: 44px; height: 44px; border-radius: 14px; background: var(--brand-gold); color: var(--brand-ink); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: 0 10px 22px -12px rgba(237, 168, 0, 0.9); }
+
+  /* "How it works" steps: a light travels along the line that joins them */
+  .flow-line { position: absolute; left: 27px; top: 28px; bottom: 28px; width: 3px; border-radius: 3px; background: var(--brand-gold-soft); overflow: hidden; }
+  .flow-line::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 90px; background: linear-gradient(transparent, var(--brand-gold), #f28c1e, transparent); animation: flow-run 4.5s linear infinite; }
+
+  /* Fold-out arrow for <details> */
+  details[open] > summary .chev { transform: rotate(180deg); }
+  .chev { transition: transform 0.3s var(--ease); }
+  .fold > summary { list-style: none; cursor: pointer; }
+  .fold > summary::-webkit-details-marker { display: none; }
+
   .pop-in { animation: pop 0.7s var(--ease) both; animation-delay: calc(var(--r, 0) * 0.09s); }
 }
 
+/* ---------------- Hover, as on encircle-ai.vercel.app (values measured there) ----------------
+ * Cards glide up 4px with a gold edge and a soft gold shadow; the icon tile tilts and warms; arrows nudge right.
+ * Outside @layer on purpose: Tailwind's border and shadow utilities would otherwise win and hide the gold. */
+.card-lift { transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease); }
+/* A card that also fades in needs both lists in one rule, or the fade-in replaces the hover timing and the card jumps. */
+.motion-js [data-reveal].card-lift {
+  transition:
+    opacity 0.7s var(--ease) calc(var(--r, 0) * 0.12s),
+    translate 0.8s var(--ease) calc(var(--r, 0) * 0.12s),
+    filter 0.8s var(--ease) calc(var(--r, 0) * 0.12s),
+    transform 0.35s var(--ease),
+    border-color 0.35s var(--ease),
+    box-shadow 0.35s var(--ease);
+}
+.ec-icon { transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.35s, border-color 0.35s, color 0.35s; }
+.ec-arrow { transition: transform 0.35s var(--ease); }
+/* Small pills (filters, sorting) and rows: same timing, smaller move */
+.soft-hover { transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), background-color 0.35s var(--ease), box-shadow 0.35s var(--ease), color 0.35s var(--ease); }
+.ec-open { transition: background-color 0.35s var(--ease); }
+@media (hover: hover) {
+  .card-lift:hover { transform: translateY(-4px); border-color: rgba(237, 168, 0, 0.55); box-shadow: 0 26px 48px -32px rgba(237, 168, 0, 0.5); }
+  .card-lift:hover .ec-icon { transform: rotate(-6deg) scale(1.06); background-color: #fff1cc; border-color: #f1e2b8; color: #a87600; }
+  .card-lift:hover .ec-arrow, .soft-hover:hover .ec-arrow { transform: translateX(4px); }
+  .card-lift:hover .ec-open { background-color: var(--brand-gold); }
+  .soft-hover:hover { transform: translateY(-2px); border-color: rgba(237, 168, 0, 0.55); box-shadow: 0 14px 26px -18px rgba(237, 168, 0, 0.55); }
+}
+
+/* Rows of the score breakdown: warm background and a gold bar grows at the left edge (score-parts.tsx) */
+.part-row { position: relative; border-radius: 16px; transition: background-color 0.35s var(--ease); }
+.part-row::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 3px; border-radius: 3px; background: var(--brand-gold); transform: scaleY(0); transition: transform 0.35s var(--ease); }
+@media (hover: hover) {
+  .part-row:hover { background-color: #fffaf0; }
+  .part-row:hover::before { transform: scaleY(1); }
+}
+
+@keyframes flow-run { from { transform: translateY(-90px); } to { transform: translateY(900px); } }
 @keyframes orbit-run { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
-@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(237, 168, 0, 0.55); } 70%, 100% { box-shadow: 0 0 0 8px rgba(237, 168, 0, 0); } }
+@keyframes ec-ping { 0% { box-shadow: 0 0 0 0 rgba(237, 168, 0, 0.55); } 70%, 100% { box-shadow: 0 0 0 8px rgba(237, 168, 0, 0); } }
 @keyframes ping-ring { 0% { transform: scale(0.85); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
 @keyframes mark-in { to { background-size: 100% 100%; } }
 @keyframes beam-x { from { transform: translateX(-160px); } to { transform: translateX(100vw); } }
@@ -459,8 +585,8 @@ html.lenis, html.lenis body { height: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .brand-gold--mark { animation: none !important; background-size: 100% 30%; }
-  .card-lift, .card-lift .ec-icon, .card-lift .ec-arrow { transition: none !important; }
-  .card-lift:hover, .card-lift:hover .ec-icon, .card-lift:hover .ec-arrow { transform: none !important; }
+  .card-lift, .card-lift .ec-icon, .card-lift .ec-arrow, .soft-hover, .part-row, .part-row::before { transition: none !important; }
+  .card-lift:hover, .soft-hover:hover, .card-lift:hover .ec-icon, .card-lift:hover .ec-arrow { transform: none !important; }
   .motion-js [data-reveal] { opacity: 1 !important; translate: none !important; filter: none !important; }
   .motion-js .bar-fill:not(.is-in) { width: var(--w); }
   .btn-orbit, .hero-grid i, .hero-rings, .hero-rings *, .hero-chip, .aura span { animation: none !important; }

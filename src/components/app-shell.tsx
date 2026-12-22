@@ -29,12 +29,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main id="main" className="mx-auto max-w-[1240px] px-5 pb-10 pt-[124px] md:px-8 md:pb-14 md:pt-[136px] print:pt-0">
         {children}
       </main>
-      <footer className="no-print border-t border-line">
-        <div className="mx-auto flex max-w-[1240px] flex-col gap-1 px-5 py-6 text-[12.5px] text-muted md:flex-row md:justify-between md:px-8">
-          <p>© Encircle Technologies · Adding AI to existing websites and applications — without rebuilding them.</p>
-          <p>Findings are evidence-backed; uncertainty is shown, never hidden.</p>
-        </div>
-      </footer>
     </div>
   );
 }

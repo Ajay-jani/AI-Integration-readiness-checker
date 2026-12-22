@@ -48,6 +48,10 @@ test("visitor scans a site, unlocks the report and requests a walkthrough", asyn
   await expect(page.getByRole("heading", { name: "What we found on your site" }).first()).toBeVisible();
   await expect(page.getByText("Checked by our software").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Download PDF" })).toBeVisible();
+  // Score parts: strongest first, and the switch turns the list round
+  const strongest = await page.locator(".part-row").first().innerText();
+  await page.getByRole("button", { name: "Needs work first" }).click();
+  await expect(page.locator(".part-row").last()).toContainText(strongest.split("\n")[0]);
   const cards = page.locator("article");
   expect(await cards.count()).toBeLessThanOrEqual(4);
   await page.screenshot({ path: `${SHOTS}/report.png`, fullPage: true });
@@ -90,4 +94,18 @@ test("admin panel requires sign-in and lists leads", async ({ page }) => {
   await page.waitForURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: "Leads & scans" })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/admin.png`, fullPage: true });
+
+  // Full report: a "sources" link opens the right card even when it is far down the long list
+  const open = page.locator("details li").filter({ hasText: "Completed" }).locator("a", { hasText: "Team view" }).first(); // a finished scan, if there is one
+  if (await open.count()) {
+    await page.goto(`${await open.getAttribute("href")}/report`);
+    const nav = page.getByRole("navigation", { name: "Report contents" });
+    await expect(nav.getByText("You are reading")).toBeVisible();
+    const last = page.locator('li[id^="E"]').last();
+    const ref = await last.getAttribute("id");
+    await page.goto(`${page.url()}#${ref}`);
+    await page.reload();
+    await expect(last).toBeInViewport();
+    await expect(nav.locator('[aria-current="location"]')).toHaveText("Where every fact came from");
+  }
 });

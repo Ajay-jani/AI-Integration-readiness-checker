@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { CATEGORY_BY_ID } from "@/lib/intel/catalogue";
 import type { AssessmentView } from "@/lib/report/queries";
+import { pageName } from "@/lib/report/public";
+import { modelLabel } from "@/lib/intel/local/business";
+import { EvidenceExplorer, type EvidenceRow } from "./evidence-explorer";
+import { BagIcon, BuildingIcon, CogIcon, GaugeIcon, RouteIcon, UsersIcon } from "./icons";
 import { Badge, Callout, Card, CertaintyBadge, cx, EvidenceRefs, FEASIBILITY_META, FeasibilityBadge, ScoreBar } from "./ui";
 
 /** Report building blocks shared by the summary and the full report. All values come from the assessment record. */
@@ -142,21 +146,6 @@ export function TechnologyTable({ items, reportHref, compact = false }: { items:
 
 type Claim = { text?: string; value?: string; explanation?: string; name?: string; description?: string; observation?: string; type?: string; steps?: string[]; evidence: string[]; weak?: boolean } | null;
 
-export function ClaimLine({ c, reportHref, children }: { c: Claim; reportHref: string; children: React.ReactNode }) {
-  if (!c) return <span className="text-muted">Not determined from the evidence.</span>;
-  return (
-    <span>
-      {children}{" "}
-      <EvidenceRefs refs={c.evidence} base={reportHref} max={3} />
-      {c.weak && (
-        <Badge tone="warning" title="The cited evidence shares few words with this statement — verify before relying on it.">
-          weakly supported
-        </Badge>
-      )}
-    </span>
-  );
-}
-
 export function BusinessOverview({ view, reportHref, full = false }: { view: AssessmentView; reportHref: string; full?: boolean }) {
   const p = view.profile?.data as
     | { businessName: string | null; summary: Claim; industry: Claim; businessModel: Claim; offerings: Claim[]; customerSegments: Claim[]; userJourneys: Claim[]; operationalSignals: Claim[]; sufficiency: string }
@@ -165,67 +154,108 @@ export function BusinessOverview({ view, reportHref, full = false }: { view: Ass
     const st = view.stages.find((s) => s.stage === "business");
     return <Callout tone="warning" title="Business understanding not available">{st?.message ?? "This stage has not run."}</Callout>;
   }
+  const sure = SURE[p.sufficiency] ?? SURE.insufficient;
   return (
-    <div className="space-y-5 text-[15px] leading-relaxed">
-      <p className="text-ink">
-        <ClaimLine c={p.summary} reportHref={reportHref}>
-          {p.summary?.text}
-        </ClaimLine>
-      </p>
-      <dl className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <dt className="text-[13px] font-semibold text-secondary">Industry</dt>
-          <dd className="mt-0.5">
-            <ClaimLine c={p.industry} reportHref={reportHref}>
-              {p.industry?.value}
-            </ClaimLine>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[13px] font-semibold text-secondary">Business model</dt>
-          <dd className="mt-0.5">
-            <ClaimLine c={p.businessModel} reportHref={reportHref}>
-              <span className="capitalize">{p.businessModel?.value?.replace(/_/g, " ")}</span>
-            </ClaimLine>
-          </dd>
-        </div>
-        <div>
-          <dt className="text-[13px] font-semibold text-secondary" title="How much public information there was to go on">How sure we are</dt>
-          <dd className="mt-0.5">
-            <Badge tone={p.sufficiency === "sufficient" ? "success" : p.sufficiency === "partial" ? "warning" : "error"}>
-              {p.sufficiency === "sufficient" ? "High — clear public info" : p.sufficiency === "partial" ? "Medium — some gaps" : "Low — little public info"}
-            </Badge>
-          </dd>
-        </div>
+    <div className="space-y-6 text-[15.5px] leading-relaxed text-ink">
+      <div className="rounded-r-[14px] border-l-4 border-gold bg-surface-warm px-5 py-4">
+        <p className={full ? "text-[17px] leading-relaxed" : ""}>{p.summary?.text ?? "Not clear from the public pages."}</p>
+        {p.summary && (
+          <p className="mt-2">
+            <Sources c={p.summary} reportHref={reportHref} />
+          </p>
+        )}
+      </div>
+      <dl className={cx("grid gap-3", full && "sm:grid-cols-3")}>
+        <Fact icon={<BuildingIcon />} label="Industry" foot={<Sources c={p.industry} reportHref={reportHref} />}>
+          {p.industry?.value ?? "Not clear yet"}
+        </Fact>
+        <Fact icon={<BagIcon />} label="Type of business" foot={<Sources c={p.businessModel} reportHref={reportHref} />}>
+          <span className="inline-block first-letter:uppercase">{p.businessModel?.value ? modelLabel(p.businessModel.value) : "Not clear yet"}</span>
+        </Fact>
+        <Fact
+          icon={<GaugeIcon />}
+          label="How sure we are"
+          foot={
+            <span aria-hidden className="flex w-full gap-1.5">
+              {[1, 2, 3].map((n) => (
+                <i key={n} className={cx("h-2 flex-1 rounded-full", n <= sure.level ? "bg-gold" : "bg-surface-sunken")} />
+              ))}
+            </span>
+          }
+        >
+          {sure.label}
+        </Fact>
       </dl>
       {full && (
-        <div className="grid gap-6 pt-2 md:grid-cols-2">
-          <ClaimList title="Products & services" items={p.offerings} render={(c) => <><strong className="text-heading">{c!.name}</strong> — {c!.description}</>} reportHref={reportHref} />
-          <ClaimList title="Customer segments" items={p.customerSegments} render={(c) => c!.text} reportHref={reportHref} />
-          <ClaimList title="Customer journeys" items={p.userJourneys} render={(c) => <><strong className="text-heading">{c!.name}:</strong> {c!.steps?.join(" → ")}</>} reportHref={reportHref} />
-          <ClaimList title="Observed operational processes" items={p.operationalSignals} render={(c) => <><span className="text-[13px] font-semibold capitalize text-secondary">{c!.type?.replace(/_/g, " ")}:</span> {c!.observation}</>} reportHref={reportHref} />
+        <div className="grid gap-4 md:grid-cols-2">
+          <ClaimList icon={<BagIcon />} title="What they offer" items={p.offerings} render={(c) => <><strong className="text-heading">{c!.name}</strong><span className="block text-secondary">{plainOffering(c!.description)}</span></>} reportHref={reportHref} />
+          <ClaimList icon={<UsersIcon />} title="Who they serve" items={p.customerSegments} render={(c) => c!.text} reportHref={reportHref} />
+          <ClaimList icon={<RouteIcon />} title="How customers use the site" items={p.userJourneys} render={(c) => <><strong className="text-heading">{c!.name}</strong><span className="block text-secondary">{c!.steps?.join(" → ")}</span></>} reportHref={reportHref} />
+          <ClaimList icon={<CogIcon />} title="What already runs in the background" items={p.operationalSignals} render={(c) => <><strong className="inline-block text-heading first-letter:uppercase">{c!.type?.replace(/_/g, " ")}</strong><span className="block text-secondary">{c!.observation}</span></>} reportHref={reportHref} />
         </div>
       )}
     </div>
   );
 }
 
-function ClaimList({ title, items, render, reportHref }: { title: string; items: Claim[]; render: (c: Claim) => React.ReactNode; reportHref: string }) {
+const SURE: Record<string, { label: string; level: number }> = {
+  sufficient: { label: "High: clear public information", level: 3 },
+  partial: { label: "Medium: some gaps", level: 2 },
+  insufficient: { label: "Low: little public information", level: 1 },
+};
+
+/** The analyst writes "Featured on /tours." when it has no better description; say it with the page's name. */
+const plainOffering = (d?: string) => d?.replace(/^Featured on (\S+?)\.?$/, (_, path: string) => `Seen on the ${sitePage(`https://x${path}`)}`);
+/** "Your home page" -> "home page" (the team reads this, not the site owner) */
+const sitePage = (url: string) => pageName(url).replace(/^Your /, "").replace("your site", "the site");
+
+function Sources({ c, reportHref }: { c: Claim; reportHref: string }) {
+  if (!c) return null;
   return (
-    <div>
-      <h3 className="mb-2 text-[14px] font-bold text-heading">{title}</h3>
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <EvidenceRefs refs={c.evidence} base={reportHref} max={3} />
+      {c.weak && (
+        <Badge tone="warning" title="The source shares few words with this statement. Check it before relying on it.">
+          Please double-check
+        </Badge>
+      )}
+    </span>
+  );
+}
+
+function Fact({ icon, label, children, foot }: { icon: React.ReactNode; label: string; children: React.ReactNode; foot?: React.ReactNode }) {
+  return (
+    <div className="card-lift flex flex-col rounded-[16px] border border-[#f1dfb5] bg-surface p-4">
+      <dt className="flex items-center gap-2.5 text-[13.5px] font-medium text-secondary">
+        <span aria-hidden className="ec-tile ec-icon shrink-0">{icon}</span>
+        {label}
+      </dt>
+      <dd className="mt-2.5 flex flex-1 flex-col justify-between gap-3">
+        <span className="text-[16.5px] font-bold leading-snug text-heading">{children}</span>
+        {foot}
+      </dd>
+    </div>
+  );
+}
+
+function ClaimList({ icon, title, items, render, reportHref }: { icon: React.ReactNode; title: string; items: Claim[]; render: (c: Claim) => React.ReactNode; reportHref: string }) {
+  return (
+    <div className="avoid-break rounded-[16px] border border-line bg-surface p-5">
+      <h3 className="flex items-center gap-3 text-[16px] font-bold text-heading">
+        <span aria-hidden className="ec-tile shrink-0">{icon}</span>
+        {title}
+      </h3>
       {items?.length ? (
-        <ul className="space-y-2 text-[14px] text-secondary">
+        <ul className="mt-3 divide-y divide-divider text-[15px]">
           {items.map((c, i) => (
-            <li key={i}>
-              <ClaimLine c={c} reportHref={reportHref}>
-                {render(c)}
-              </ClaimLine>
+            <li key={i} className="flex flex-col items-start gap-2 py-3 last:pb-0">
+              <div>{render(c)}</div>
+              <Sources c={c} reportHref={reportHref} />
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-[13.5px] text-muted">Nothing could be established from the evidence.</p>
+        <p className="mt-3 text-[15px] text-secondary">Not visible on the public pages. A good question for the client.</p>
       )}
     </div>
   );
@@ -311,7 +341,7 @@ export function OpportunityDetail({ o }: { o: Opp }) {
       </div>
       {o.feasibilityReasons.length > 0 && (
         <p className="mt-3 text-[13.5px] text-secondary">
-          <strong className="text-heading">Why this classification:</strong> {o.feasibilityReasons.join(" ")}
+          <strong className="text-heading">Why this label:</strong> {o.feasibilityReasons.join(" ")}
         </p>
       )}
       <div className="mt-5 grid gap-x-8 gap-y-4 text-[14px] text-secondary md:grid-cols-2">
@@ -331,10 +361,10 @@ export function OpportunityDetail({ o }: { o: Opp }) {
       <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-divider pt-4 text-[13px]">
         <span className="font-semibold text-heading">Supporting evidence:</span>
         <EvidenceRefs refs={o.evidenceRefs} max={10} variant="list" />
-        {(o.grounding as { weak?: boolean }).weak && <Badge tone="warning">weakly supported</Badge>}
+        {(o.grounding as { weak?: boolean }).weak && <Badge tone="warning">Please double-check</Badge>}
       </div>
       <details className="mt-4">
-        <summary className="cursor-pointer text-[13.5px] font-semibold text-gold-text">Scoring breakdown (transparent rubric)</summary>
+        <summary className="cursor-pointer text-[13.5px] font-semibold text-gold-text">How this idea was scored</summary>
         <div className="mt-3">
           <CriteriaTable o={o} />
         </div>
@@ -352,38 +382,35 @@ function Field({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
+/** What each kind of evidence is, in everyday words: [filter group, name]. */
+const EVIDENCE_PLAIN: Record<string, [string, string]> = {
+  http_header: ["Technology signs", "Message from the web server"],
+  cookie: ["Technology signs", "Cookie set by the site"],
+  script_src: ["Technology signs", "Tool loaded by the page"],
+  meta_tag: ["Technology signs", "Hidden page label"],
+  html_marker: ["Technology signs", "Sign in the page code"],
+  link: ["Technology signs", "Link on the page"],
+  text_excerpt: ["Page text", "Text on the page"],
+  form: ["Forms", "Form on the page"],
+  structured_data: ["Site information", "Business details written for search engines"],
+  robots: ["Site information", "The site's rules for visiting tools"],
+  sitemap: ["Site information", "The site's list of pages"],
+  document_excerpt: ["Documents", "Client document"],
+  user_context: ["Notes given to us", "Note entered with the scan"],
+};
+
 export function EvidenceAppendix({ evidence }: { evidence: AssessmentView["evidence"] }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[720px] text-left text-[12.5px]">
-        <caption className="sr-only">All evidence collected for this assessment</caption>
-        <thead className="text-[12px] text-secondary">
-          <tr className="border-b border-line">
-            <th scope="col" className="py-2 pr-3 font-semibold">Ref</th>
-            <th scope="col" className="py-2 pr-3 font-semibold">Type</th>
-            <th scope="col" className="py-2 pr-3 font-semibold">Location</th>
-            <th scope="col" className="py-2 font-semibold">Excerpt</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-divider align-top">
-          {evidence.map((e) => (
-            <tr key={e.id} id={e.ref} className="scroll-mt-24 target:bg-gold-wash">
-              <td className="py-2 pr-3 font-mono font-semibold text-gold-text">{e.ref}</td>
-              <td className="py-2 pr-3 whitespace-nowrap text-secondary">
-                {e.kind.replace(/_/g, " ")}
-                {e.confidential && (
-                  <span className="ml-1">
-                    <Badge tone="error">confidential</Badge>
-                  </span>
-                )}
-              </td>
-              <td className="max-w-[260px] break-words py-2 pr-3 font-mono text-[11.5px] text-muted">{e.location}</td>
-              {/* Rendered as text (React escapes it): untrusted site content can never inject markup. */}
-              <td className="py-2 break-words text-ink">{e.confidential ? "Confidential client document excerpt (hidden in report view)." : e.excerpt}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+  const rows: EvidenceRow[] = evidence.map((e) => {
+    const [group, type] = EVIDENCE_PLAIN[e.kind] ?? ["Other", e.kind.replace(/_/g, " ")];
+    const url = e.confidential ? null : (e.location.match(/^https?:\/\/[^\s]+/)?.[0] ?? null);
+    const page = e.kind === "robots" ? "robots.txt" : e.kind === "sitemap" ? "Sitemap" : url ? sitePage(url) : e.confidential ? "Private" : e.location;
+    // robots/sitemap excerpts are our own short notes; the wording is only made easier to read
+    const text = e.confidential
+      ? "Private client document. The text is hidden here."
+      : e.kind === "robots" || e.kind === "sitemap"
+        ? e.excerpt.replace(/robots\.txt present; (\d+) page\(s\) skipped because robots\.txt disallows them\.?/, "The site asks tools not to read some pages, so we skipped $1.").replace(/Sitemap lists (\d+) URL\(s\)\.?/, "The site lists $1 pages.")
+        : e.excerpt;
+    return { ref: e.ref, group, type, where: page.charAt(0).toUpperCase() + page.slice(1), url, text, confidential: e.confidential };
+  });
+  return <EvidenceExplorer rows={rows} />;
 }

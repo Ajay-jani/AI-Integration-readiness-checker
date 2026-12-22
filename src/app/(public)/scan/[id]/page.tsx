@@ -2,14 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Aura, BarFill, Reveal } from "@/components/motion";
+import { Aura, Reveal } from "@/components/motion";
 import { ProgressTracker } from "@/components/progress-tracker";
+import { ScoreParts } from "@/components/score-parts";
 import { ScoreRing } from "@/components/score-ring";
 import type React from "react";
 import { ArrowRightIcon, BoltIcon, ChatIcon, CheckIcon, DownloadIcon, GaugeIcon, LayersIcon, SearchIcon, SparkIcon } from "@/components/icons";
 import { Badge, ButtonAnchor, ButtonLink, cx } from "@/components/ui";
 import { HOW_WE_ADD_IT, type FeatureCard } from "@/lib/report/feature-cards";
-import { GROUP_PLAIN, plainDetail, plainItem, platformPhrase, SCORE_PLAIN, scoreColor, scoreLevel, scoreScale } from "@/lib/report/plain";
+import { GROUP_PLAIN, partPercent, plainDetail, plainItem, platformPhrase, SCORE_PLAIN, scoreColor, scoreLevel, scoreScale, strongestFirst } from "@/lib/report/plain";
 import { getPublicReport, type PublicReport } from "@/lib/report/public";
 import { getProgress } from "@/lib/report/queries";
 import type { Readiness } from "@/lib/scoring/readiness";
@@ -141,7 +142,7 @@ function LeadStep({ r, readiness }: { r: PublicReport; readiness: Readiness }) {
             <ScoreRing score={readiness.score} />
             <div>
               <p className="eyebrow">Your AI readiness score</p>
-              <p className="h-section mt-1 text-[24px]" style={{ color: scoreColor(readiness.score).text }}>
+              <p className="h-section mt-1 text-[24px]" style={{ color: scoreColor(readiness.score).stroke }}>
                 {scoreScale(readiness.score).heading}
               </p>
               <p className="mt-2 text-[14.5px] text-secondary">{scoreScale(readiness.score).summary}</p>
@@ -216,14 +217,15 @@ function FullReport({ r, readiness }: { r: PublicReport; readiness: Readiness })
         <ScoreSection readiness={readiness} />
         <SignalsSection readiness={readiness} />
 
-        <Reveal as="section" className="panel-dark aura-host relative overflow-hidden p-7 md:p-10" aria-labelledby="cta-title">
-          <Aura opacity={0.35} />
-          <div className="grid gap-6 md:grid-cols-[1.3fr_1fr] md:items-center">
-            <div>
-              <h2 id="cta-title" className="h-display text-[26px] text-white md:text-[34px]">
+        {/* Closing call to action, matched to the website health checker: corner glow, dot pattern, label, action on the right */}
+        <Reveal as="section" className="cta-panel p-7 sm:p-10 lg:px-12 lg:py-11" aria-labelledby="cta-title">
+          <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12">
+            <div className="max-w-[620px]">
+              <p className="cta-label">Encircle AI integration service</p>
+              <h2 id="cta-title" className="mt-4 text-balance text-[clamp(1.7rem,1.25rem+1.3vw,2.4rem)] font-extrabold leading-[1.1] tracking-[-0.035em] text-white">
                 Want to see one working on <span className="text-gold">your</span> site?
               </h2>
-              <p className="mt-3 text-[15.5px] leading-relaxed text-[#e4dfd5]">
+              <p className="mt-3.5 text-[16px] leading-[1.65] text-[#c9c6cf]">
                 Press the button and our team will get in touch to show you a live demo, or walk you through how we&rsquo;d add it. Free, and no obligation.
               </p>
             </div>
@@ -259,7 +261,7 @@ function AtAGlance({ r, readiness, platform }: { r: PublicReport; readiness: Rea
           <p className="mt-2 text-[13.5px] font-semibold text-secondary">AI readiness score</p>
         </div>
         <div>
-          <h2 id="glance-title" className="h-display text-[26px] md:text-[32px]" style={{ color: scoreColor(readiness.score).text }}>
+          <h2 id="glance-title" className="h-display text-[26px] md:text-[32px]" style={{ color: scoreColor(readiness.score).stroke }}>
             {scoreScale(readiness.score).heading}
           </h2>
           <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink">{scoreScale(readiness.score).summary}</p>
@@ -287,7 +289,7 @@ function AtAGlance({ r, readiness, platform }: { r: PublicReport; readiness: Rea
 
 function SectionHead({ title, sub, label }: { title: string; sub?: string; label?: string }) {
   return (
-    <Reveal className="mb-6 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+    <Reveal className="mb-6 flex flex-col items-start gap-2 md:flex-row md:items-end md:justify-between">
       <div>
         <h2 className="h-display text-[26px] md:text-[32px]">{title}</h2>
         {sub && <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-secondary">{sub}</p>}
@@ -308,37 +310,16 @@ function ScoreSection({ readiness }: { readiness: Readiness }) {
         How we worked out your score
       </h2>
       <SectionHead title="How we worked out your score" sub="Your score adds up five things that make AI easy to add without rebuilding your website." label="Checked by our software" />
-      <Reveal className="rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-card md:p-8">
-        <ul className="divide-y divide-divider">
-          {readiness.components.map((c) => {
+      <Reveal className="rounded-[24px] border border-line bg-surface p-4 shadow-card md:p-6">
+        <ScoreParts
+          parts={strongestFirst(readiness.components).map((c) => {
             const plain = SCORE_PLAIN[c.key];
             const lv = scoreLevel(c.points, c.max);
-            return (
-              <li key={c.key} className="py-5 first:pt-0 last:pb-0">
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                  <p className="text-[16.5px] font-semibold text-heading">{plain?.label ?? c.label}</p>
-                  <div className="flex items-center gap-3">
-                    <Badge tone={lv.tone}>{lv.word}</Badge>
-                    <p className="text-[15px] font-semibold tabular-nums text-heading">
-                      {c.points}
-                      <span className="font-normal text-secondary"> of {c.max} points</span>
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
-                  <BarFill value={Math.round((c.points / c.max) * 100)} className="h-full rounded-full" color={scoreColor(Math.round((c.points / c.max) * 100)).stroke} />
-                </div>
-                <p className="mt-2.5 text-[15px] leading-relaxed text-ink">{plain?.[lv.key] ?? c.reasons.join(" ")}</p>
-                {plain && c.reasons.length > 0 && (
-                  <details className="mt-1.5">
-                    <summary className="cursor-pointer text-[13.5px] font-semibold text-gold-text">Technical detail</summary>
-                    <p className="mt-1.5 text-[14px] leading-relaxed text-secondary">{c.reasons.join(" ")}</p>
-                  </details>
-                )}
-              </li>
-            );
+            const pct = partPercent(c);
+            const color = scoreColor(pct); // same colour for the label and its bar
+            return { key: c.key, label: plain?.label ?? c.label, word: lv.word, points: c.points, max: c.max, pct, bar: color.stroke, ink: color.text, sentence: plain?.[lv.key] ?? c.reasons.join(" "), detail: plain ? c.reasons.join(" ") : "" };
           })}
-        </ul>
+        />
       </Reveal>
     </section>
   );

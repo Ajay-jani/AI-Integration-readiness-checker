@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { ArrowRightIcon, CalendarIcon, CheckIcon } from "@/components/icons";
 import { OrbitRing } from "@/components/orbit-ring";
 import { buttonClass } from "@/components/ui";
 import { CONSENT_TEXT } from "@/lib/leads/validation";
@@ -76,8 +77,11 @@ export function WalkthroughButton({ id, alreadyRequested }: { id: string; alread
   const [state, action, pending] = useActionState<WalkthroughState, FormData>(requestWalkthroughAction.bind(null, id), { done: alreadyRequested });
   if (state.done) {
     return (
-      <p role="status" className="rounded-full border border-white/15 bg-white/10 px-5 py-3 text-[15px] font-semibold text-white">
-        ✓ Request sent — the Encircle team will contact you to arrange it.
+      <p role="status" className="flex items-center gap-3.5 rounded-[18px] border border-gold/45 bg-gold/10 px-5 py-4 text-[15px] font-semibold leading-snug text-white lg:max-w-[360px]">
+        <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold text-brand-ink">
+          <CheckIcon />
+        </span>
+        Request sent — the Encircle team will contact you to arrange it.
       </p>
     );
   }
@@ -88,8 +92,10 @@ export function WalkthroughButton({ id, alreadyRequested }: { id: string; alread
           {state.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className={buttonClass("gold")}>
+      <button type="submit" disabled={pending} className={`${buttonClass("gold")} group max-sm:w-full max-sm:whitespace-normal max-sm:px-5`}>
+        <CalendarIcon className="shrink-0" />
         {pending ? "Sending…" : "Request a Live Prototype / Integration Walkthrough"}
+        <ArrowRightIcon className="shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
         <OrbitRing />
       </button>
     </form>

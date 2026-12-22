@@ -87,3 +87,53 @@ export const FileIcon = (p: P) => (
     <path d="M14 3.5V8h4.5M9 13h6M9 16.5h4" />
   </Svg>
 );
+export const UsersIcon = (p: P) => (
+  <Svg {...p}>
+    <circle cx="9" cy="8.5" r="3.5" /><path d="M2.8 19.5c.6-3.3 3-5 6.2-5s5.6 1.7 6.2 5M15.5 5.3a3.5 3.5 0 010 6.4M17.5 14.9c2 .6 3.3 2.2 3.7 4.6" />
+  </Svg>
+);
+export const CalendarIcon = (p: P) => (
+  <Svg {...p}>
+    <rect x="4" y="5.5" width="16" height="14.5" rx="2.5" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+  </Svg>
+);
+export const GridIcon = (p: P) => (
+  <Svg {...p}>
+    <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+  </Svg>
+);
+export const RouteIcon = (p: P) => (
+  <Svg {...p}>
+    <circle cx="6" cy="18.5" r="2" /><circle cx="18" cy="5.5" r="2" /><path d="M8 18.5h7.5a3.3 3.3 0 000-6.5h-7a3.3 3.3 0 010-6.5H16" />
+  </Svg>
+);
+export const BuildingIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M5 20.5V5.5a2 2 0 012-2h7a2 2 0 012 2v15M16 10h1.5a2 2 0 012 2v8.5M3 20.5h18M9 8h3M9 12h3M9 16h3" />
+  </Svg>
+);
+export const BagIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M5.5 8h13l1 12h-15l1-12zM9 10.5V7a3 3 0 016 0v3.5" />
+  </Svg>
+);
+export const ChevronIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M6.5 9.5l5.5 5.5 5.5-5.5" />
+  </Svg>
+);
+export const MailIcon = (p: P) => (
+  <Svg {...p}>
+    <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><path d="M4.5 7.5l7.5 5.5 7.5-5.5" />
+  </Svg>
+);
+export const ListIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" />
+  </Svg>
+);
+export const CogIcon = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="3" /><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9L18 18M18 6l-2.1 2.1M8.1 15.9L6 18" />
+  </Svg>
+);

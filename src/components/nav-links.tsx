@@ -7,13 +7,13 @@ import { OrbitRing } from "./orbit-ring";
 
 const LINKS = [
   { href: "/admin", label: "Leads & scans", match: (p: string) => p === "/admin" || p.startsWith("/admin/scans") },
-  { href: "/admin/methodology", label: "Methodology", match: (p: string) => p.startsWith("/admin/methodology") },
+  { href: "/admin/methodology", label: "How it works", match: (p: string) => p.startsWith("/admin/methodology") },
 ];
 
 export function NavLinks() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Primary" className="ml-auto flex min-w-0 items-center gap-1 overflow-x-auto">
+    <nav aria-label="Primary" className="ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-1">
       {LINKS.map((l) => {
         const active = l.match(pathname);
         return (
@@ -27,7 +27,7 @@ export function NavLinks() {
         );
       })}
       <Link href="/admin/new" aria-current={pathname.startsWith("/admin/new") ? "page" : undefined} className="btn btn--gold btn--sm ml-2 hidden sm:inline-flex">
-        Internal scan
+        New scan
         <OrbitRing />
       </Link>
       <Link href="/admin/new" className="nav-link sm:hidden">

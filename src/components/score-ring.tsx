@@ -7,10 +7,10 @@ const DURATION = 1600;
 
 /**
  * AI readiness score dial. On first view the number counts up from 0 and the arc grows with it; the arc and the
- * number take the colour of every value they pass (red -> orange -> green, see scoreColor), like PageSpeed.
+ * number take the colour of each step they pass (20 colours, red -> orange -> green, see scoreColor), like PageSpeed.
  * Server HTML and reduced motion show the final value and colour straight away.
  */
-export function ScoreRing({ score, size = 168, label = "AI readiness score" }: { score: number; size?: number; label?: string }) {
+export function ScoreRing({ score, size = 168, label = "AI readiness score", compact = false }: { score: number; size?: number; label?: string; compact?: boolean }) {
   const final = Math.max(0, Math.min(100, Math.round(score)));
   const ref = useRef<HTMLDivElement>(null);
   const [v, setV] = useState(final);
@@ -81,12 +81,15 @@ export function ScoreRing({ score, size = 168, label = "AI readiness score" }: {
         )}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden>
-        <span className="score-ring-num font-display font-extrabold leading-none tracking-[-0.04em] tabular-nums" style={{ fontSize: size * 0.27, color: color.text }}>
+        <span className="score-ring-num font-display font-extrabold leading-none tracking-[-0.04em] tabular-nums" style={{ fontSize: size * (compact ? 0.34 : 0.27), color: color.stroke }}>
           {v}
         </span>
-        <span className="mt-1 font-medium text-secondary" style={{ fontSize: Math.max(11, Math.round(size * 0.075)) }}>
-          out of 100
-        </span>
+        {/* compact (lists): the caption would not fit inside a small ring; the aria-label still says it */}
+        {!compact && (
+          <span className="mt-1 font-medium text-secondary" style={{ fontSize: Math.max(11, Math.round(size * 0.075)) }}>
+            out of 100
+          </span>
+        )}
       </div>
     </div>
   );

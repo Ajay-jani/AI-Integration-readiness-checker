@@ -98,7 +98,7 @@ function cardsList(r: PublicReport): string {
 }
 
 function visitorBody(r: PublicReport, name: string, link: string | undefined, hasPdf: boolean): string {
-  const score = r.readiness ? `<p style="font-size:15px">Your AI readiness score: <strong style="font-size:22px;color:${scoreColor(r.readiness.score).text}">${r.readiness.score}/100</strong> (${esc(scoreScale(r.readiness.score).heading)})</p>` : "";
+  const score = r.readiness ? `<p style="font-size:15px">Your AI readiness score: <strong style="font-size:22px;color:${scoreColor(r.readiness.score).stroke}">${r.readiness.score}/100</strong> (${esc(scoreScale(r.readiness.score).heading)})</p>` : "";
   return `<p>Hi ${esc(name)},</p><p>Thanks for scanning <strong>${esc(r.host)}</strong>. ${hasPdf ? "Your full audit is attached as a PDF." : "Your full audit is ready to view and save as a PDF from the link below."}</p>
 ${score}${r.cards.length ? `<p><strong>Recommended AI upgrades</strong></p><ul style="padding-left:18px">${cardsList(r)}</ul>` : ""}
 ${link ? `<p><a href="${esc(link)}" style="display:inline-block;background:#eda800;color:#141414;padding:10px 18px;border-radius:99px;text-decoration:none;font-weight:600">View your report</a></p>` : ""}

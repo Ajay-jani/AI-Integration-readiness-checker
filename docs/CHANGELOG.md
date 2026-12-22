@@ -1,5 +1,53 @@
 # Changelog
 
+## 0.5.3 — 2026-12-22 — score breakdown can be sorted, brand hover
+### Changed
+- "How we worked out your score" lists the strongest part first (also in the PDF and printable audit) and is split into
+  "Already working for you" and "Room to improve". A switch, "Strengths first" / "Needs work first", reorders it with a
+  smooth move (`src/components/score-parts.tsx`). Each part shows how many points can still be gained.
+- Card hover matches encircle-ai: 4px glide, gold edge, soft gold shadow. Filters and rows use the same timing.
+- Leads totals have icon tiles.
+### Fixed
+- Hover jumped instead of gliding (the fade-in effect replaced its timing), and the gold edge and shadow never showed on
+  cards using Tailwind border or shadow classes.
+
+## 0.5.2 — 2026-12-22 — ring, number and heading share one colour
+### Changed
+- The score number and its heading use exactly the ring's colour (screen, admin, PDF, printable audit, emails). The 20
+  colours are slightly deeper so that one colour also reads as large text; bright yellow is gone (orange to 59,
+  yellow-green from 60, true green from 90). Small labels keep a darker shade.
+
+## 0.5.1 — 2026-12-22 — closing call to action matches the website health checker
+### Changed
+- Last section of the visitor report: gold corner glow, dot pattern, label, larger title, and the button on the right with
+  calendar and arrow icons (`.cta-panel` in `src/app/motion.css`). Heading, text and button wording are unchanged; only
+  the small label is new. "Request sent" has the same style.
+
+## 0.5.0 — 2026-12-22 — admin and full report redesigned for easy reading
+### Changed (team)
+- Full report: contents are an animated reading journey (`src/components/report-nav.tsx`): 5 chapters joined by a gold
+  line that fills while scrolling, the current chapter opens by itself, a ring shows % read; on phones it is a floating
+  button. All 16 sections have plain names and a solid brand-gold number.
+- Cover shows the score ring and four fact tiles; "Summary" is now a bordered "Quick overview" button with an icon.
+- Summary: recommendation, three facts and numbered next steps; the full paragraph is one click away.
+- Business section: fact cards with icons; ranking and effort tables are cards with level bars.
+- Sources: searchable cards with plain names (`src/components/evidence-explorer.tsx`) instead of a wide table; model and
+  version codes are replaced by "How this report was made" (codes kept under "for developers").
+- Leads & scans: totals, filters, search and one card per website (its scans and contacts together) instead of a table.
+- "Methodology" is now "How it works" and "Internal scan" is "New scan"; the page is rewritten without jargon.
+- Small labels use dark text with a solid #eda800 mark instead of brown text. Admin footer removed.
+### Fixed
+- Very tall cards (a scan with hundreds of sources) never appeared, because the reveal needed 12% of the card in view.
+- Phone admin menu squashed its labels; keyboard focus outline in the menu was cut off; the label dot faded out.
+- Printing includes collapsed parts and full source texts.
+
+## 0.4.5 — 2026-12-22 — 20 clean score colours, no olive
+### Changed
+- Score colours are 20 fixed steps (`SCORE_COLORS` in `src/lib/report/plain.ts`) instead of a continuous mix: pure red
+  below 30, orange in the 40s, yellow in the 50s, yellow-green in the 60s, light green in the 70s-80s, true green only
+  from 90. Text uses a readable partner colour that skips olive. Same colours on ring, headings, bars, admin, PDF,
+  printable audit and emails. Display only; scores are unchanged.
+
 ## 0.4.4 — 2026-12-21 — admin password follows the hosting settings
 ### Fixed
 - Changing `ADMIN_PASSWORD` in Vercel had no effect: the setting was used only to create the first admin, after which

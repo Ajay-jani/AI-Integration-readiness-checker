@@ -134,7 +134,19 @@
     font-weight: 650;
     letter-spacing: 0.07em;
     text-transform: uppercase;
-    color: var(--brand-gold-text);
+    color: var(--text-heading);
+  }
+  /* Brand gold as a solid mark, not as text: small #eda800 letters are unreadable on the light background. */
+  .eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 18px;
+    height: 4px;
+    margin-right: 9px;
+    border-radius: 4px;
+    background: var(--brand-gold);
+    vertical-align: middle;
+    translate: 0 -1px;
   }
 }
 
@@ -151,4 +163,7 @@
   .avoid-break { break-inside: avoid; }
   a[href^="#"] { text-decoration: none; }
   .shadow-card { box-shadow: none !important; }
+  /* Collapsed parts and shortened excerpts are printed in full */
+  details::details-content { content-visibility: visible !important; block-size: auto !important; }
+  .ev-text { display: block !important; -webkit-line-clamp: none !important; }
 }

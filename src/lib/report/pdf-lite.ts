@@ -1,5 +1,5 @@
 import { HOW_WE_ADD_IT } from "./feature-cards";
-import { GROUP_PLAIN, plainCertainty, plainDetail, plainItem, SCORE_PLAIN, scoreColor, scoreLevel, scoreScale, scoreSentence } from "./plain";
+import { GROUP_PLAIN, plainCertainty, plainDetail, plainItem, SCORE_PLAIN, scoreColor, scoreLevel, scoreScale, scoreSentence, strongestFirst } from "./plain";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 import type { PublicReport } from "./public";
 
@@ -156,11 +156,11 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
     w.y = top - 18;
     const tx = M + 124;
     const tw = W - 140;
-    w.text(`${scoreScale(rd.score).heading} · ${rd.score}/100`, { x: tx, width: tw, size: 13, font: w.bold, color: hex(scoreColor(rd.score).text), gap: 2 });
+    w.text(`${scoreScale(rd.score).heading} · ${rd.score}/100`, { x: tx, width: tw, size: 14, font: w.bold, color: hex(scoreColor(rd.score).stroke), gap: 2 });
     w.text(scoreScale(rd.score).summary, { x: tx, width: tw, size: 9.5, gap: 4 });
     w.text("How easily AI features can be added to the website you already have, without a rebuild. Worked out from what we found on your site, never guessed by AI.", { x: tx, width: tw, size: 8, color: C.muted });
     w.y = top - boxH - 14;
-    for (const c of rd.components) {
+    for (const c of strongestFirst(rd.components)) {
       w.ensure(46);
       const label = w.clean(SCORE_PLAIN[c.key]?.label ?? c.label);
       const pts = `${scoreLevel(c.points, c.max).word} · ${c.points} of ${c.max}`;

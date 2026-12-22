@@ -51,6 +51,14 @@ export function scoreLevel(points: number, max: number) {
   return { word, tone, key };
 }
 
+/** Share of a score part's points, 0-100. */
+export const partPercent = (c: { points: number; max: number }) => (c.max ? Math.round((c.points / c.max) * 100) : 0);
+
+/** Score parts, strongest first (by share of their points, so the bars go from long to short). */
+export function strongestFirst<T extends { points: number; max: number }>(parts: T[]): T[] {
+  return [...parts].sort((a, b) => partPercent(b) - partPercent(a) || b.points - a.points);
+}
+
 /** One plain sentence for a score part (falls back to the rule's own reason for an unknown key). */
 export function scoreSentence(c: { key: string; points: number; max: number; reasons: string[] }) {
   const plain = SCORE_PLAIN[c.key];
@@ -111,55 +119,44 @@ export const SCORE_SCALE: (ScoreScale & { min: number })[] = [
     summary: "AI can still help, but a few basics would make it much easier to add, such as clearer page structure and confirmed access to your platform." },
 ];
 /**
- * Score colour: one smooth scale from red to green, used by every score ring, bar, heading, PDF and email.
- * Every number is a step greener than the one before (no flat bands), so the ring visibly turns greener while it
- * counts up. Colours are mixed in OKLab, where equal steps look equal, which also keeps the middle of the scale a dark
- * olive instead of a bright yellow that would read as the brand gold (#eda800): no score comes closer to it than
- * 0.12 in OKLab (tested). `text` is a darker shade of the same colour, for numbers and headings on light backgrounds.
+ * Score colour: 20 fixed colours from red to green, used by every score ring, bar, heading, PDF and email.
+ * Below 30 is pure red; 30-100 is split into 19 equal steps: orange (to 59), yellow-green (60s), light green (70s-80s).
+ * True green starts at 90, so a middle score never looks like a warning or a top score.
+ * `stroke` is the score's one colour: ring, big number and heading all use it, so they always match. It is deep enough
+ * for large text (WCAG 3:1 on white and cream), which is why there is no bright yellow. `text` is a darker shade for
+ * small text only (4.5:1). The comment on each row is the first score that uses it.
  */
-const SCORE_STOPS: [score: number, hex: string][] = [
-  [0, "#d92d20"], // red
-  [45, "#ec5f12"], // orange
-  [70, "#7da21c"], // yellow-green
-  [85, "#1f9a4c"], // green
-  [100, "#0a6b40"], // deep green
+const SCORE_COLORS: [stroke: string, text: string][] = [
+  ["#ff0000", "#cc0000"], // 0-29 pure red
+  ["#fa2400", "#c71600"], // 30
+  ["#f53500", "#c52000"], // 34
+  ["#f04400", "#c32a00"], // 38
+  ["#ec5000", "#c13900"], // 42 orange
+  ["#e85a00", "#bf4300"], // 45
+  ["#e46200", "#b34a00"], // 49
+  ["#e06800", "#a85000"], // 53
+  ["#d97000", "#a05400"], // 57
+  ["#6e9800", "#49770c"], // 60 yellow-green
+  ["#689a00", "#47770c"], // 64
+  ["#5f9b08", "#44780d"], // 68
+  ["#569c10", "#40780e"], // 72
+  ["#509b14", "#3c780f"], // 75 light green
+  ["#4a9b18", "#387810"], // 79
+  ["#429a1c", "#337811"], // 83
+  ["#3a9820", "#2e7812"], // 87
+  ["#129044", "#0e7619"], // 90 true green
+  ["#0a8440", "#07731d"], // 94
+  ["#00763a", "#006b20"], // 98
 ];
-
-type Lab = [number, number, number];
-const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const toGamma = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
-
-export function hexToOklab(hex: string): Lab {
-  const n = parseInt(hex.slice(1), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => toLinear(v / 255));
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
-}
-
-function oklabToHex([L, A, B]: Lab): string {
-  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
-  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
-  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
-  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
-  return "#" + rgb.map((c) => Math.round(Math.max(0, Math.min(1, toGamma(c))) * 255).toString(16).padStart(2, "0")).join("");
-}
-
-const STOPS_LAB = SCORE_STOPS.map(([n, hex]) => [n, hexToOklab(hex)] as const);
+const RED_BELOW = 30;
 
 /** Colour of a score (0–100) as hex, so the same value works in CSS, SVG, the PDF and email clients. */
 export function scoreColor(score: number): { stroke: string; text: string } {
   const n = Math.max(0, Math.min(100, Math.round(score)));
-  let i = 0;
-  while (i < STOPS_LAB.length - 2 && n > STOPS_LAB[i + 1][0]) i++;
-  const [a, A] = STOPS_LAB[i];
-  const [b, B] = STOPS_LAB[i + 1];
-  const k = (n - a) / (b - a);
-  const lab = A.map((v, j) => v + (B[j] - v) * k) as Lab;
-  // text: same hue, darker (lower lightness, slightly less chroma) so it reads on cream and white
-  const text: Lab = [Math.max(0.3, lab[0] - 0.17), lab[1] * 0.85, lab[2] * 0.85];
-  return { stroke: oklabToHex(lab), text: oklabToHex(text) };
+  const steps = SCORE_COLORS.length - 1;
+  const i = n < RED_BELOW ? 0 : 1 + Math.floor(((n - RED_BELOW) * steps) / (101 - RED_BELOW));
+  const [stroke, text] = SCORE_COLORS[i];
+  return { stroke, text };
 }
 
 export function scoreScale(score: number): ScoreScale {

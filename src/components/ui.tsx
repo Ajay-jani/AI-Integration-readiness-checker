@@ -178,9 +178,9 @@ export function EvidenceRefs({ refs, base = "", max = 6, variant = "count" }: { 
       <a
         href={`${base}#${refs[0]}`}
         title={`Evidence: ${refs.join(", ")}`}
-        className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-surface-warm px-2.5 py-0.5 text-[12px] font-semibold text-gold-text no-underline hover:border-gold"
+        className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-surface-warm px-2.5 py-0.5 text-[12px] font-semibold text-heading no-underline transition-colors hover:border-gold hover:bg-gold-wash"
       >
-        <svg aria-hidden viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 014 4l-1 1M9 11.5l-1 1a2.8 2.8 0 01-4-4l1-1" strokeLinecap="round" /></svg>
+        <svg aria-hidden viewBox="0 0 16 16" className="h-3 w-3 text-gold-hover" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 014 4l-1 1M9 11.5l-1 1a2.8 2.8 0 01-4-4l1-1" strokeLinecap="round" /></svg>
         {refs.length} source{refs.length === 1 ? "" : "s"}
       </a>
     );
@@ -195,10 +195,17 @@ export function EvidenceRefs({ refs, base = "", max = 6, variant = "count" }: { 
   );
 }
 
-export function Stat({ label, value, hint, reveal }: { label: string; value: ReactNode; hint?: string; reveal?: number }) {
+export function Stat({ label, value, hint, reveal, icon }: { label: string; value: ReactNode; hint?: string; reveal?: number; icon?: ReactNode }) {
   return (
     <Reveal r={reveal} className="card-lift rounded-[var(--radius-md)] border border-line bg-surface px-4 py-3.5">
-      <dt className="text-[12.5px] font-medium text-secondary">{label}</dt>
+      <dt className={cx("font-medium text-secondary", icon ? "flex items-center gap-2.5 text-[14px] leading-tight" : "text-[12.5px]")}>
+        {icon && (
+          <span aria-hidden className="ec-tile ec-icon shrink-0">
+            {icon}
+          </span>
+        )}
+        {label}
+      </dt>
       {/* Numbers count up when scrolled into view; the real value is rendered first. */}
       <dd className="mt-1 font-display text-[28px] font-extrabold tracking-[-0.03em] text-heading tabular-nums">{typeof value === "number" ? <CountUp value={value} /> : value}</dd>
       {hint && <p className="mt-0.5 text-[12px] text-muted">{hint}</p>}

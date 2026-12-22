@@ -1,5 +1,5 @@
 import { HOW_WE_ADD_IT } from "./feature-cards";
-import { GROUP_PLAIN, scoreColor, scoreScale, plainCertainty, plainDetail, plainItem, SCORE_PLAIN, scoreSentence } from "./plain";
+import { GROUP_PLAIN, scoreColor, scoreScale, plainCertainty, plainDetail, plainItem, SCORE_PLAIN, scoreSentence, strongestFirst } from "./plain";
 import type { PublicReport } from "./public";
 
 /**
@@ -22,7 +22,7 @@ export function renderAuditHtml(r: PublicReport, opts: { logoSvg?: string; repor
   const e = escapeHtml;
   const rd = r.readiness;
   const logo = opts.logoSvg ? `<img class="logo" alt="Encircle Technologies" src="data:image/svg+xml;base64,${Buffer.from(opts.logoSvg).toString("base64")}">` : `<strong>Encircle Technologies</strong>`;
-  const components = (rd?.components ?? [])
+  const components = strongestFirst(rd?.components ?? [])
     .map(
       (c) => `<tr><td><strong>${e(SCORE_PLAIN[c.key]?.label ?? c.label)}</strong><div class="muted">${e(scoreSentence(c))}</div></td><td class="num">${c.points} of ${c.max}</td><td class="barcell"><div class="bar"><span style="width:${Math.round((c.points / c.max) * 100)}%"></span></div></td></tr>`,
     )
@@ -77,7 +77,7 @@ table{width:100%;border-collapse:collapse}td{padding:7px 6px;border-bottom:1px s
 <div class="muted">${e(r.host)} · We read ${r.pagesAnalysed} page${r.pagesAnalysed === 1 ? "" : "s"} of your public website${r.objectiveLabel ? ` · Your goal: ${e(r.objectiveLabel.toLowerCase())}` : ""}</div>
 
 <h2>Your AI readiness score</h2>
-${rd ? `<div class="hero"><div class="score"><div>${rd.score}</div></div><div><strong style="font-size:13pt;color:${scoreColor(rd.score).text}">${e(scoreScale(rd.score).heading)} · ${rd.score}/100</strong><p style="margin:4px 0 0">${e(scoreScale(rd.score).summary)}</p><p class="muted" style="margin:6px 0 0">How easily AI features can be added to the website you already have, without a rebuild. Worked out by our software from what we found on your site, never guessed by AI.</p></div></div>
+${rd ? `<div class="hero"><div class="score"><div>${rd.score}</div></div><div><strong style="font-size:14pt;color:${scoreColor(rd.score).stroke}">${e(scoreScale(rd.score).heading)} · ${rd.score}/100</strong><p style="margin:4px 0 0">${e(scoreScale(rd.score).summary)}</p><p class="muted" style="margin:6px 0 0">How easily AI features can be added to the website you already have, without a rebuild. Worked out by our software from what we found on your site, never guessed by AI.</p></div></div>
 <table style="margin-top:10px">${components}</table>` : `<p class="muted">The score could not be calculated for this scan.</p>`}
 
 <h2>What we found on your site</h2>

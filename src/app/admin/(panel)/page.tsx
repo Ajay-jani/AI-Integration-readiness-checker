@@ -1,14 +1,11 @@
-import { scoreColor } from "@/lib/report/plain";
-import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { Badge, ButtonLink, Card, EmptyState, formatDate, PageHeader, StatusBadge } from "@/components/ui";
+import { CalendarIcon, GlobeIcon, SearchIcon, UsersIcon } from "@/components/icons";
+import { LeadsBoard, type BoardSite } from "@/components/leads-board";
+import { ButtonLink, EmptyState, formatDate, PageHeader, Stat } from "@/components/ui";
 import { listAssessmentSummaries } from "@/lib/report/queries";
 
 export const metadata = { title: "Leads & scans" };
-
-const EMAIL_TONE = { sent: "success", failed: "error", skipped: "warning", pending: "neutral" } as const;
-const EMAIL_LABEL = { sent: "Audit emailed", failed: "Email failed", skipped: "Email not configured", pending: "Sending…" } as const;
 
 export default function AdminHome() {
   return (
@@ -16,7 +13,7 @@ export default function AdminHome() {
       <PageHeader
         eyebrow="Encircle team"
         title="Leads & scans"
-        description="Every scan from the public tool and the team, newest first. Open a scan for the full technical report with all evidence."
+        description="Every website that was scanned, and who left their details. The newest is at the top."
         actions={
           <ButtonLink href="/" variant="secondary">
             Open the public tool
@@ -30,6 +27,12 @@ export default function AdminHome() {
   );
 }
 
+const DAY = 86_400_000;
+function daysAgo(d: Date, now: number) {
+  const n = Math.floor(now / DAY) - Math.floor(d.getTime() / DAY);
+  return n <= 0 ? "Today" : n === 1 ? "Yesterday" : n < 14 ? `${n} days ago` : formatDate(d).replace(/,.*$/, "");
+}
+
 async function Rows() {
   await connection();
   const rows = await listAssessmentSummaries();
@@ -40,70 +43,30 @@ async function Rows() {
       </EmptyState>
     );
   }
+  // One card per website: the same site is often scanned several times. Rows are newest first and stay that way.
+  const now = new Date().getTime();
+  const byHost = new Map<string, BoardSite>();
+  for (const r of rows) {
+    const site = byHost.get(r.host) ?? { host: r.host, scans: [], leads: [] };
+    byHost.set(r.host, site);
+    site.scans.push({ id: r.id, score: r.readinessScore, status: r.status, visitor: r.origin === "public", pages: r.pages, ideas: r.opportunities, date: formatDate(r.createdAt), when: daysAgo(r.createdAt, now) });
+    if (!r.lead) continue;
+    const walkthrough = Boolean(r.lead.walkthroughRequestedAt);
+    const known = site.leads.find((l) => l.email.toLowerCase() === r.lead!.email.toLowerCase());
+    if (known) known.walkthrough ||= walkthrough; // same person on an older scan: keep their request visible
+    else site.leads.push({ name: r.lead.name, email: r.lead.email, emailStatus: r.lead.emailStatus, walkthrough });
+  }
+  const sites = [...byHost.values()];
+  const leads = sites.flatMap((s) => s.leads);
   return (
-    <Card className="overflow-hidden" reveal={0}>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[920px] text-left text-[14px]">
-          <caption className="sr-only">Scans and leads</caption>
-          <thead className="border-b border-line bg-surface-warm text-[12.5px] text-secondary">
-            <tr>
-              <th scope="col" className="px-4 py-3 font-semibold">Website</th>
-              <th scope="col" className="px-4 py-3 text-right font-semibold">Score</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Status</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Lead</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Follow-up</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Date</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-divider">
-            {rows.map((r) => (
-              <tr key={r.id} className="align-top transition-colors hover:bg-surface-warm">
-                <td className="px-4 py-3.5">
-                  <Link href={`/admin/scans/${r.id}`} className="font-semibold text-heading underline-offset-4 hover:underline">
-                    {r.host}
-                  </Link>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
-                    <Badge tone={r.origin === "public" ? "gold" : "neutral"}>{r.origin === "public" ? "Visitor" : "Team"}</Badge>
-                    {r.pages} pages · {r.opportunities} ideas
-                  </div>
-                </td>
-                <td className="px-4 py-3.5 text-right font-display text-[18px] font-extrabold tabular-nums text-heading" style={r.readinessScore != null ? { color: scoreColor(r.readinessScore).text } : undefined}>
-                  {r.readinessScore ?? "–"}
-                </td>
-                <td className="px-4 py-3.5">
-                  <StatusBadge status={r.status} />
-                </td>
-                <td className="px-4 py-3.5">
-                  {r.lead ? (
-                    <>
-                      <div className="font-semibold text-heading">{r.lead.name}</div>
-                      <a href={`mailto:${r.lead.email}`} className="text-[13px] text-gold-text underline-offset-4 hover:underline">
-                        {r.lead.email}
-                      </a>
-                    </>
-                  ) : (
-                    <span className="text-[13px] text-muted">{r.origin === "public" ? "No details given" : "—"}</span>
-                  )}
-                </td>
-                <td className="space-y-1 px-4 py-3.5">
-                  {r.lead && <Badge tone={EMAIL_TONE[r.lead.emailStatus]}>{EMAIL_LABEL[r.lead.emailStatus]}</Badge>}
-                  {r.lead?.walkthroughRequestedAt && (
-                    <div>
-                      <Badge tone="success">Walkthrough requested</Badge>
-                    </div>
-                  )}
-                  <div>
-                    <Link href={`/scan/${r.id}`} className="text-[12.5px] text-secondary underline-offset-4 hover:underline">
-                      Visitor view ↗
-                    </Link>
-                  </div>
-                </td>
-                <td className="px-4 py-3.5 text-[13px] text-secondary">{formatDate(r.createdAt)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Card>
+    <>
+      <dl className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat reveal={0} icon={<GlobeIcon />} label="Websites scanned" value={sites.length} />
+        <Stat reveal={1} icon={<SearchIcon />} label="Scans in total" value={rows.length} hint={rows.length === 100 ? "the latest 100" : undefined} />
+        <Stat reveal={2} icon={<UsersIcon />} label="Left their details" value={leads.length} />
+        <Stat reveal={3} icon={<CalendarIcon />} label="Asked for a walkthrough" value={leads.filter((l) => l.walkthrough).length} />
+      </dl>
+      <LeadsBoard sites={sites} />
+    </>
   );
 }

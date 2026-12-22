@@ -22,7 +22,8 @@ function onceInView(el: Element, cb: () => void) {
         io!.unobserve(e.target);
       }
     },
-    { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+    // No visible-share threshold: a card much taller than the screen could never reach it and stayed invisible.
+    { threshold: 0, rootMargin: "0px 0px -10% 0px" },
   );
   callbacks.set(el, cb);
   io.observe(el);
