@@ -3,44 +3,42 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/admin/login/actions";
-import { OrbitRing } from "./orbit-ring";
+import { HeaderMenu, MenuRow } from "./header-menu";
+import { RouteIcon, UsersIcon } from "./icons";
 
 const LINKS = [
-  { href: "/admin", label: "Leads & scans", match: (p: string) => p === "/admin" || p.startsWith("/admin/scans") },
-  { href: "/admin/methodology", label: "How it works", match: (p: string) => p.startsWith("/admin/methodology") },
+  { href: "/admin", label: "Scans", hint: "Every website and who asked", icon: UsersIcon, match: (p: string) => p === "/admin" || p.startsWith("/admin/scans") || p.startsWith("/admin/trash") },
+  { href: "/admin/methodology", label: "How it works", hint: "How we score and what the labels mean", icon: RouteIcon, match: (p: string) => p.startsWith("/admin/methodology") },
 ];
 
 export function NavLinks() {
   const pathname = usePathname();
+  const onNew = pathname.startsWith("/admin/new") ? "page" : undefined;
   return (
-    <nav aria-label="Primary" className="ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-1">
-      {LINKS.map((l) => {
-        const active = l.match(pathname);
-        return (
-          <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined} className="nav-link">
-            {/* Text roll: the label slides up and an identical copy slides in from below (reference nav). */}
-            <span className="nav-roll">
-              <span>{l.label}</span>
-              <span aria-hidden>{l.label}</span>
-            </span>
+    <>
+      <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
+        {LINKS.map((l) => (
+          <Link key={l.href} href={l.href} aria-current={l.match(pathname) ? "page" : undefined} className="tool-link">
+            {l.label}
           </Link>
-        );
-      })}
-      <Link href="/admin/new" aria-current={pathname.startsWith("/admin/new") ? "page" : undefined} className="btn btn--gold btn--sm ml-2 hidden sm:inline-flex">
-        New scan
-        <OrbitRing />
-      </Link>
-      <Link href="/admin/new" className="nav-link sm:hidden">
-        Scan
-      </Link>
-      <form action={signOut}>
-        <button type="submit" className="nav-link">
-          <span className="nav-roll">
-            <span>Sign out</span>
-            <span aria-hidden>Sign out</span>
-          </span>
-        </button>
-      </form>
-    </nav>
+        ))}
+      </nav>
+      <div className="ml-auto flex shrink-0 items-center gap-4">
+        <form action={signOut} className="hidden lg:block">
+          <button type="submit" className="tool-link cursor-pointer">Sign out</button>
+        </form>
+        <Link href="/admin/new" aria-current={onNew} className="t-btn t-btn--gold">New scan</Link>
+        <HeaderMenu>
+          <nav aria-label="Menu">
+            {LINKS.map((l) => (
+              <MenuRow key={l.href} href={l.href} icon={<l.icon />} title={l.label} hint={l.hint} current={l.match(pathname)} />
+            ))}
+          </nav>
+          <form action={signOut} className="mt-3">
+            <button type="submit" className="t-btn w-full">Sign out</button>
+          </form>
+        </HeaderMenu>
+      </div>
+    </>
   );
 }

@@ -69,16 +69,15 @@ export const TrashIcon = (p: P) => (
     <path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.9 11.2A2 2 0 009.4 20h5.2a2 2 0 002-1.8L17.5 7M9.5 7V5a1 1 0 011-1h3a1 1 0 011 1v2" />
   </Svg>
 );
+export const RestoreIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M4.5 5v4.5H9M4.9 9.5A8 8 0 1112 20a8 8 0 01-7.4-5" />
+  </Svg>
+);
 export const GlobeIcon = (p: P) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="8.5" />
     <path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5s1.2-6.1 3.6-8.5z" />
-  </Svg>
-);
-export const ShieldIcon = (p: P) => (
-  <Svg {...p}>
-    <path d="M12 3.5l7 2.8v5.4c0 4.3-2.9 7.6-7 8.8-4.1-1.2-7-4.5-7-8.8V6.3l7-2.8z" />
-    <path d="M9 12l2.2 2.2L15.5 10" />
   </Svg>
 );
 export const FileIcon = (p: P) => (
@@ -135,5 +134,16 @@ export const ListIcon = (p: P) => (
 export const CogIcon = (p: P) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="3" /><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9L18 18M18 6l-2.1 2.1M8.1 15.9L6 18" />
+  </Svg>
+);
+export const CloseIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Svg>
+);
+export const CopyIcon = (p: P) => (
+  <Svg {...p}>
+    <rect x="9" y="9" width="11" height="11" rx="2.5" />
+    <path d="M15 9V6.5A2.5 2.5 0 0012.5 4h-6A2.5 2.5 0 004 6.5v6A2.5 2.5 0 006.5 15H9" />
   </Svg>
 );

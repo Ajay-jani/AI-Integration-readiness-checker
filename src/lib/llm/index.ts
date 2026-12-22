@@ -40,7 +40,7 @@ export function getProviderChain(): ChainEntry[] {
   return out;
 }
 
-const entry = (provider: LlmProvider): ChainEntry => ({ key: `${provider.id}:${provider.model}`, provider });
+const entry = (provider: LlmProvider): ChainEntry => ({ key: `${provider.id}:${provider.model}`, provider, strong: ["gemini", "anthropic"].includes(provider.id) && !/lite|haiku/i.test(provider.model) });
 
 /** First provider in the chain, or null (kept for callers that only need to know whether AI is configured). */
 export function getProvider(): LlmProvider | null {

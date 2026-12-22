@@ -15,6 +15,13 @@
       "when": 1797846944848,
       "tag": "0001_public_tool",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797926011164,
+      "tag": "0002_trash",
+      "breakpoints": true
     }
   ]
 }

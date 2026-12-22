@@ -52,8 +52,8 @@ Status: ✅ done and tested · 🟡 done, not testable here (needs an external s
 ## Intentional differences
 - **Free AI instead of Claude by default.** The plan names Claude as the default; the free setup uses Gemini → OpenRouter →
   Groq free tiers, with Claude only if a paid key is added, and the built-in rule-based analyst as the last resort (ADR 0008).
-- **AI only for recommendations.** Business understanding and report wording are code by default (`AI_STAGES`), so free
-  quotas last and facts never depend on a model.
+- **AI for understanding the business and for recommendations** (`AI_STAGES`), always checked against the sources.
+  Technology, scores and report wording are code, so they never depend on a model.
 - **Free setup (Vercel Hobby + Neon free + Gemini free + Gmail):** everything works except JS rendering, which needs
   Chromium (plan: "optional"). The PDF is built in pure JavaScript there. Docker adds Chromium.
 - **Score shown before the lead step.** The visitor sees the score and platform first; the feature cards unlock after the

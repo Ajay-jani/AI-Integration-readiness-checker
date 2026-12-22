@@ -26,7 +26,7 @@ export const INDUSTRIES: Industry[] = [
   {
     id: "saas",
     label: "Software as a service (SaaS)",
-    strong: ["free trial", "start free trial", "per user per month", "per month billed", "billed annually", "pricing plans", "api documentation", "integrations marketplace", "request a demo", "book a demo", "no credit card required"],
+    strong: ["free trial", "start free trial", "per user per month", "per month billed", "billed annually", "pricing plans", "api documentation", "integrations marketplace", "request a demo", "book a demo", "no credit card required", "project management software", "project management tool", "free plan", "sign up free", "try it free", "per user", "unlimited users"],
     weak: ["dashboard", "platform", "workspace", "automate", "teams", "workflow", "analytics", "integrations", "plans", "onboarding"],
     model: "saas",
   },
@@ -49,6 +49,13 @@ export const INDUSTRIES: Industry[] = [
     label: "Hospitality & travel",
     strong: ["book your stay", "check availability", "rooms and suites", "hotel", "resort", "guest house", "tour packages", "holiday packages", "travel agency", "check-in"],
     weak: ["rooms", "stay", "guests", "amenities", "spa", "tours", "travel", "destinations", "booking", "nights"],
+    model: "hospitality",
+  },
+  {
+    id: "tours_activities",
+    label: "Tours & activities",
+    strong: ["guided tour", "guided tours", "boat tour", "boat tours", "van tour", "bus tour", "walking tour", "canoe tour", "kayak tour", "eco tour", "eco tours", "tour operator", "sightseeing", "excursions", "departs from", "book your tour", "things to do", "day trips"],
+    weak: ["tours", "tour", "adventure", "paddle", "paddling", "naturalist", "captain", "trip", "explore", "visitors", "tickets", "outdoor"],
     model: "hospitality",
   },
   {
@@ -183,4 +190,4 @@ export const GENERIC_HEADINGS = new RegExp(
   "i",
 );
 
-export const LOCAL_ANALYST_VERSION = "local-analyst@1.0.1";
+export const LOCAL_ANALYST_VERSION = "local-analyst@1.1.0";

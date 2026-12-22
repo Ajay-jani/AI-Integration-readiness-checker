@@ -1,8 +1,11 @@
-# Project status — 2026-12-21
+# Project status — 2026-12-22
 
 **Milestone:** the plan document ("Encircle AI Tool Plan") is implemented: a public lead-generation tool with a guided
 3-step flow, an Integration Readiness Score, 3–4 feature cards, lead capture with consent, audit PDF + email, walkthrough
 requests and an admin panel. Requirement-by-requirement status: `docs/PLAN_COMPLIANCE.md`.
+
+**Team area (0.7.0, not deployed yet):** one page per scan with five tabs; code in `src/components/scan/`, wording and
+source grouping in `src/lib/report/brief.ts`, styling in `src/app/tool.css` (scoped to `.tool`, no hover movement).
 
 ## Live on Vercel (staging) — verified 2026-12-21
 - https://ai-integration-readiness-checker.vercel.app · push to `main` on GitHub = automatic production deploy (~1–2 min).
@@ -11,7 +14,8 @@ requests and an admin panel. Requirement-by-requirement status: `docs/PLAN_COMPL
 - Playwright e2e 2/2 against production, including a real admin sign-in.
 - Free-tier protection: `DAILY_ASSESSMENT_LIMIT=50`, `BROWSER=off` (no Chromium on Hobby), 5 scans/hour/visitor.
 - Housekeeping (`src/lib/pipeline/housekeeping.ts`): public scans without a lead are deleted after 14 days, failed
-  scans after 7; leads and team scans are kept. Admin "Delete" button on each scan (test data, deletion requests).
+  scans after 7; leads and team scans are kept. Admin: select scans, move them to the trash
+  (`/admin/trash`) or delete them forever (test data, deletion requests: use "Delete forever", the trash keeps the data).
 - Vercel settings are stored as Secret (not readable back). Hobby keeps runtime logs for 30 minutes only.
 - To change the admin password: edit `ADMIN_PASSWORD` in Vercel (12+ characters), redeploy, then sign in with the new
   password once. That updates the stored password; the old one stops working.

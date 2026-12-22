@@ -1,26 +1,17 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { CalendarIcon, GlobeIcon, SearchIcon, UsersIcon } from "@/components/icons";
 import { LeadsBoard, type BoardSite } from "@/components/leads-board";
-import { ButtonLink, EmptyState, formatDate, PageHeader, Stat } from "@/components/ui";
-import { listAssessmentSummaries } from "@/lib/report/queries";
+import { EmptyState, formatDate, ToolHeader } from "@/components/ui";
+import { countTrashed, LIST_LIMIT, listAssessmentSummaries } from "@/lib/report/queries";
 
-export const metadata = { title: "Leads & scans" };
+export const metadata = { title: "Scans" };
 
 export default function AdminHome() {
   return (
     <>
-      <PageHeader
-        eyebrow="Encircle team"
-        title="Leads & scans"
-        description="Every website that was scanned, and who left their details. The newest is at the top."
-        actions={
-          <ButtonLink href="/" variant="secondary">
-            Open the public tool
-          </ButtonLink>
-        }
-      />
-      <Suspense fallback={<div className="h-48 animate-pulse rounded-[var(--radius-lg)] border border-line bg-surface" aria-label="Loading" />}>
+      <ToolHeader title="Scans" description="Every website we scanned, newest first." actions={<Link href="/" className="t-btn">Open the public tool</Link>} />
+      <Suspense fallback={<div className="t-card h-48 animate-pulse" aria-label="Loading" />}>
         <Rows />
       </Suspense>
     </>
@@ -35,12 +26,16 @@ function daysAgo(d: Date, now: number) {
 
 async function Rows() {
   await connection();
-  const rows = await listAssessmentSummaries();
+  const [rows, trashCount] = await Promise.all([listAssessmentSummaries(), countTrashed()]);
   if (!rows.length) {
     return (
-      <EmptyState title="No scans yet" action={<ButtonLink href="/">Open the public tool</ButtonLink>}>
-        Scans appear here as soon as a visitor (or a team member) runs one.
-      </EmptyState>
+      <>
+        <EmptyState title="No scans yet" action={<Link href="/admin/new" className="t-btn t-btn--gold">Scan a website</Link>}>
+          They appear here as soon as a visitor or one of us scans a website.
+        </EmptyState>
+        {/* Keeps the trash link, and the "Undo" message after the last scan was moved to the trash */}
+        <LeadsBoard sites={[]} trashCount={trashCount} />
+      </>
     );
   }
   // One card per website: the same site is often scanned several times. Rows are newest first and stay that way.
@@ -49,7 +44,7 @@ async function Rows() {
   for (const r of rows) {
     const site = byHost.get(r.host) ?? { host: r.host, scans: [], leads: [] };
     byHost.set(r.host, site);
-    site.scans.push({ id: r.id, score: r.readinessScore, status: r.status, visitor: r.origin === "public", pages: r.pages, ideas: r.opportunities, date: formatDate(r.createdAt), when: daysAgo(r.createdAt, now) });
+    site.scans.push({ id: r.id, score: r.readinessScore, status: r.status, visitor: r.origin === "public", hasLead: Boolean(r.lead), pages: r.pages, ideas: r.opportunities, date: formatDate(r.createdAt), when: daysAgo(r.createdAt, now) });
     if (!r.lead) continue;
     const walkthrough = Boolean(r.lead.walkthroughRequestedAt);
     const known = site.leads.find((l) => l.email.toLowerCase() === r.lead!.email.toLowerCase());
@@ -57,16 +52,10 @@ async function Rows() {
     else site.leads.push({ name: r.lead.name, email: r.lead.email, emailStatus: r.lead.emailStatus, walkthrough });
   }
   const sites = [...byHost.values()];
-  const leads = sites.flatMap((s) => s.leads);
   return (
     <>
-      <dl className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat reveal={0} icon={<GlobeIcon />} label="Websites scanned" value={sites.length} />
-        <Stat reveal={1} icon={<SearchIcon />} label="Scans in total" value={rows.length} hint={rows.length === 100 ? "the latest 100" : undefined} />
-        <Stat reveal={2} icon={<UsersIcon />} label="Left their details" value={leads.length} />
-        <Stat reveal={3} icon={<CalendarIcon />} label="Asked for a walkthrough" value={leads.filter((l) => l.walkthrough).length} />
-      </dl>
-      <LeadsBoard sites={sites} />
+      {rows.length === LIST_LIMIT && <p className="mb-3 text-small text-secondary">Showing the latest {LIST_LIMIT} scans.</p>}
+      <LeadsBoard sites={sites} trashCount={trashCount} />
     </>
   );
 }

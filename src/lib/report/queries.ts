@@ -1,5 +1,5 @@
 import "server-only";
-import { desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import {
   assessments,
@@ -18,14 +18,24 @@ import {
   STAGES,
   type Feasibility,
 } from "@/lib/db/schema";
+import { STALE_RUN_MS } from "@/lib/pipeline/housekeeping";
 import { defaultWorkspaceId } from "@/lib/pipeline/service";
+import { withoutCodes } from "./public-names";
 
 /** Read models for the UI. Everything displayed comes from stored assessment data — no invented metrics. */
 
-export async function listAssessmentSummaries() {
+export const LIST_LIMIT = 100;
+
+/** The admin list (newest first), or the trash (last removed first). */
+export async function listAssessmentSummaries({ trashed = false } = {}) {
   const db = await getDb();
   const ws = await defaultWorkspaceId();
-  const rows = await db.select().from(assessments).where(eq(assessments.workspaceId, ws)).orderBy(desc(assessments.createdAt)).limit(100);
+  const rows = await db
+    .select()
+    .from(assessments)
+    .where(and(eq(assessments.workspaceId, ws), trashed ? isNotNull(assessments.trashedAt) : isNull(assessments.trashedAt)))
+    .orderBy(desc(trashed ? assessments.trashedAt : assessments.createdAt))
+    .limit(LIST_LIMIT);
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
   const opCounts = await db
@@ -41,8 +51,10 @@ export async function listAssessmentSummaries() {
   const leadRows = await db.select().from(leads).where(inArray(leads.assessmentId, ids));
   return rows.map((r) => {
     const ops = opCounts.filter((o) => o.assessmentId === r.id);
+    const stalled = (r.status === "queued" || r.status === "running") && Date.now() - r.createdAt.getTime() > STALE_RUN_MS;
     return {
       ...r,
+      status: stalled ? ("failed" as const) : r.status, // as getProgress does when the scan is opened
       opportunities: ops.reduce((s, o) => s + o.n, 0),
       ready: ops.filter((o) => o.feasibility === "ready").reduce((s, o) => s + o.n, 0),
       pages: pageCounts.find((p) => p.assessmentId === r.id)?.n ?? 0,
@@ -51,7 +63,25 @@ export async function listAssessmentSummaries() {
   });
 }
 
-const STALE_RUN_MS = 7 * 60_000;
+export async function countTrashed(): Promise<number> {
+  const db = await getDb();
+  const ws = await defaultWorkspaceId();
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(assessments).where(and(eq(assessments.workspaceId, ws), isNotNull(assessments.trashedAt)));
+  return n;
+}
+
+/** Roughly how many bytes each scan takes: page text and evidence, which are nearly all of it. */
+export async function scanSizes(ids: string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (!ids.length) return out;
+  const db = await getDb();
+  const [p, e] = await Promise.all([
+    db.select({ id: pages.assessmentId, n: sql<number>`sum(pg_column_size(${pages.text}) + pg_column_size(${pages.extracted}))::int` }).from(pages).where(inArray(pages.assessmentId, ids)).groupBy(pages.assessmentId),
+    db.select({ id: evidence.assessmentId, n: sql<number>`sum(pg_column_size(${evidence.excerpt}) + pg_column_size(${evidence.location}) + 200)::int` }).from(evidence).where(inArray(evidence.assessmentId, ids)).groupBy(evidence.assessmentId),
+  ]);
+  for (const r of [...p, ...e]) out.set(r.id, (out.get(r.id) ?? 0) + r.n);
+  return out;
+}
 
 export async function getProgress(id: string) {
   const db = await getDb();
@@ -83,7 +113,7 @@ export async function getAssessmentView(id: string) {
   const [a] = await db.select().from(assessments).where(eq(assessments.id, id));
   if (!a) return null;
 
-  const [runs, srcs, pageRows, evRows, findingRows, profileRows, opRows, qRows, reportRows, usage] = await Promise.all([
+  const [runs, srcs, pageRows, evRows, findingRows, profileRows, opRows, qRows, reportRows, usage, leadRows] = await Promise.all([
     db.select().from(stageRuns).where(eq(stageRuns.assessmentId, id)),
     db.select().from(sources).where(eq(sources.assessmentId, id)),
     db.select({ id: pages.id, url: pages.finalUrl, title: pages.title, pageType: pages.pageType, httpStatus: pages.httpStatus, truncated: pages.truncated }).from(pages).where(eq(pages.assessmentId, id)),
@@ -97,6 +127,7 @@ export async function getAssessmentView(id: string) {
       .select({ calls: sql<number>`count(*)::int`, input: sql<number>`coalesce(sum(${llmCalls.inputTokens}),0)::int`, output: sql<number>`coalesce(sum(${llmCalls.outputTokens}),0)::int` })
       .from(llmCalls)
       .where(eq(llmCalls.assessmentId, id)),
+    db.select().from(leads).where(eq(leads.assessmentId, id)),
   ]);
 
   const fe = findingRows.length
@@ -117,14 +148,16 @@ export async function getAssessmentView(id: string) {
     evidence: sortedEvidence as EvidenceItem[],
     technologies: findingRows.filter((f) => f.type === "technology").map((f) => ({ ...f, refs: refsFor(f.id) })).sort((x, y) => y.confidence - x.confidence),
     capabilities: findingRows.filter((f) => f.type === "capability").map((f) => ({ ...f, refs: refsFor(f.id) })),
-    profile: profileRows[0] ?? null,
-    opportunities: opRows.sort((x, y) => (x.rank ?? 999) - (y.rank ?? 999)),
-    notRecommended: oppStats.notRecommended ?? [],
+    profile: withoutCodes(profileRows[0] ?? null),
+    opportunities: withoutCodes(opRows).sort((x, y) => (x.rank ?? 999) - (y.rank ?? 999)),
+    notRecommended: withoutCodes(oppStats.notRecommended ?? []),
     aiIntegrationAdvisable: oppStats.aiIntegrationAdvisable,
-    overallRationale: oppStats.overallRationale,
-    questions: qRows,
+    overallRationale: withoutCodes(oppStats.overallRationale),
+    questions: withoutCodes(qRows),
     report: reportRows[0] ?? null,
     usage: usage[0],
+    /** Personal data: for the signed-in team's screen only. */
+    lead: leadRows[0] ?? null,
     feasibilityCounts: (["ready", "with_prerequisites", "needs_discovery", "not_recommended"] as Feasibility[]).map((f) => ({ feasibility: f, count: opRows.filter((o) => o.feasibility === f).length })),
   };
 }

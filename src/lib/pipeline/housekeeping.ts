@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, lt, notExists, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lt, notExists, notInArray, or, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { assessments, leads } from "@/lib/db/schema";
 
@@ -40,9 +40,41 @@ export async function pruneOldScans(now = Date.now()): Promise<number> {
   return deleted.length;
 }
 
-/** Deletes one scan and everything attached to it (pages, evidence, report, lead). Admin action only. */
-export async function deleteAssessment(id: string): Promise<boolean> {
+/** A run older than this has been stopped by the server's time limit (see getProgress). */
+export const STALE_RUN_MS = 7 * 60_000;
+
+/** Only finished (or stalled) scans may be moved or deleted: a running analysis is still writing rows for its scan. */
+const settled = () => or(notInArray(assessments.status, ["queued", "running"]), lt(assessments.createdAt, new Date(Date.now() - STALE_RUN_MS)));
+
+/** Admin: hides scans from the list. Nothing is deleted. Returns the ids that were really moved. */
+export async function trashScans(ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
   const db = await getDb();
-  const rows = await db.delete(assessments).where(eq(assessments.id, id)).returning({ id: assessments.id });
-  return rows.length > 0;
+  const rows = await db
+    .update(assessments)
+    .set({ trashedAt: new Date() })
+    .where(and(inArray(assessments.id, ids), isNull(assessments.trashedAt), settled()))
+    .returning({ id: assessments.id });
+  return rows.map((r) => r.id);
+}
+
+/** Puts scans back in the list. Also called when a visitor leaves details on a trashed scan, so no lead is missed. */
+export async function restoreScans(ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
+  const db = await getDb();
+  const rows = await db
+    .update(assessments)
+    .set({ trashedAt: null })
+    .where(and(inArray(assessments.id, ids), isNotNull(assessments.trashedAt)))
+    .returning({ id: assessments.id });
+  return rows.map((r) => r.id);
+}
+
+/** Admin: permanently deletes scans and everything attached (pages, evidence, report, lead: all tables cascade). */
+export async function deleteScans(ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
+  const db = await getDb();
+  const rows = await db.delete(assessments).where(and(inArray(assessments.id, ids), settled())).returning({ id: assessments.id });
+  if (rows.length) console.info(`[housekeeping] an admin permanently deleted ${rows.length} scan(s)`);
+  return rows.map((r) => r.id);
 }

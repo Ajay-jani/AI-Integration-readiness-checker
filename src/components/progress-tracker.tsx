@@ -29,8 +29,8 @@ const LABELS: Record<string, { title: string; detail: string }> = {
 const VISITOR_LABELS: Record<string, { title: string; detail: string }> = {
   discover: { title: "Reading your public pages", detail: "Robots.txt, sitemap and key pages such as home, products, services and help." },
   detect: { title: "Detecting your platform and site signals", detail: "Platform or framework, chat and support widgets, search and forms, structured data." },
-  business: { title: "Understanding what your business does", detail: "Offerings, customers and the processes visible on your site." },
-  opportunities: { title: "Matching practical AI upgrades", detail: "Only ideas that connect to what we actually found." },
+  business: { title: "Understanding what your business does", detail: "What you sell, who you serve and how people buy. This can take a minute." },
+  opportunities: { title: "Matching practical AI upgrades", detail: "The longest step, often a minute or more. Every idea is checked against your own pages." },
   score: { title: "Calculating your AI readiness score", detail: "Fixed rules, so the same site always gets the same score." },
   report: { title: "Preparing your report", detail: "Almost there." },
 };
@@ -96,6 +96,7 @@ export function ProgressTracker({ id, initial, visitor }: { id: string; initial:
                   {meta.title} <span className="sr-only">— {s.status}</span>
                 </p>
                 <p className={`text-small text-secondary ${running ? "typing" : ""}`}>{visitor ? meta.detail : (s.message ?? meta.detail)}</p>
+                {running && <Elapsed key={s.stage} />}
               </div>
             </li>
           );
@@ -103,4 +104,16 @@ export function ProgressTracker({ id, initial, visitor }: { id: string; initial:
       </ol>
     </div>
   );
+}
+
+/** A moving clock on the step in progress: a long step must never look like a frozen page. */
+function Elapsed() {
+  const [sec, setSec] = useState(0);
+  useEffect(() => {
+    const from = Date.now();
+    const t = setInterval(() => setSec(Math.round((Date.now() - from) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  // Hidden from screen readers: the list is a live region and would read out every second
+  return sec >= 5 ? <p aria-hidden className="mt-1 text-caption tabular-nums text-secondary">Working for {sec < 60 ? `${sec} seconds` : `${Math.floor(sec / 60)} min ${sec % 60} s`}</p> : null;
 }

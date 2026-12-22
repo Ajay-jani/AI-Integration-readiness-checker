@@ -1,12 +1,15 @@
 "use client";
 
 import { useActionState } from "react";
+import { BrandSelect } from "@/components/brand-select";
 import { OrbitRing } from "@/components/orbit-ring";
 import { buttonClass } from "@/components/ui";
 import { BUSINESS_TYPES, OBJECTIVES, OBJECTIVE_IDS } from "@/lib/intel/objectives";
 import { startScan, type ScanState } from "./actions";
 
-const select = "mt-1.5 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3 py-2.5 text-lead text-ink focus:border-gold-text focus:outline-none focus:ring-2 focus:ring-gold-soft";
+const NONE = { value: "", label: "Choose…" };
+const TYPES = [NONE, ...BUSINESS_TYPES.map((t) => ({ value: t, label: t }))];
+const GOALS = [NONE, ...OBJECTIVE_IDS.map((id) => ({ value: id, label: OBJECTIVES[id].label }))];
 
 /** Step 1 — the website address (required) plus business type and main objective (both optional). */
 export function ScanForm() {
@@ -48,7 +51,7 @@ export function ScanForm() {
         </p>
       ) : (
         <p id="url-hint" className="mt-2 text-caption text-muted">
-          Free · about a minute · we read public pages only and never log in or change anything.
+          Free · 1 to 3 minutes · we read public pages only and never log in or change anything.
         </p>
       )}
 
@@ -57,27 +60,13 @@ export function ScanForm() {
           <label htmlFor="businessType" className="block text-small font-semibold text-heading">
             Business type <span className="font-normal text-muted">(optional)</span>
           </label>
-          <select id="businessType" name="businessType" defaultValue={v.businessType ?? ""} className={select}>
-            <option value="">Choose…</option>
-            {BUSINESS_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
+          <BrandSelect id="businessType" name="businessType" options={TYPES} defaultValue={v.businessType} className="mt-1.5" />
         </div>
         <div>
           <label htmlFor="objective" className="block text-small font-semibold text-heading">
             Main objective <span className="font-normal text-muted">(optional)</span>
           </label>
-          <select id="objective" name="objective" defaultValue={v.objective ?? ""} className={select}>
-            <option value="">Choose…</option>
-            {OBJECTIVE_IDS.map((id) => (
-              <option key={id} value={id}>
-                {OBJECTIVES[id].label}
-              </option>
-            ))}
-          </select>
+          <BrandSelect id="objective" name="objective" options={GOALS} defaultValue={v.objective} className="mt-1.5" />
         </div>
       </div>
       {/* Honeypot for bots — hidden from people and assistive tech */}

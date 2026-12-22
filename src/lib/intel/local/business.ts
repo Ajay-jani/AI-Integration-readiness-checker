@@ -45,7 +45,7 @@ export const modelLabel = (m: string) => MODEL_LABEL[m] ?? m.replace(/_/g, " ");
 
 const JSONLD_INDUSTRY: Record<string, string> = {
   restaurant: "restaurant_food", cafeorcoffeeshop: "restaurant_food", bakery: "restaurant_food", foodestablishment: "restaurant_food",
-  hotel: "hospitality_travel", lodgingbusiness: "hospitality_travel", resort: "hospitality_travel", travelagency: "hospitality_travel",
+  hotel: "hospitality_travel", lodgingbusiness: "hospitality_travel", resort: "hospitality_travel", travelagency: "hospitality_travel", touristattraction: "tours_activities", touristtrip: "tours_activities", touroperator: "tours_activities",
   medicalclinic: "healthcare", dentist: "healthcare", hospital: "healthcare", physician: "healthcare", medicalorganization: "healthcare",
   educationalorganization: "education", school: "education", collegeoruniversity: "education", course: "education",
   realestateagent: "real_estate", autodealer: "automotive", autorepair: "automotive", legalservice: "legal", attorney: "legal",
@@ -79,6 +79,7 @@ export function analyseBusiness(input: LocalInput, citer: Citer): { profile: Bus
   // ---------------- industry ----------------
   const ind = scoreIndustries(input, pages, metaOf);
   const industry = ind.top;
+  const industryLabel = industry ? (ind.also ? `${industry.label} / ${ind.also.label}` : industry.label) : "Unclear from public content";
 
   // ---------------- capabilities / tech ----------------
   // Capabilities inferred only from a link pattern are too weak to build recommendations on (booking especially).
@@ -92,7 +93,8 @@ export function analyseBusiness(input: LocalInput, citer: Citer): { profile: Bus
 
   const pagesByType: Record<string, number> = {};
   pages.forEach((p) => (pagesByType[p.pageType] = (pagesByType[p.pageType] ?? 0) + 1));
-  const allForms = pages.flatMap((p) => p.forms);
+  // The same form in a site-wide footer or pop-up is one form, not one per page
+  const allForms = [...new Map(pages.flatMap((p) => p.forms).map((f) => [JSON.stringify([f.purpose, f.fields.map((x) => [x.name, x.type])]), f])).values()];
   const forms = {
     lead: allForms.filter((f) => f.purpose.some((x) => x === "contact" || x === "quote")).length,
     booking: allForms.filter((f) => f.purpose.includes("booking")).length,
@@ -129,7 +131,7 @@ export function analyseBusiness(input: LocalInput, citer: Citer): { profile: Bus
     modelReasons.push(`offers ${industry.label.toLowerCase()} delivered as client projects`);
     modelCues.push(...industry.strong.slice(0, 4));
   } else if (industry) {
-    modelReasons.push(`typical model for ${industry.label.toLowerCase()}`);
+    modelReasons.push(`reads like a typical ${industry.label.toLowerCase()} business`);
     modelCues.push(...industry.strong.slice(0, 4));
   }
   if (caps.has("lead_capture_forms") && !["b2c_ecommerce", "b2b_ecommerce"].includes(model)) modelReasons.push("wins customers through enquiry/quote forms");
@@ -178,13 +180,13 @@ export function analyseBusiness(input: LocalInput, citer: Citer): { profile: Bus
   const ops: BusinessProfile["operationalSignals"] = [];
   const techRefs = (cat: string) => input.technologies.filter((t) => t.category === cat && t.certainty !== "possible").flatMap((t) => t.refs).slice(0, 3);
   if (caps.has("lead_capture_forms"))
-    ops.push({ type: "lead_handling", observation: `${plural(forms.lead, "enquiry/quote form")} collect leads${forms.freeTextLead ? " with free-text messages that someone has to read and route" : ""}${byCategory.crm ? `; ${byCategory.crm.join(", ")} detected for lead management` : "; no CRM was detected publicly"}.`, evidence: [...capRefs("lead_capture_forms"), ...techRefs("crm")].slice(0, 4) });
+    ops.push({ type: "lead_handling", observation: `${plural(forms.lead, "enquiry/quote form")} ${forms.lead === 1 ? "collects" : "collect"} leads${forms.freeTextLead ? " with free-text messages that someone has to read and route" : ""}${byCategory.crm ? `; ${byCategory.crm.join(", ")} detected for lead management` : "; no CRM was detected publicly"}.`, evidence: [...capRefs("lead_capture_forms"), ...techRefs("crm")].slice(0, 4) });
   if (byCategory.live_chat) ops.push({ type: "customer_support", observation: `Live chat/support tool installed: ${byCategory.live_chat.join(", ")} — customer questions are answered in real time today.`, evidence: techRefs("live_chat") });
   if (caps.has("support_content")) ops.push({ type: "knowledge_sharing", observation: `Help/FAQ content published (${plural(pagesByType.support ?? 1, "support page")} analysed) — a ready knowledge source.`, evidence: capRefs("support_content") });
   if (caps.has("product_catalog")) ops.push({ type: "catalog_management", observation: `Product catalogue pages present (${plural((pagesByType.products ?? 0) + (pagesByType.product_detail ?? 0), "catalogue page")} sampled) — product data is created and maintained.`, evidence: capRefs("product_catalog") });
   if (caps.has("online_checkout")) ops.push({ type: "order_operations", observation: "Orders are taken online, which implies order, payment and fulfilment handling behind the scenes.", evidence: capRefs("online_checkout") });
   if (caps.has("booking")) ops.push({ type: "scheduling", observation: "Appointments/bookings are taken online — scheduling and reminders are part of daily operations.", evidence: capRefs("booking") });
-  if (caps.has("document_intake")) ops.push({ type: "document_handling", observation: `${plural(forms.upload, "form")} accept file uploads — documents arrive and must be reviewed.`, evidence: capRefs("document_intake") });
+  if (caps.has("document_intake")) ops.push({ type: "document_handling", observation: `${plural(forms.upload, "form")} ${forms.upload === 1 ? "accepts" : "accept"} file uploads — documents arrive and must be reviewed.`, evidence: capRefs("document_intake") });
   if (caps.has("content_library")) ops.push({ type: "content_production", observation: `Publishes blog/resources/case studies (${plural((pagesByType.blog_post ?? 0) + (pagesByType.blog_index ?? 0) + (pagesByType.case_studies ?? 0), "content page")} sampled).`, evidence: capRefs("content_library") });
   if (byCategory.analytics) ops.push({ type: "data_reporting", observation: `Web analytics installed (${byCategory.analytics.join(", ")}) — traffic and conversion data already exists.`, evidence: techRefs("analytics") });
 
@@ -207,7 +209,7 @@ export function analyseBusiness(input: LocalInput, citer: Citer): { profile: Bus
   // Keep the self-description short and end it on a word boundary so the summary never cuts mid-word.
   const shortSelf = selfDescription && selfDescription.length > 160 ? `${selfDescription.slice(0, 160).replace(/\s+\S*$/, "")}…` : selfDescription;
   const sentence2 = industry
-    ? `It is ${ind.confidence === "clear" ? "" : "most likely "}${article(industry.label)} ${industry.label.toLowerCase()} business${industry.label.toLowerCase().includes(modelLabel(model).toLowerCase()) ? "" : ` (${modelLabel(model)})`}${offerings.length ? ` offering ${listJoin(offerings.slice(0, 3).map((o) => o.name), 3)}` : ""}.`
+    ? `It is ${ind.confidence === "clear" ? "" : "most likely "}${article(industry.label)} ${industry.label.toLowerCase()}${ind.also ? ` and ${ind.also.label.toLowerCase()}` : ""} business${industry.label.toLowerCase().includes(modelLabel(model).toLowerCase()) ? "" : ` (${modelLabel(model)})`}${offerings.length ? ` offering ${listJoin(offerings.slice(0, 3).map((o) => o.name), 3)}` : ""}.`
     : "The industry could not be determined confidently from public content.";
   const sentence1 = shortSelf ? `${name} describes itself as “${shortSelf.replace(/[.\s]+$/, "")}”.` : `${name}'s homepage gives no short self-description.`;
   // Drop the self-description first if the summary would exceed the schema's 400-character limit.
@@ -216,7 +218,7 @@ export function analyseBusiness(input: LocalInput, citer: Citer): { profile: Bus
   const profile: BusinessProfile = {
     businessName: name,
     summary: { text: summaryText, evidence: [...homeRef, ...offerings.flatMap((o) => o.evidence).slice(0, 2), ...ind.refs.slice(0, 1)].slice(0, 6) },
-    industry: { value: industry ? industry.label : "Unclear from public content", evidence: ind.refs },
+    industry: { value: industryLabel, evidence: ind.refs },
     businessModel: { value: model, explanation: modelReasons.length ? `The site ${listJoin(modelReasons, 4)}.` : "No strong signal for a specific business model.", evidence: citer.find(modelCues, { max: 3 }).concat(caps.has("online_checkout") ? capRefs("online_checkout").slice(0, 1) : []).slice(0, 4) },
     offerings: offerings.slice(0, 8),
     customerSegments: [
@@ -277,6 +279,8 @@ function businessName(input: LocalInput, pages: LocalPage[]): string | null {
   return seg && seg.length > 1 ? seg[seg.length - 1] : null;
 }
 
+const MIN_LEAD = 1.25;
+
 function scoreIndustries(input: LocalInput, pages: LocalPage[], metaOf: (p: LocalPage) => { meta: string | null; ref?: string }) {
   const scores = new Map<string, number>();
   const docHits = new Map<string, Set<string>>();
@@ -314,13 +318,15 @@ function scoreIndustries(input: LocalInput, pages: LocalPage[], metaOf: (p: Loca
   // Spread bonus: an industry evidenced on many pages is more credible than one heavy page.
   const ranked = [...scores.entries()].map(([id, s]) => ({ id, s: s * (1 + Math.log(1 + (docHits.get(id)?.size ?? 0)) / 2) })).sort((a, b) => b.s - a.s);
   const [first, second] = ranked;
-  const top = first && first.s >= 12 ? INDUSTRIES.find((i) => i.id === first.id)! : null;
   const ratio = first && second ? first.s / second.s : 99;
+  const top = first && first.s >= 12 ? INDUSTRIES.find((i) => i.id === first.id)! : null;
   const confidence: BusinessFacts["industryConfidence"] = !top ? "unclear" : ratio >= 1.8 && first.s >= 40 ? "clear" : "likely";
+  // A hotel with famous restaurants, a charity that sells tours: when two fit about equally, name both instead of picking one.
+  const also = top && second && ratio < MIN_LEAD ? INDUSTRIES.find((i) => i.id === second.id)! : null;
   // Evidence: the strongest cues for the chosen industry.
   const citer = new Citer(input);
   const refs = top ? citer.find(top.strong, { max: 3 }).concat(citer.find(top.weak, { max: 1 })).slice(0, 4) : [];
-  return { top, confidence, refs, ranked };
+  return { top, also, confidence, refs, ranked };
 }
 
 function extractOfferings(pages: LocalPage[], brand: string, metaOf: (p: LocalPage) => { meta: string | null; ref?: string }, citer: Citer, serviceModel: boolean) {
@@ -331,13 +337,14 @@ function extractOfferings(pages: LocalPage[], brand: string, metaOf: (p: LocalPa
     if (name.length < 3 || name.length > 60 || words.length > 7) return;
     if (/^(from|the|a|an|to|for|with|and|or|easy|simple|more|all|get|make|turn|built|powered)\b/i.test(name)) return; // slogans
     if (/\b(added to|cart|bag|wishlist|follow|subscribe|newsletter|sign up|log ?in|opens in a new tab|policy|select an?|choose an?|size guide|filter|sort by)\b/i.test(name)) return; // UI text
-    if (/\b(terms|conditions|privacy|cookies?|copyright|all rights|disclaimer|accessibility|partner of|partners?hip with|proud (partner|member|sponsor)|sitemap|careers?|press|donate)\b/i.test(name)) return; // footer & legal links
+    if (/\b(terms|conditions|privacy|cookies?|copyright|all rights|disclaimer|accessibility|partner of|partners?hip with|proud (partner|member|sponsor)|sitemap|careers?|press|donate|donations?|membership|become a|examples?)\b/i.test(name)) return; // footer & legal links
     if (!strong && words.length === 1) return; // lone words ("Company", "Support", "Prep") are rarely offerings
     // Service businesses: headings like "Health and Wellness" are usually client sectors or portfolio tags, not services.
     if (!strong && serviceModel && !OFFERING_WORDS.test(name)) return;
     if (GENERIC_HEADINGS.test(name)) return;
     if (/\b(we|our|you|your|us|i|my)\b/i.test(name) && words.length > 2) return; // slogans, not offerings
     if (/[?→»›]/.test(raw) || /^(how|why|what|when|where|who)\b/i.test(name)) return;
+    if (/^([Ss]upport|[Hh]elp) ([Tt]he |[Oo]ur )?[A-Z]/.test(name) && !/^support (services?|plans?|packages?)/i.test(name)) return; // "Support Everglades Institute" asks for a gift
     if (CTA.test(name)) return; // calls to action ("Book a free review", "View all services")
     if (norm(brand) && norm(name) === norm(brand)) return;
     const key = norm(name).replace(/s\b/g, "");

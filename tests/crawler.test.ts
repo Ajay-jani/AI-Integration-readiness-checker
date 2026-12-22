@@ -99,3 +99,12 @@ describe("extraction & evidence", () => {
     expect(docs[0].kind).toBe("document_excerpt");
   });
 });
+
+describe("page types", () => {
+  it("does not mistake a donation page for a help page", async () => {
+    const { classifyPageType } = await import("@/lib/sources/website/extract");
+    const type = (p: string) => classifyPageType(`https://x.example${p}`, null, false);
+    for (const p of ["/support-everglades-institute/", "/help-us-grow"]) expect(type(p), p).toBe("other");
+    for (const p of ["/support", "/support/billing", "/help-center", "/home/faq/", "/faq-shipping"]) expect(type(p), p).toBe("support");
+  });
+});

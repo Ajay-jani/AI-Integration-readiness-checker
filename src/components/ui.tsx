@@ -1,9 +1,7 @@
 import Link from "next/link";
-import type React from "react";
 import type { ReactNode } from "react";
-import { BarFill, CountUp, Reveal } from "./motion";
+import { Reveal } from "./motion";
 import { OrbitRing } from "./orbit-ring";
-import { scoreColor } from "@/lib/report/plain";
 
 /** Shared UI primitives. One version of each component, token-based styling only. */
 
@@ -19,29 +17,15 @@ export function Card({ children, className, as: Tag = "section", lift, reveal, .
   );
 }
 
-export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?: string; title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
+/** Top of a team page: a title, one line of help, and what you can do here. */
+export function ToolHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-      <div className="min-w-0 max-w-3xl">
-        {eyebrow && (
-          <Reveal as="p" dir="left" className="eyebrow-pill mb-4">
-            {eyebrow}
-          </Reveal>
-        )}
-        <Reveal as="h1" r={1} className="h-display break-words text-title">
-          {title}
-        </Reveal>
-        {description && (
-          <Reveal as="div" r={2} className="mt-4 text-lead leading-relaxed text-secondary">
-            {description}
-          </Reveal>
-        )}
+    <header className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="min-w-0">
+        <h1 className="break-words text-section font-extrabold leading-tight tracking-[-0.025em] text-heading">{title}</h1>
+        {description && <p className="mt-1 max-w-[80ch] text-body text-secondary">{description}</p>}
       </div>
-      {actions && (
-        <Reveal r={3} className="flex shrink-0 flex-wrap gap-3">
-          {actions}
-        </Reveal>
-      )}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }
@@ -112,11 +96,11 @@ export function CertaintyBadge({ certainty }: { certainty: string }) {
   );
 }
 
-export const FEASIBILITY_META: Record<string, { label: string; tone: Tone; short: string }> = {
-  ready: { label: "Ready now", tone: "success", short: "Ready now" },
-  with_prerequisites: { label: "Needs groundwork first", tone: "gold", short: "Groundwork first" },
-  needs_discovery: { label: "Needs a closer look", tone: "info", short: "Closer look" },
-  not_recommended: { label: "Not recommended yet", tone: "neutral", short: "Not yet" },
+export const FEASIBILITY_META: Record<string, { label: string; tone: Tone }> = {
+  ready: { label: "Ready to build", tone: "success" },
+  with_prerequisites: { label: "Prepare first", tone: "gold" },
+  needs_discovery: { label: "Ask first", tone: "info" },
+  not_recommended: { label: "Leave for now", tone: "neutral" },
 };
 
 export function FeasibilityBadge({ feasibility }: { feasibility: string | null }) {
@@ -137,89 +121,13 @@ export function StatusBadge({ status }: { status: string }) {
   return <Badge tone={m.tone}>{m.label}</Badge>;
 }
 
-/** Score bar: always shows the number; the bar is decorative (aria-hidden). */
-export function ScoreBar({ value, label }: { value: number | null; label?: string }) {
-  const v = Math.max(0, Math.min(100, value ?? 0));
-  return (
-    <div className="flex items-center gap-3">
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
-        <BarFill value={v} className="h-full rounded-full" color={scoreColor(v).stroke} />
-      </div>
-      <span className="text-caption font-semibold tabular-nums text-ink">
-        {value == null ? "—" : v}
-        <span className="text-muted">/100</span>
-        {label && <span className="sr-only"> {label}</span>}
-      </span>
-    </div>
-  );
-}
-
-/** Link to an evidence item in the report appendix. */
-export function EvidenceRef({ refId, base = "" }: { refId: string; base?: string }) {
-  return (
-    <a
-      href={`${base}#${refId}`}
-      className="inline-flex items-center rounded-md border border-line bg-surface-warm px-1.5 py-px font-mono text-micro font-medium text-gold-text no-underline hover:border-gold"
-      aria-label={`Evidence ${refId}`}
-    >
-      {refId}
-    </a>
-  );
-}
-
-/**
- * Evidence links. Default: one readable "N sources" link to the first item (the codes are listed on hover), because a
- * row of E12/E14 codes means nothing to a reader. variant="list" shows every code (full report, for checking).
- */
-export function EvidenceRefs({ refs, base = "", max = 6, variant = "count" }: { refs: string[]; base?: string; max?: number; variant?: "count" | "list" }) {
-  if (!refs?.length) return <span className="text-caption text-muted">No direct evidence</span>;
-  if (variant === "count") {
-    return (
-      <a
-        href={`${base}#${refs[0]}`}
-        title={`Evidence: ${refs.join(", ")}`}
-        className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-surface-warm px-2.5 py-0.5 text-micro font-semibold text-heading no-underline transition-colors hover:border-gold hover:bg-gold-wash"
-      >
-        <svg aria-hidden viewBox="0 0 16 16" className="h-3 w-3 text-gold-hover" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 014 4l-1 1M9 11.5l-1 1a2.8 2.8 0 01-4-4l1-1" strokeLinecap="round" /></svg>
-        {refs.length} source{refs.length === 1 ? "" : "s"}
-      </a>
-    );
-  }
-  return (
-    <span className="inline-flex flex-wrap items-center gap-1">
-      {refs.slice(0, max).map((r) => (
-        <EvidenceRef key={r} refId={r} base={base} />
-      ))}
-      {refs.length > max && <span className="whitespace-nowrap text-micro text-muted">+{refs.length - max} more</span>}
-    </span>
-  );
-}
-
-export function Stat({ label, value, hint, reveal, icon }: { label: string; value: ReactNode; hint?: string; reveal?: number; icon?: ReactNode }) {
-  return (
-    <Reveal r={reveal} className="card-lift rounded-[var(--radius-md)] border border-line bg-surface px-4 py-3.5">
-      <dt className={cx("font-medium text-secondary", icon ? "flex items-center gap-2.5 text-small leading-tight" : "text-caption")}>
-        {icon && (
-          <span aria-hidden className="ec-tile ec-icon shrink-0">
-            {icon}
-          </span>
-        )}
-        {label}
-      </dt>
-      {/* Numbers count up when scrolled into view; the real value is rendered first. */}
-      <dd className="mt-1 font-display text-section font-extrabold tracking-[-0.03em] text-heading tabular-nums">{typeof value === "number" ? <CountUp value={value} /> : value}</dd>
-      {hint && <p className="mt-0.5 text-micro text-muted">{hint}</p>}
-    </Reveal>
-  );
-}
-
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <Reveal className="panel-warm px-6 py-12 text-center">
-      <h2 className="h-section text-sub">{title}</h2>
-      {children && <div className="mx-auto mt-2 max-w-xl text-secondary">{children}</div>}
+    <div className="t-card px-6 py-12 text-center">
+      <h2 className="text-sub font-bold text-heading">{title}</h2>
+      {children && <p className="mx-auto mt-1.5 max-w-xl text-body text-secondary">{children}</p>}
       {action && <div className="mt-5">{action}</div>}
-    </Reveal>
+    </div>
   );
 }
 
@@ -229,18 +137,6 @@ export function Callout({ tone = "info", title, children }: { tone?: Tone; title
       {title && <p className="font-semibold">{title}</p>}
       <div className={title ? "mt-0.5" : ""}>{children}</div>
     </div>
-  );
-}
-
-export function SectionTitle({ id, eyebrow, children, description }: { id?: string; eyebrow?: string; children: ReactNode; description?: ReactNode }) {
-  return (
-    <Reveal className="mb-5">
-      {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
-      <h2 id={id} className="h-section scroll-mt-32 text-section">
-        {children}
-      </h2>
-      {description && <p className="mt-1 text-small text-secondary">{description}</p>}
-    </Reveal>
   );
 }
 

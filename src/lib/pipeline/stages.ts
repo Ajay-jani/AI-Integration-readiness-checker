@@ -41,8 +41,8 @@ import { createHash } from "node:crypto";
 export class StageSkip extends Error {}
 
 // ---------------------------------------------------------------------------------------------
-// AI only where it is needed (AI_STAGES, default: recommendations only), through the free-tier provider chain
-// (Gemini → Gemini Lite → OpenRouter free → Groq …). Each provider gets one quick try inside Vercel's 300 s budget;
+// AI only where it is needed (AI_STAGES, default: understanding the business + recommendations), through the free-tier provider chain
+// (Gemini → Gemini Lite → OpenRouter free → Groq …). Busy strong models are asked again before a weaker one, inside Vercel's 300 s budget;
 // rate-limited or out-of-quota providers are skipped for a while; if all fail, the rule-based analyst (code) answers.
 // ---------------------------------------------------------------------------------------------
 const RUN_BUDGET_MS = 270_000; // inline runs: whole pipeline must finish inside Vercel's 300 s limit
@@ -66,6 +66,8 @@ async function withAiChain<R>(db: Db, assessmentId: string, stage: "business" | 
   const res = await runChain(chain, (p) => fn(p, { timeoutMs: Math.max(15_000, Math.min(env().LLM_TIMEOUT_MS, left() - 30_000)), maxAttempts: 2, retryTransient: false }), {
     timeLeftMs: left,
     minWindowMs: MIN_AI_WINDOW_MS,
+    // Business comes first, so it leaves time for the ideas
+    retry: { whileLeftMs: stage === "business" ? 170_000 : 110_000 },
   });
   if (res.ok) return { ok: true, value: res.value, used: res.entry.key, note: res.notes.length ? `(${res.notes.join("; ")})` : undefined };
   return { ok: false, note: `AI providers unavailable (${res.notes.join("; ") || "none answered"}); the rule-based analyst was used instead.` };
@@ -517,7 +519,7 @@ async function verifiedFindingsText(db: Db, assessmentId: string) {
 // ---------------------------------------------------------------------------------------------
 export async function runBusiness(assessmentId: string) {
   return withStage(assessmentId, "business", async (db) => {
-    // Default: business understanding by code (local analyst). AI only when AI_STAGES includes "business".
+    // Keyword rules cannot tell a project tool with building examples from a builder, so AI reads the business; the rules are the fallback.
     const pack = await buildEvidencePack(db, assessmentId);
     const tech = await verifiedFindingsText(db, assessmentId);
     const ai = await withAiChain(db, assessmentId, "business", async (provider, call) => {

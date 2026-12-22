@@ -39,10 +39,11 @@ export function isPublicIp(address: string): boolean {
   const range = ip.range();
   if (range !== "unicast") return false; // private, loopback, linkLocal, uniqueLocal, carrierGradeNat, reserved, multicast...
   if (ip.kind() === "ipv4") {
-    const [a, b] = (ip as ipaddr.IPv4).octets;
+    const [a, b, c] = (ip as ipaddr.IPv4).octets;
     // Extra IPv4 ranges ipaddr.js reports as unicast but that are not public.
     if (a === 0) return false;
-    if (a === 192 && b === 0) return false; // 192.0.0.0/24 IETF + 192.0.2.0/24 TEST-NET-1
+    // 192.0.0.0/24 IETF + 192.0.2.0/24 TEST-NET-1 only: the rest of 192.0.x.x is public (WordPress.com / WordPress VIP hosting)
+    if (a === 192 && b === 0 && (c === 0 || c === 2)) return false;
     if (a === 198 && (b === 18 || b === 19)) return false; // benchmarking
   } else {
     const parts = (ip as ipaddr.IPv6).parts;
@@ -105,16 +106,22 @@ const defaultResolver: Resolver = async (hostname) => {
   return records.map((r) => r.address);
 };
 
+/** The system's own lookup can wait far longer than a visitor will. */
+const DNS_TIMEOUT_MS = 8_000;
+
 /** Full check: shape + DNS. Every resolved address must be public (one bad record = reject). */
 export async function validateOutboundUrl(url: URL, resolve: Resolver = defaultResolver): Promise<ValidatedUrl> {
   assertUrlShape(url);
   const host = url.hostname.startsWith("[") ? url.hostname.slice(1, -1) : url.hostname;
   if (ipaddr.isValid(host)) return { url, addresses: [host] };
   let addresses: string[];
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    addresses = await resolve(host);
+    addresses = await Promise.race([resolve(host), new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Error("DNS timeout")), DNS_TIMEOUT_MS)))]);
   } catch {
-    throw new BlockedUrlError(`Could not resolve ${host}.`, "dns_failure");
+    throw new BlockedUrlError(`We could not find ${host}. Check the spelling and try again.`, "dns_failure");
+  } finally {
+    clearTimeout(timer);
   }
   if (addresses.length === 0) throw new BlockedUrlError(`No DNS records for ${host}.`, "dns_failure");
   const bad = addresses.find((a) => !isPublicIp(a));

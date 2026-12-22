@@ -214,6 +214,26 @@ describe("free AI provider chain", () => {
     expect(cooldownFor(new Error("groq 401: invalid api key"))).toBe(30 * 60_000);
   });
 
+  it("asks a busy strong model again before settling for a weaker one, but not when time is short", async () => {
+    let tries = 0;
+    const entries = [
+      { key: "strong", strong: true, provider: fake("strong", async () => (++tries < 2 ? Promise.reject(new TransientProviderError("Gemini 503: high demand")) : "good answer")) },
+      { key: "lite", provider: fake("lite", async () => "weaker answer") },
+    ];
+    const call = (p: unknown) => (p as { generateStructured: () => Promise<string> }).generateStructured();
+    const sleep = vi.fn(async () => {});
+    const r = await runChain(entries, call, { cd: new Map(), retry: { whileLeftMs: 100_000 }, timeLeftMs: () => 200_000, sleep });
+    expect(r.ok && r.value).toBe("good answer");
+    expect(sleep).toHaveBeenCalledTimes(1);
+    tries = 0;
+    const late = await runChain(entries, call, { cd: new Map(), retry: { whileLeftMs: 100_000 }, timeLeftMs: () => 90_000, sleep });
+    expect(late.ok && late.value).toBe("weaker answer");
+    tries = -99; // never recovers: still ends, on the weaker model
+    const down = await runChain(entries, call, { cd: new Map(), retry: { whileLeftMs: 100_000 }, timeLeftMs: () => 200_000, sleep });
+    expect(down.ok && down.value).toBe("weaker answer");
+    expect(tries).toBe(-96);
+  });
+
   it("splits daily quota from short rate limits on OpenAI-compatible APIs", async () => {
     const quota = vi.fn(async () => json(429, { error: { message: "Rate limit exceeded: free-models-per-day" } }));
     await expect(new GroqProvider("k", "m", quota as unknown as typeof fetch).generateStructured(req, new AbortController().signal)).rejects.toBeInstanceOf(QuotaExceededError);

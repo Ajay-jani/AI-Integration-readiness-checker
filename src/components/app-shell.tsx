@@ -1,32 +1,26 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { SiteHeader } from "./motion";
 import { NavLinks } from "./nav-links";
 
-/** Application frame: brand header + primary navigation. Reports render inside it; print hides chrome. */
+/** Frame of the team area: one slim bar, then as much room for the work as possible. Print hides the bar. */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen overflow-x-clip">
+    <div className="tool min-h-screen">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
-      <SiteHeader>
-        <div className="header-bar">
-          <Link href="/admin" className="flex shrink-0 items-center gap-3" aria-label="Admin — leads and scans">
-            <Image src="/brand/encircle-logo.svg" alt="Encircle Technologies" width={110} height={53} priority unoptimized className="header-logo" />
-            <span className="hidden border-l border-line pl-3 font-nav text-small font-semibold leading-tight text-heading lg:block">
-              AI Readiness
-              <br />
-              Admin
-            </span>
+      <header className="tool-bar no-print">
+        <div>
+          <Link href="/admin" className="shrink-0" aria-label="All scans">
+            <Image src="/brand/encircle-logo.svg" alt="Encircle Technologies" width={75} height={36} priority unoptimized className="h-9 w-auto" />
           </Link>
-          <Suspense fallback={<div className="ml-auto" />}>
+          <Suspense fallback={null}>
             <NavLinks />
           </Suspense>
         </div>
-      </SiteHeader>
-      <main id="main" className="mx-auto max-w-[1240px] px-5 pb-10 pt-[124px] md:px-8 md:pb-14 md:pt-[136px] print:pt-0">
+      </header>
+      <main id="main" className="mx-auto max-w-[1400px] px-5 pb-12 pt-6 print:pt-0">
         {children}
       </main>
     </div>

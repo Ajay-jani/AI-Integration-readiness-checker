@@ -241,7 +241,8 @@ export function classifyPageType(url: string, title: string | null, isHome: bool
     ["about", /\/(about|company|who-we-are|our-story|team)(\/|$|-)/],
     ["pricing", /\/(pricing|plans|price)(\/|$|-)/],
     ["contact", /\/(contact|get-in-touch|enquir|inquir)/],
-    ["support", /\/(support|help|faq|faqs|knowledge|kb)(\/|$|-)/],
+    // "/support-our-park" and "/help-us" ask for donations; only "/support", "/support-center" and the like are help pages
+    ["support", /\/((support|help)(\/|$|-(cent(er|re)|desk|portal|hub|docs|articles|topics))|(faqs?|knowledge|kb)(\/|$|-))/],
     ["docs", /\/(docs|documentation|developers?|api|reference)(\/|$|-)/],
     ["services", /\/(services?|solutions?|what-we-do|capabilities|industries)(\/|$|-)/],
     ["product_detail", /\/(products?|item|shop)\/[^/]+/],

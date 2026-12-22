@@ -9,7 +9,10 @@
  * Add a rule => add/adjust a fixture in tests/fixtures and re-run `npm run eval:detect`.
  */
 
-export const RULESET_VERSION = "detect-rules@2026.12.1";
+/** Tools that take bookings: finding one proves the site takes bookings. */
+export const BOOKING_TOOLS = new Set(["calendly", "fareharbor", "peek", "rezdy", "bokun", "checkfront", "xola", "acuity", "opentable", "sevenrooms", "mindbody"]);
+
+export const RULESET_VERSION = "detect-rules@2026.12.2";
 
 export type Strength = "decisive" | "strong" | "weak";
 
@@ -339,6 +342,16 @@ export const RULES: TechRule[] = [
 
   // ---------- Forms, scheduling, search, auth, security, reviews ----------
   { id: "calendly", name: "Calendly", category: "forms_scheduling", patterns: [{ type: "html", regex: /assets\.calendly\.com|calendly\.com\/[a-z0-9-]+/i, strength: "decisive", label: "Calendly embed/link" }] },
+  { id: "fareharbor", name: "FareHarbor", category: "forms_scheduling", integration: "FareHarbor booking link or widget; its API needs the client's account", patterns: [{ type: "html", regex: /fareharbor\.com\/|['\"]fareharbor-sites['\"]/i, strength: "decisive", label: "FareHarbor booking link or embed" }] },
+  { id: "peek", name: "Peek Pro", category: "forms_scheduling", integration: "Peek Pro booking link or widget; its API needs the client's account", patterns: [{ type: "html", regex: /(?:book|js)\.peek\.com\//i, strength: "decisive", label: "Peek Pro booking link or embed" }] },
+  { id: "rezdy", name: "Rezdy", category: "forms_scheduling", integration: "Rezdy booking link or widget; its API needs the client's account", patterns: [{ type: "html", regex: /[a-z0-9-]+\.rezdy\.com\//i, strength: "decisive", label: "Rezdy booking link or embed" }] },
+  { id: "bokun", name: "Bókun", category: "forms_scheduling", integration: "Bókun booking link or widget; its API needs the client's account", patterns: [{ type: "html", regex: /widgets\.bokun\.io\//i, strength: "decisive", label: "Bókun booking link or embed" }] },
+  { id: "checkfront", name: "Checkfront", category: "forms_scheduling", integration: "Checkfront booking link or widget; its API needs the client's account", patterns: [{ type: "html", regex: /[a-z0-9-]+\.checkfront\.(?:com|co\.uk)\//i, strength: "decisive", label: "Checkfront booking link or embed" }] },
+  { id: "xola", name: "Xola", category: "forms_scheduling", integration: "Xola booking link or widget; its API needs the client's account", patterns: [{ type: "html", regex: /(?:checkout|x2-checkout)\.xola\.(?:com|app)/i, strength: "decisive", label: "Xola booking link or embed" }] },
+  { id: "acuity", name: "Acuity Scheduling", category: "forms_scheduling", integration: "Acuity Scheduling booking link or widget; its API needs the client's account", patterns: [{ type: "html", regex: /(?:app|embed)\.acuityscheduling\.com|\.as\.me\//i, strength: "decisive", label: "Acuity Scheduling booking link or embed" }] },
+  { id: "opentable", name: "OpenTable", category: "forms_scheduling", integration: "OpenTable booking link or widget; its API needs the client's account", patterns: [{ type: "html", regex: /opentable\.[a-z.]+\/(?:widget|restref|r\/|restaurant\/profile)/i, strength: "decisive", label: "OpenTable booking link or embed" }] },
+  { id: "sevenrooms", name: "SevenRooms", category: "forms_scheduling", integration: "SevenRooms booking link or widget; its API needs the client's account", patterns: [{ type: "html", regex: /sevenrooms\.com\/(?:reservations|widget|explore)/i, strength: "decisive", label: "SevenRooms booking link or embed" }] },
+  { id: "mindbody", name: "Mindbody", category: "forms_scheduling", integration: "Mindbody booking link or widget; its API needs the client's account", patterns: [{ type: "html", regex: /(?:widgets|clients)\.mindbodyonline\.com/i, strength: "decisive", label: "Mindbody booking link or embed" }] },
   { id: "typeform", name: "Typeform", category: "forms_scheduling", patterns: [{ type: "html", regex: /embed\.typeform\.com|\.typeform\.com\/to\//i, strength: "decisive", label: "Typeform embed" }] },
   { id: "gravity-forms", name: "Gravity Forms", category: "forms_scheduling", implies: ["wordpress"], patterns: [{ type: "html", regex: /gform_wrapper|plugins\/gravityforms\//i, strength: "decisive", label: "Gravity Forms markup" }] },
   { id: "cf7", name: "Contact Form 7", category: "forms_scheduling", implies: ["wordpress"], patterns: [{ type: "html", regex: /wpcf7|plugins\/contact-form-7\//i, strength: "decisive", label: "Contact Form 7 markup" }] },

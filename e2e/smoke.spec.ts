@@ -13,7 +13,7 @@ test("visitor scans a site, unlocks the report and requests a walkthrough", asyn
   test.setTimeout(260_000);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("AI");
-  await expect(page.getByRole("link", { name: "How it works" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start free scan" })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/landing.png`, fullPage: true });
 
   // Plain validation and the SSRF guard both surface as friendly field errors.
@@ -25,8 +25,11 @@ test("visitor scans a site, unlocks the report and requests a walkthrough", asyn
   await expect(page.locator("#url-error")).toContainText(/not allowed|private|reserved/i);
 
   await url.fill(TARGET);
-  await page.getByLabel(/Business type/).selectOption("Agency / professional services");
-  await page.getByLabel(/Main objective/).selectOption("customer_support");
+  await page.getByRole("combobox", { name: /Business type/ }).click();
+  await page.getByRole("option", { name: "Agency / professional services" }).click();
+  await page.getByRole("combobox", { name: /Main objective/ }).press("f"); // keyboard: opens and jumps to "Faster customer support"
+  await page.keyboard.press("Enter");
+  await expect(page.locator('input[name="objective"]')).toHaveValue("customer_support");
   await page.getByRole("button", { name: "Scan my website" }).first().click();
   await page.waitForURL(/\/scan\/[0-9a-f-]{36}$/);
   await expect(page.getByText("Your details")).toBeVisible();
@@ -92,20 +95,44 @@ test("admin panel requires sign-in and lists leads", async ({ page }) => {
   await page.getByLabel("Password").fill(password!);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL(/\/admin$/);
-  await expect(page.getByRole("heading", { name: "Leads & scans" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Scans", exact: true })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/admin.png`, fullPage: true });
 
-  // Full report: a "sources" link opens the right card even when it is far down the long list
-  const open = page.locator("details li").filter({ hasText: "Completed" }).locator("a", { hasText: "Team view" }).first(); // a finished scan, if there is one
-  if (await open.count()) {
-    await page.goto(`${await open.getAttribute("href")}/report`);
-    const nav = page.getByRole("navigation", { name: "Report contents" });
-    await expect(nav.getByText("You are reading")).toBeVisible();
-    const last = page.locator('li[id^="E"]').last();
-    const ref = await last.getAttribute("id");
-    await page.goto(`${page.url()}#${ref}`);
-    await page.reload();
-    await expect(last).toBeInViewport();
-    await expect(nav.locator('[aria-current="location"]')).toHaveText("Where every fact came from");
+  // A finished scan, if there is one ("3 ideas" is only shown for those)
+  const site = page.locator("li[data-site]").filter({ hasText: /\d+ ideas?/ }).first();
+  if (!(await site.count())) return;
+  const mine = page.locator(`li[data-site="${await site.getAttribute("data-site")}"]`);
+
+  // Trash and undo. Never "Delete forever" here: this test may run against a database with real leads.
+  await mine.getByRole("checkbox").first().check();
+  await page.getByRole("button", { name: "Move to trash" }).click();
+  await expect(page.getByText(/moved to the trash/).first()).toBeVisible();
+  await expect(mine).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(mine).toHaveCount(1);
+
+  // The scan: five short tabs instead of one long page
+  await mine.getByRole("link", { name: /^Open the scan/ }).click();
+  await page.waitForURL(/\/admin\/scans\/[0-9a-f-]{36}$/);
+  const scan = page.url();
+  for (const tab of ["Brief", "Ideas", "Website", "Ask the client", "Proof"]) {
+    await page.getByRole("tab", { name: tab }).click();
+    await expect(page.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tabpanel")).toHaveCount(1);
+    const screens = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
+    expect(screens, `${tab} is too long`).toBeLessThan(5);
   }
+  await page.goBack();
+  await expect(page.getByRole("tab", { name: "Ask the client" })).toHaveAttribute("aria-selected", "true");
+
+  // Sources open beside the text; Escape goes back to where you were
+  await page.getByRole("tab", { name: "Website" }).click();
+  await page.getByRole("tabpanel").getByRole("button", { name: /\d+ sources?$/ }).first().click();
+  await expect(page.getByRole("dialog", { name: "Where this comes from" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // Links saved before the report moved still work
+  await page.goto(`${scan}/report#E1`);
+  await expect(page.getByRole("dialog", { name: "Where this comes from" })).toBeVisible();
 });

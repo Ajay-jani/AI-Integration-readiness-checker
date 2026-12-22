@@ -34,6 +34,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The full report became part of the scan page. A redirect here (not in a page) lets the browser keep #E12.
+  async redirects() {
+    return [{ source: "/admin/scans/:id/report", destination: "/admin/scans/:id", permanent: false }];
+  },
   async headers() {
     return [
       {

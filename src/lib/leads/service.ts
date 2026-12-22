@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db/client";
 import { assessments, leads } from "@/lib/db/schema";
 import { emailLayout, esc, sendMail, type SendResult } from "@/lib/notify/email";
 import { renderAuditPdf } from "@/lib/report/pdf";
+import { restoreScans } from "@/lib/pipeline/housekeeping";
 import { getPublicReport, type PublicReport } from "@/lib/report/public";
 import { CONSENT_TEXT } from "./validation";
 
@@ -32,6 +33,7 @@ export async function saveLead(assessmentId: string, input: { name: string; emai
     .values({ assessmentId, name: input.name, email: input.email, consent: true, consentText: CONSENT_TEXT, consentAt: new Date() })
     .onConflictDoNothing()
     .returning({ id: leads.id });
+  if (rows.length) await restoreScans([assessmentId]); // the team may have trashed it meanwhile: a new lead must be visible
   return { created: rows.length > 0 };
 }
 
@@ -79,6 +81,7 @@ export async function requestWalkthrough(assessmentId: string): Promise<void> {
   if (!lead) throw new LeadError("Please complete your details first.");
   if (lead.walkthroughRequestedAt) return; // idempotent
   await db.update(leads).set({ walkthroughRequestedAt: new Date(), walkthroughNotifyStatus: "pending" }).where(eq(leads.id, lead.id));
+  await restoreScans([assessmentId]);
   const report = await getPublicReport(assessmentId);
   const team = env().NOTIFY_EMAIL;
   const res: SendResult = team && report

@@ -44,7 +44,7 @@ async function ScanContent({ params }: { params: Promise<{ id: string }> }) {
           Scanning
           <HostLine host={progress.host} />
         </Reveal>
-        <p className="mt-3 text-center text-body text-secondary">This usually takes about a minute. Keep this tab open: the page updates by itself.</p>
+        <p className="mt-3 text-center text-body text-secondary">This takes 1 to 3 minutes, because we read and check your site properly. Keep this tab open: the page updates by itself.</p>
         <div className="mt-8">
           <ProgressTracker id={id} initial={progress} visitor />
         </div>
@@ -232,14 +232,14 @@ function FullReport({ r, readiness }: { r: PublicReport; readiness: Readiness })
             <WalkthroughButton id={r.id} alreadyRequested={Boolean(r.lead?.walkthroughRequested)} />
           </div>
         </Reveal>
-
-        <p className="mx-auto max-w-3xl text-center text-small leading-relaxed text-secondary">
-          These ideas are based only on your public pages, so think of them as a strong starting point, not a full audit. We never log in or change anything on your site.{" "}
-          <Link href="/#scan" className="font-semibold text-gold-text underline underline-offset-4">
-            Check another website
-          </Link>
-        </p>
       </div>
+
+      <p className="mx-auto mt-7 max-w-3xl text-center text-small leading-relaxed text-secondary">
+        These ideas are based only on your public pages, so think of them as a strong starting point, not a full audit. We never log in or change anything on your site.{" "}
+        <Link href="/#scan" className="font-semibold text-gold-text underline underline-offset-4">
+          Check another website
+        </Link>
+      </p>
     </div>
   );
 }

@@ -52,6 +52,21 @@ describe("local analyst — business understanding", () => {
   it("finds offerings from service pages and headings", () => {
     expect(profile.offerings.map((o) => o.name)).toContain("Teeth Whitening");
   });
+  it("counts a form repeated on every page once", () => {
+    const input = clinic();
+    const footer = { purpose: ["contact"], fields: [{ type: "textarea", name: "m", label: "Message" }] };
+    input.pages.forEach((p) => (p.forms = [structuredClone(footer)]));
+    expect(analyseBusiness(input, new Citer(input)).facts.forms.lead).toBe(1);
+  });
+  it("names both industries when two fit about equally, and never sells a donation page", () => {
+    const input = clinic();
+    const text = "Our dentist team cares for patients. Our lawyers handle litigation. ";
+    input.evidence = [];
+    input.pages = [{ ...input.pages[0], title: "Smith & Co", headings: ["Support Smith Institute"], navLabels: ["Support Smith Institute"], jsonLd: [], forms: [], text: text.repeat(20) }];
+    const { facts, profile } = analyseBusiness(input, new Citer(input));
+    expect(profile.industry.value.split(" / ").sort()).toEqual(["Healthcare", "Legal services"]);
+    expect(facts.offerings).toEqual([]);
+  });
   it("cites only refs that exist (or passages it created) and never confidential evidence", () => {
     const known = new Set([...input.evidence.filter((e) => !e.confidential).map((e) => e.ref), ...citer.added.map((a) => a.ref)]);
     const all = [profile.summary, profile.industry, profile.businessModel, ...profile.offerings, ...profile.customerSegments, ...profile.userJourneys, ...profile.operationalSignals].flatMap((c) => c.evidence);

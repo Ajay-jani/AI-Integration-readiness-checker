@@ -1,5 +1,74 @@
 # Changelog
 
+## 0.8.0 — 2026-12-22 — accuracy first
+Measured on eight real websites. Keyword rules got the business wrong on 2 of the 7 that could be read (a project
+management app was "Construction", a tour operator was "Education"); AI got both right.
+### Changed
+- AI also reads the business now (`AI_STAGES=business,opportunities`), with the same proof checks. The rules are the fallback.
+- A busy strong model is asked again (up to twice, 15 s apart) before a weaker one is used.
+- The public pages say 1 to 3 minutes, and the running step shows a clock.
+### Fixed
+- `detect-rules@2026.12.2`: booking systems (FareHarbor, Peek Pro, Rezdy, Bókun, Checkfront, Xola, Acuity, OpenTable,
+  SevenRooms, Mindbody). Finding one proves the site takes bookings.
+- `readiness@1.0.1`: a booking tool no longer earns points as a "form with webhooks".
+- `local-analyst@1.1.0`: tours & activities added; two industries that fit equally are both named; donation pages are
+  not listed as something the business sells. "/support-our-park" is no longer taken for a help page.
+
+## 0.7.0 — 2026-12-22 — the team area is a working tool
+### Changed
+- A scan is one page with five tabs (Brief, Ideas, Website, Ask the client, Proof) instead of an overview plus a long
+  report. The open tab and idea are in the address, so they can be shared. `/admin/scans/:id/report` redirects here.
+- Brief: what to build first, what to sort out first, and all ideas in one comparison table. Each idea has a build sheet
+  (what it reads → what AI does → where it goes in) and "Copy as a ticket". Questions can be copied in one click.
+- Sources open in a side panel. The same source on many pages is shown once ("25 pages") instead of 25 times.
+- Labels: Ready to build / Prepare first / Ask first / Leave for now (same rules as before).
+- Slim top bar, denser scan list, no movement on hover in the team area. "Save as PDF" prints every tab.
+### Fixed
+- `local-analyst@1.0.2`: a form repeated on every page counts as one form ("25 forms" was one or two forms). It feeds the
+  fit of the enquiry idea, so new scans can rank slightly differently. Saved scans keep their old text until rescanned.
+- Source codes such as "(E1, E5)" no longer show inside sentences written by an AI service (team and visitor report).
+- Websites on WordPress.com / WordPress VIP hosting (192.0.64.0 and up) were refused as "non-public address". Only the two
+  reserved blocks, 192.0.0.0/24 and 192.0.2.0/24, are refused now.
+- Looking up a website's address gives up after 8 seconds with a clear message instead of leaving "Starting…" on screen.
+### Removed
+- Reading-progress menu, black recommendation panel, idea distribution bar, big number boxes on the scan list.
+
+## 0.6.4 — 2026-12-22 — public header without a menu
+### Changed
+- Public header: the "How it works" and "What you get" links and the phone menu are gone (the sections stay on the page).
+  The button is now "Start free scan" with an icon and more padding. Admin keeps its menu.
+
+## 0.6.3 — 2026-12-22 — shorter home page, tighter dropdown
+### Changed
+- Home: "Safe by design" section removed (the scan form still says we read public pages only); "What you get" has a new
+  title; the example report has no empty band. Footer is one line: Encircle, "Talk to an expert", Privacy.
+- Dropdown rows are closer together (42px on touch screens) with a slim gold scroll bar. Report: less space above the closing note.
+
+## 0.6.2 — 2026-12-22 — brand dropdowns, menu on small screens
+### Added
+- `BrandSelect` replaces the browser's own dropdowns (business type, main objective, crawl depth): brand field, gold arrow
+  and list; opens up or down depending on the room; full keyboard and screen-reader support.
+- Menu button and panel under 1024px, public and admin (admin no longer scrolls sideways). The tool name shows on all
+  screens from 340px.
+
+## 0.6.1 — 2026-12-22 — header matches encircle-ai
+### Changed
+- Header: fully rounded bar, logo left, menu centred, button right. The tool name is one label beside the logo.
+- Menu hover: dark pill with gold text and the rolling label, as on the brand site (it was only the roll, which looked
+  like blinking). Same for keyboard focus and in admin.
+
+## 0.6.0 — 2026-12-22 — select, trash and permanent delete in admin
+### Added
+- Leads & scans: tick websites, single scans or "Select all", then **Move to trash** (with Undo) or **Delete forever**.
+  Scans hidden by a filter or search are never changed. New page `/admin/trash`: restore or delete, with approximate size.
+- `assessments.trashed_at` (migration `0002_trash.sql`, one new nullable column; applied automatically on start).
+- Delete forever removes the scan and every row attached to it, including the visitor's name and email (all tables cascade).
+- Running scans cannot be trashed or deleted (stalled ones can). A visitor who leaves details or asks for a walkthrough
+  on a trashed scan brings it back to the list. While in the trash, the visitor's report link still works.
+### Changed
+- The scan page's "Delete" button is now "Move to trash" / "Restore".
+- Automatic clean-up periods are unchanged and also apply to scans in the trash.
+
 ## 0.5.4 — 2026-12-22 — type, colour, radius and spacing matched to encircle-ai
 ### Changed
 - Values measured on the rendered brand site: ink `#1f1d26`, body `#5d5a6b`, lines `#e7e3da`; radii 10/14/18/22 and 24–36 for

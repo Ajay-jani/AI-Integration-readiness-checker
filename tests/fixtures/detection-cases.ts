@@ -95,6 +95,16 @@ export const DETECTION_CASES: DetectionCase[] = [
     expectAbsent: ["wordpress", "shopify", "nextjs", "cloudflare", "ga4"],
   },
   {
+    name: "Tour operator on WordPress that sells through FareHarbor",
+    url: "https://tours.example.com/",
+    headers: {},
+    cookies: [],
+    html: `<html><head><meta name="generator" content="WordPress 6.6"><script>gtag('config', 'G-ABC123', { 'dimension1': 'fareharbor-sites' });</script></head>
+      <body><a href="https://fareharbor.com/embeds/book/tours/items/">Book now</a><p>Our captain loves the harbor.</p></body></html>`,
+    expectPresent: [{ id: "fareharbor", min: "confirmed" }],
+    expectAbsent: ["peek", "rezdy", "xola", "checkfront", "calendly", "acuity"],
+  },
+  {
     name: "Nuxt site on Netlify with HubSpot forms and Calendly",
     url: "https://clinic.example.com/",
     headers: { "x-nf-request-id": "01ABC", server: "Netlify" },

@@ -7,7 +7,9 @@
  * webhook & automation hooks (15) · structured content AI can use (20) · existing touchpoints (15).
  * Changing any weight or rule = bump READINESS_VERSION and note it in docs/CHANGELOG.md.
  */
-export const READINESS_VERSION = "readiness@1.0.0";
+import { BOOKING_TOOLS } from "@/lib/detect/rules";
+
+export const READINESS_VERSION = "readiness@1.0.1";
 
 export interface ReadinessTech {
   key: string;
@@ -133,7 +135,7 @@ export function computeReadiness(input: ReadinessInput): Readiness {
   const c3: ReadinessComponent = { key: "webhooks", label: "Webhook & automation hooks", max: 15, points: 0, reasons: [], refs: [] };
   const commerce = inCat(["ecommerce"]);
   const crm = inCat(["crm", "marketing_automation"]);
-  const formTools = inCat(["forms_scheduling"]);
+  const formTools = inCat(["forms_scheduling"]).filter((t) => !BOOKING_TOOLS.has(t.key)); // a booking tool is not a form with webhooks
   const helpdesk = strong.filter((t) => HELPDESKS.has(t.key));
   const payments = inCat(["payments"]);
   const leadForms = cap("lead_capture_forms");

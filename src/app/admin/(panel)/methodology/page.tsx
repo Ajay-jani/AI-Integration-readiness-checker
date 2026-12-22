@@ -1,6 +1,6 @@
 import { ChevronIcon } from "@/components/icons";
-import { BarFill, Reveal } from "@/components/motion";
-import { Card, CertaintyBadge, FEASIBILITY_META, FeasibilityBadge, PageHeader, SectionTitle } from "@/components/ui";
+import { Reveal } from "@/components/motion";
+import { CertaintyBadge, FEASIBILITY_META, FeasibilityBadge, ToolHeader } from "@/components/ui";
 import { CATALOGUE, CATALOGUE_VERSION } from "@/lib/intel/catalogue";
 import { RULES, RULESET_VERSION } from "@/lib/detect/rules";
 import { CRITERIA, RUBRIC_VERSION } from "@/lib/scoring/rubric";
@@ -32,16 +32,16 @@ export default function HowItWorksPage() {
   const top = Math.max(...CRITERIA.map((c) => c.weight));
   return (
     <>
-      <PageHeader eyebrow="Behind the report" title="How it works" description="From a web address to a report in six steps. Every statement is backed by something we saw on the site. If we are not sure, we say so." />
+      <ToolHeader title="How it works" description="From a web address to a report in six steps. If we are not sure about something, the report says so." />
       <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
-        <Card className="p-6 md:p-8 lg:row-span-2" reveal={0}>
-          <SectionTitle eyebrow="The journey">Six steps</SectionTitle>
+        <section className="t-card p-5 md:p-6 lg:row-span-2">
+          <h2 className="mb-4 text-sub font-bold text-heading">Six steps</h2>
           <div className="relative">
-            <span aria-hidden className="flow-line" />
+            <span aria-hidden className="absolute bottom-10 left-[19px] top-5 w-0.5 bg-gold-soft" />
             <ol className="space-y-6">
               {STEPS.map(([title, text], i) => (
                 <Reveal as="li" key={title} r={i} className="relative flex gap-5">
-                  <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-[var(--radius-card)] border border-gold bg-gold-soft text-card font-extrabold text-brand-ink">
+                  <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-gold bg-surface text-body font-extrabold text-brand-ink">
                     {i + 1}
                   </span>
                   <div>
@@ -55,10 +55,10 @@ export default function HowItWorksPage() {
           <p className="mt-7 rounded-[var(--radius-md)] bg-gold-wash px-4 py-3 text-body text-ink">
             <strong>Is AI needed?</strong> No. The tool works without it. When an AI service is connected it can help with the wording and the ideas, and its claims go through the same proof checks.
           </p>
-        </Card>
+        </section>
 
-        <Card className="p-6 md:p-8" reveal={1}>
-          <SectionTitle eyebrow="Trust">How sure are we?</SectionTitle>
+        <section className="t-card p-5 md:p-6">
+          <h2 className="mb-4 text-sub font-bold text-heading">How sure are we?</h2>
           <ul className="space-y-5">
             {SURE.map(([k, n, text]) => (
               <li key={k}>
@@ -74,10 +74,10 @@ export default function HowItWorksPage() {
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
 
-        <Card className="p-6 md:p-8" reveal={2}>
-          <SectionTitle eyebrow="Labels">What the label on an idea means</SectionTitle>
+        <section className="t-card p-5 md:p-6">
+          <h2 className="mb-4 text-sub font-bold text-heading">What the label on an idea means</h2>
           <ul className="space-y-5">
             {Object.keys(FEASIBILITY_META).map((k) => (
               <li key={k}>
@@ -86,13 +86,11 @@ export default function HowItWorksPage() {
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
       </div>
 
-        <Card className="mt-6 p-6 md:p-8" reveal={2}>
-          <SectionTitle eyebrow="Priority" description="What counts most when we decide which idea comes first.">
-            How ideas are ranked
-          </SectionTitle>
+        <section className="t-card mt-6 p-5 md:p-6">
+          <h2 className="mb-4 text-sub font-bold text-heading">How ideas are ranked</h2>
           <ul className="grid gap-x-12 gap-y-5 md:grid-cols-2">
             {[...CRITERIA].sort((a, b) => b.weight - a.weight).map((c) => (
               <li key={c.key}>
@@ -101,22 +99,22 @@ export default function HowItWorksPage() {
                   <span className="font-bold tabular-nums text-heading">{Math.round(c.weight * 100)}%</span>
                 </div>
                 <div aria-hidden className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-sunken">
-                  <BarFill value={(c.weight / top) * 100} className="h-full rounded-full" color="var(--brand-gold)" />
+                  <div className="h-full rounded-full bg-gold" style={{ width: `${(c.weight / top) * 100}%` }} />
                 </div>
                 <p className="mt-1 text-small text-secondary">{c.direction === "higher_is_better" ? "More is better" : "Less is better"}</p>
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
 
-      <details className="fold ec-card mt-8 px-5 py-4 text-small text-secondary">
+      <details className="fold t-card mt-8 px-5 py-4 text-small text-secondary">
         <summary className="flex items-center gap-2 font-semibold text-heading">
           <ChevronIcon size={16} className="chev text-gold-hover" />
           Exact rules and versions (for developers)
         </summary>
         <ul className="mt-3 list-disc space-y-1.5 pl-6">
-          <li>Ready now requires: technical feasibility of 80 or more, data available, risk not high, effort not large, and a confirmed, documented way to connect.</li>
-          <li>Needs a closer look: data not confirmed, or two or more signs of uncertainty.</li>
+          <li>Ready to build requires: technical feasibility of 80 or more, data available, risk not high, effort not large, and a confirmed, documented way to connect.</li>
+          <li>Ask first: data not confirmed, or two or more signs of uncertainty.</li>
           <li>Ratings become points in code, with evidence-based limits. For example, data readiness is capped when no supporting content was seen.</li>
           <li>
             Versions: {RULESET_VERSION}, {LOCAL_ANALYST_VERSION}, {CATALOGUE_VERSION}, {RUBRIC_VERSION}

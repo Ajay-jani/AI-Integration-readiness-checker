@@ -5,6 +5,9 @@ import { assessments, businessProfiles, evidence, findingEvidence, findings, lea
 import { OBJECTIVES, type ObjectiveId } from "@/lib/intel/objectives";
 import type { Readiness } from "@/lib/scoring/readiness";
 import { selectFeatureCards, type FeatureCard } from "./feature-cards";
+import { pageName, withoutCodes } from "./public-names";
+
+export { pageName };
 
 /**
  * Everything the visitor sees, built from verified data only. Feature cards are included only once the lead
@@ -56,7 +59,7 @@ export async function getPublicReport(id: string, opts: { forceUnlock?: boolean 
           .where(inArray(findingEvidence.evidenceId, ev.map((e) => e.id)))
       : [];
     const evText = friendlyEvidence(ev, links, new Map(pageRows.map((p) => [p.id, p.url])));
-    const all = selectFeatureCards(opRows, evText, a.objective);
+    const all = selectFeatureCards(withoutCodes(opRows), evText, a.objective);
     cardCount = all.length;
     cards = unlocked ? all : [];
   }
@@ -103,17 +106,4 @@ export function friendlyEvidence(
     else if (e.kind === "form") other.push([e.ref, "A form on your site"]);
   }
   return new Map([...other, ...found]); // later entries win on duplicate refs: a found signal beats a page name
-}
-
-/** "https://site.com/plan-your-visit/" -> "Your Plan your visit page"; "/" -> "Your home page". */
-export function pageName(url: string): string {
-  let path = "/";
-  try {
-    path = new URL(url).pathname;
-  } catch {}
-  const last = decodeURIComponent(path).split("/").filter(Boolean).pop();
-  if (!last || /^(index|home|default)(\.[a-z0-9]{2,5})?$/i.test(last)) return "Your home page";
-  const words = last.replace(/\.[a-z0-9]{2,5}$/i, "").replace(/[-_]+/g, " ").trim();
-  if (!words || /^\d+$/.test(words)) return "A page on your site";
-  return `Your ${words.charAt(0).toUpperCase()}${words.slice(1).toLowerCase()} page`;
 }

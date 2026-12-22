@@ -1,5 +1,5 @@
 import type { Certainty } from "@/lib/db/schema";
-import { RULESET_VERSION } from "./rules";
+import { BOOKING_TOOLS, RULESET_VERSION } from "./rules";
 
 /**
  * Deterministic "current capability" findings: what the site observably does today
@@ -68,7 +68,7 @@ export function deriveCapabilities(pages: PageRow[], ev: EvidenceRow[], tech: Te
 
   const booking = formsWith("booking");
   const bookingPages = pages.filter((p) => signal(p, "hasBookingLink") || p.pageType === "booking");
-  const schedTech = techConfirmed("forms_scheduling").filter((t) => t.key === "calendly");
+  const schedTech = techConfirmed("forms_scheduling").filter((t) => BOOKING_TOOLS.has(t.key));
   if (booking.length || bookingPages.length || schedTech.length) out.push({ key: "booking", label: "Booking / scheduling", category: "customer_interaction", certainty: booking.length || schedTech.length ? "confirmed" : "inferred", confidence: booking.length || schedTech.length ? 0.85 : 0.6, evidenceIds: idsOf([...booking, ...bookingPages.map((p) => titleEv(p.id))]), detail: {}, method: method("booking") });
 
   const support = pagesOfType("support");

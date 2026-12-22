@@ -8,6 +8,9 @@ model, OpenRouter about 50/day without credit, Groq about 100/day per model. The
 from code, and that AI is used only to suggest features.
 
 ## Decision
+**Update 2026-12-22 (0.8.0):** AI also drafts the business understanding (`AI_STAGES=business,opportunities`): on real sites
+the keyword rules named the wrong industry for 2 of 7. Busy strong models are retried before weaker ones.
+
 - AI drafts only the opportunity recommendations by default (`AI_STAGES=opportunities`). Detection, business
   understanding, scores and report wording are code.
 - Providers are tried in order (`LLM_CHAIN`): Gemini 4 Hydrogen → Gemini fallback models → OpenRouter `:free` models →

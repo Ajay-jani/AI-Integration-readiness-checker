@@ -59,6 +59,8 @@ export const assessments = pgTable(
     createdAt: createdAt(),
     startedAt: timestamp("started_at", { withTimezone: true }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
+    /** Set while the scan is in the admin trash: hidden from the list, nothing deleted, can be restored. */
+    trashedAt: timestamp("trashed_at", { withTimezone: true }),
   },
   (t) => [index("assessments_workspace_idx").on(t.workspaceId, t.createdAt), index("assessments_ip_idx").on(t.ipHash, t.createdAt)],
 );

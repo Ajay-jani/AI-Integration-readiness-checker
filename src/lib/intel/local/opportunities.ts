@@ -105,7 +105,7 @@ const RULES: Record<string, Rule> = {
         currentProcess: `Form submissions${f.forms.freeTextLead ? " include free-text messages that" : " that"} are handled manually${f.tech.byCategory.crm ? ` and recorded in ${f.tech.byCategory.crm.join(", ")}` : "; no CRM was detected publicly"}.`,
         proposedCapability: "Every new enquiry from your website is sorted by topic and urgency, spam is removed, and a first reply is written for your team to check and send.",
         howItWorks: `The form sends each submission to a small automation service (webhook). AI classifies and extracts fields, then the lead is routed to the right person${f.tech.byCategory.crm ? ` and created in ${f.tech.byCategory.crm[0]}` : " by email or into a shared sheet/CRM"} with a suggested reply.`,
-        integrationPoint: `The existing enquiry forms on ${c.surface} (form webhook or email forwarding) — the visible form does not change.`,
+        integrationPoint: "Behind the enquiry forms already on the website, through a form webhook or email forwarding. Visitors see no change.",
         requiredData: ["Form submissions (already collected)", "Routing rules: who handles which type of enquiry", "A few example good replies"],
         requiredIntegrations: uniq(["Form plugin/service webhook", f.tech.byCategory.crm ? `${f.tech.byCategory.crm[0]} API` : "Email or CRM to receive routed leads"]),
         dependencies: ["Access to form settings to add a webhook", "Agreed categories and routing rules"],

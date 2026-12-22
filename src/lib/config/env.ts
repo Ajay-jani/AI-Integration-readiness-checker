@@ -27,7 +27,7 @@ const EnvSchema = z.object({
   /** Order of AI providers to try (only those with a key are used). On failure/quota the next one runs; last resort = rule-based analyst. */
   LLM_CHAIN: z.string().default("gemini,gemini-fallbacks,openrouter,groq,anthropic"),
   /** Pipeline steps that may use AI. Default: only the recommendations; business understanding and report text are code. */
-  AI_STAGES: z.string().default("opportunities"),
+  AI_STAGES: z.string().default("business,opportunities"),
   GROQ_API_KEY: z.string().optional(),
   GROQ_MODEL: z.string().default("openai/gpt-oss-120b"),
   /** Comma-separated fallback Gemini models, tried in order; each has its own free daily quota on the same key. */

@@ -1,0 +1,120 @@
+/*
+ * The team area (/admin) is a working tool, not a marketing page: flat, compact and still. Everything is scoped to .tool,
+ * so the public pages keep the brand site's motion. Nothing here moves on hover; colour alone shows what is clickable.
+ */
+.tool .card-lift:hover, .tool .card-lift:hover .ec-icon { transform: none; }
+.motion-js .tool [data-reveal] { opacity: 1; translate: none; filter: none; transition: none; }
+.tool .btn-orbit { display: none; }
+
+@layer components {
+  .tool-bar { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--border); background: #fff; }
+  .tool-bar > div { position: relative; display: flex; align-items: center; gap: 24px; max-width: 1400px; min-height: 56px; margin: 0 auto; padding: 0 20px; }
+  .tool-link { display: inline-flex; align-items: center; height: 56px; padding: 0 2px; font-family: var(--font-nav); font-size: 0.9375rem; font-weight: 500; color: var(--text-secondary); border-block: 2px solid transparent; transition: color 0.15s; }
+  .tool-link:hover { color: var(--text-heading); }
+  .tool-link[aria-current="page"] { color: var(--text-heading); font-weight: 600; border-bottom-color: var(--brand-gold); }
+
+  .t-card { border: 1px solid var(--border); border-radius: var(--radius-md); background: #fff; }
+  .t-card--lead { border-color: var(--brand-gold); background: linear-gradient(180deg, var(--surface-warm), #fff 60%); }
+  .t-label { font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); }
+
+  .t-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; font-size: 0.875rem; font-weight: 600; color: var(--text-heading); white-space: nowrap; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; }
+  .t-btn:hover { background: var(--surface-warm); border-color: var(--brand-gold); }
+  .t-btn:disabled { opacity: 0.45; pointer-events: none; }
+  .t-btn--gold { background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-ink); }
+  .t-btn--gold:hover { background: var(--brand-gold-hover); border-color: var(--brand-gold-hover); }
+  .t-icon-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-sm); color: var(--text-secondary); cursor: pointer; }
+  .t-icon-btn:hover { background: var(--surface-sunken); color: var(--text-heading); }
+  .t-link { font-size: 0.875rem; font-weight: 600; color: var(--text-heading); text-decoration: underline; text-decoration-color: var(--brand-gold); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  .t-link:hover { text-decoration-color: var(--text-heading); }
+
+  /* "2 sources": quiet until needed, there can be thirty on one screen */
+  .t-source { flex: none; padding: 1px 0; font-size: 0.8125rem; font-weight: 500; line-height: 1.5; color: var(--text-secondary); white-space: nowrap; text-decoration: underline dotted; text-underline-offset: 4px; cursor: pointer; }
+  .t-source:hover { color: var(--text-heading); text-decoration: underline solid var(--brand-gold) 2px; }
+  .t-source.is-weak { padding: 1px 9px; border-radius: 999px; background: var(--warning-soft); color: var(--warning); text-decoration: none; }
+
+  .t-tabs { position: sticky; top: 57px; z-index: 20; display: flex; gap: 26px; overflow-x: auto; scrollbar-width: none; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .t-tabs button { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 46px; margin-bottom: -1px; border-bottom: 3px solid transparent; font-size: 0.9375rem; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+  .t-tabs button:hover { color: var(--text-heading); }
+  .t-tabs button[aria-selected="true"] { color: var(--text-heading); border-bottom-color: var(--brand-gold); }
+  .t-tabs button:focus-visible { outline-offset: -3px; }
+  .t-tabs span { min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--surface-sunken); font-size: 0.75rem; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+  .t-tabs [aria-selected="true"] span { background: var(--brand-gold-soft); }
+
+  .t-table { width: 100%; text-align: left; font-size: 0.875rem; }
+  .t-table th, .t-table td { padding: 11px 12px; vertical-align: middle; border-top: 1px solid var(--divider); }
+  .t-table :is(th, td):first-child { padding-left: 20px; }
+  .t-table :is(th, td):last-child { padding-right: 20px; }
+  .t-table thead th { padding-block: 8px; border-top: 0; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+  .t-table tbody th { font-weight: 500; color: var(--text-heading); }
+  .t-table tbody tr:hover { background: var(--surface-warm); }
+
+  /* On a phone a wide table becomes one small card per row, each value with its column name */
+  @media (max-width: 767px) {
+    .t-table--stack { min-width: 0; }
+    .t-table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .t-table--stack tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; padding: 14px 20px; border-top: 1px solid var(--divider); }
+    .t-table.t-table--stack tbody :is(th, td) { padding: 0; border: 0; text-align: left; }
+    .t-table--stack tbody :is(th, .is-wide) { grid-column: 1 / -1; min-width: 0; }
+    .t-table--stack .is-wide { order: 1; }
+    .t-table--stack td[data-label]::before { content: attr(data-label); display: block; font-size: 0.75rem; color: var(--text-secondary); }
+  }
+
+  .t-idea { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-left: 3px solid transparent; }
+  .t-idea:hover { background: var(--surface-warm); }
+  .t-idea.is-open { background: var(--brand-gold-wash); border-left-color: var(--brand-gold); }
+  .t-idea:focus-visible { outline-offset: -2px; }
+
+  /* What goes in -> what AI does -> where it shows: three joined blocks, the arrow drawn on the join */
+  .t-flow { display: grid; border-block: 1px solid var(--border); background: var(--surface-warm); font-size: 0.9375rem; line-height: 1.55; }
+  .t-flow > li { position: relative; padding: 18px 24px 20px; }
+  .t-flow > .is-ai { background: var(--brand-gold-soft); }
+  .t-flow > .is-ai .t-label { color: var(--text-heading); }
+  .t-flow > li:not(:last-child)::after { content: ""; position: absolute; z-index: 1; left: 50%; bottom: -9px; width: 16px; height: 16px; translate: -50% 0; rotate: 45deg; border: solid var(--brand-gold); border-width: 0 3px 3px 0; }
+  @media (min-width: 900px) {
+    .t-flow { grid-template-columns: 1fr 1.35fr 1fr; }
+    .t-flow > li:not(:last-child)::after { left: auto; right: -5px; bottom: auto; top: 50%; translate: 0 -50%; rotate: -45deg; }
+    .t-flow > li + li { padding-left: 32px; }
+  }
+
+  .t-ratings { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px 16px; padding: 14px 24px; border-top: 1px solid var(--divider); background: var(--surface-warm); }
+  .t-ratings dt { font-size: 0.75rem; color: var(--text-secondary); }
+  .t-ratings dd { font-size: 0.875rem; font-weight: 600; color: var(--text-heading); }
+
+  .t-switch { display: inline-flex; max-width: 100%; padding: 3px; border-radius: var(--radius-sm); background: var(--surface-sunken); }
+  .t-switch button { padding: 6px clamp(8px, 2vw, 12px); border-radius: 8px; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; cursor: pointer; }
+  .t-switch button[aria-pressed="true"] { background: #fff; color: var(--text-heading); box-shadow: 0 1px 2px rgba(20, 20, 20, 0.12); }
+  @media (max-width: 480px) { .t-switch button { font-size: 0.8125rem; } }
+  .t-switch button:disabled { opacity: 0.5; cursor: default; }
+  .t-switch span, .t-chip span { margin-left: 3px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+  .t-chip { padding: 5px 12px; border: 1px solid var(--border); border-radius: 999px; background: #fff; font-size: 0.875rem; font-weight: 500; color: var(--text-heading); white-space: nowrap; cursor: pointer; }
+  .t-chip:hover { border-color: var(--brand-gold); }
+  .t-chip[aria-pressed="true"] { border-color: var(--brand-gold); background: var(--brand-gold-soft); font-weight: 600; }
+  .t-search { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; color: var(--text-secondary); }
+  .t-search:focus-within { border-color: var(--brand-gold-text); box-shadow: 0 0 0 3px var(--brand-gold-soft); }
+  .t-search input { width: 100%; min-width: 0; background: transparent; font-size: 0.875rem; color: var(--text); outline: none; }
+
+  .t-proof { display: grid; width: 100%; gap: 4px 20px; padding: 11px 20px; text-align: left; font-size: 0.8125rem; color: var(--text-secondary); border-top: 1px solid var(--divider); }
+  @media (max-width: 767px) { .t-proof-row { grid-template-columns: auto auto 1fr; } .t-proof-row > :is(:first-child, :last-child) { grid-column: 1 / -1; } }
+  .t-proof-head { display: none; border-top: 0; padding-block: 8px; font-weight: 600; }
+  .t-proof-row { cursor: pointer; }
+  .t-proof-row:hover { background: var(--surface-warm); }
+  .t-proof-row:focus-visible { outline-offset: -2px; }
+  @media (min-width: 768px) { .t-proof { grid-template-columns: minmax(0, 1fr) 130px 150px 210px; align-items: center; } .t-proof-head { display: grid; } }
+
+  .t-site { display: grid; align-items: center; gap: 10px 16px; padding: 12px 20px; grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  .t-site:hover { background: var(--surface-warm); }
+  .t-site-person { grid-column: 3 / -1; min-width: 0; }
+  @media (min-width: 900px) { .t-site { grid-template-columns: auto auto minmax(0, 1.2fr) minmax(0, 1fr) 110px auto; } .t-site-person { grid-column: auto; } }
+  .is-picked > .t-site { background: var(--brand-gold-wash); }
+
+  .side-panel { position: fixed; inset: 0 0 0 auto; width: min(480px, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; overflow-y: auto; border: 0; border-left: 1px solid var(--border); background: #fff; color: var(--text); overscroll-behavior: contain; box-shadow: -24px 0 60px -30px rgba(31, 29, 38, 0.45); }
+  .side-panel[open] { animation: side-in 0.22s ease-out; }
+  .side-panel::backdrop { background: rgba(31, 29, 38, 0.35); }
+  @keyframes side-in { from { transform: translateX(32px); opacity: 0; } }
+}
+
+@media print {
+  .tool-bar { display: none !important; }
+  .tool .t-card { border-color: #ddd; }
+  .tool main { max-width: none; padding: 0; }
+}
