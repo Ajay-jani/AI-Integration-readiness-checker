@@ -42,7 +42,7 @@ export function FeasibilityDistribution({ counts }: { counts: AssessmentView["fe
           <div key={c.feasibility} className={FEAS_FILL[c.feasibility]} style={{ width: `${(c.count / total) * 100}%` }} />
         ))}
       </div>
-      <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px] sm:grid-cols-4">
+      <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-caption sm:grid-cols-4">
         {counts.map((c) => (
           <li key={c.feasibility} className="flex items-center gap-2 text-secondary">
             <span aria-hidden className={cx("h-2.5 w-2.5 rounded-full", FEAS_FILL[c.feasibility])} />
@@ -59,11 +59,11 @@ export function OpportunityCard({ o, reportHref, reveal }: { o: Opp; reportHref:
   return (
     <Card as="article" className="flex flex-col p-5" lift reveal={reveal}>
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[13px] font-medium text-secondary">#{o.rank ?? "–"} · {CATEGORY_BY_ID.get(o.categoryId)?.name ?? o.categoryId}</p>
+        <p className="text-caption font-medium text-secondary">#{o.rank ?? "–"} · {CATEGORY_BY_ID.get(o.categoryId)?.name ?? o.categoryId}</p>
         <FeasibilityBadge feasibility={o.feasibility} />
       </div>
-      <h3 className="h-section mt-2 text-[18px]">{o.title}</h3>
-      <dl className="mt-3 space-y-3 text-[14.5px] leading-relaxed">
+      <h3 className="h-section mt-2 text-sub">{o.title}</h3>
+      <dl className="mb-5 mt-3 space-y-3 text-body leading-relaxed">
         <div>
           <dt className="font-semibold text-heading">What the client gains</dt>
           <dd className="text-ink">{d.expectedBenefit}</dd>
@@ -81,7 +81,7 @@ export function OpportunityCard({ o, reportHref, reveal }: { o: Opp; reportHref:
       </dl>
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-divider pt-4">
         <EvidenceRefs refs={o.evidenceRefs} base={reportHref} max={4} />
-        <Link href={`${reportHref}#opp-${o.id}`} className="shrink-0 text-[14px] font-semibold text-gold-text underline-offset-4 hover:underline">
+        <Link href={`${reportHref}#opp-${o.id}`} className="shrink-0 text-small font-semibold text-gold-text underline-offset-4 hover:underline">
           Full details →
         </Link>
       </div>
@@ -91,7 +91,7 @@ export function OpportunityCard({ o, reportHref, reveal }: { o: Opp; reportHref:
 
 export function TechnologyTable({ items, reportHref, compact = false }: { items: AssessmentView["technologies"]; reportHref: string; compact?: boolean }) {
   const shown = compact ? items.filter((t) => t.certainty !== "possible").slice(0, 10) : items;
-  if (!shown.length) return <p className="text-[14.5px] text-secondary">No technology could be confirmed from public signals. This is common for custom-built or heavily protected sites, and is worth asking the client about.</p>;
+  if (!shown.length) return <p className="text-body text-secondary">No technology could be confirmed from public signals. This is common for custom-built or heavily protected sites, and is worth asking the client about.</p>;
   if (compact) {
     // Half-width card: a list, not a 4-column table (which was cut off). Evidence is one "N sources" link.
     return (
@@ -99,8 +99,8 @@ export function TechnologyTable({ items, reportHref, compact = false }: { items:
         {shown.map((t) => (
           <li key={t.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-3 first:pt-0 last:pb-0">
             <div className="min-w-0">
-              <p className="text-[15px] font-semibold text-heading">{t.label}</p>
-              <p className="text-[13.5px] text-secondary">{(t.detail as { categoryLabel?: string }).categoryLabel ?? t.category}</p>
+              <p className="text-body font-semibold text-heading">{t.label}</p>
+              <p className="text-small text-secondary">{(t.detail as { categoryLabel?: string }).categoryLabel ?? t.category}</p>
             </div>
             <div className="flex items-center gap-2">
               <CertaintyBadge certainty={t.certainty} />
@@ -113,8 +113,8 @@ export function TechnologyTable({ items, reportHref, compact = false }: { items:
   }
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] text-left text-[14px]">
-        <thead className="text-[13px] text-secondary">
+      <table className="w-full min-w-[560px] text-left text-small">
+        <thead className="text-caption text-secondary">
           <tr className="border-b border-line">
             <th scope="col" className="py-2 pr-3 font-semibold">Technology</th>
             <th scope="col" className="py-2 pr-3 font-semibold">Type</th>
@@ -127,7 +127,7 @@ export function TechnologyTable({ items, reportHref, compact = false }: { items:
             <tr key={t.id} className="align-top">
               <td className="py-2.5 pr-3">
                 <span className="font-semibold text-heading">{t.label}</span>
-                {t.limitations && <p className="mt-0.5 text-[13px] text-secondary">{t.limitations}</p>}
+                {t.limitations && <p className="mt-0.5 text-caption text-secondary">{t.limitations}</p>}
               </td>
               <td className="py-2.5 pr-3 text-secondary">{(t.detail as { categoryLabel?: string }).categoryLabel ?? t.category}</td>
               <td className="py-2.5 pr-3">
@@ -156,9 +156,9 @@ export function BusinessOverview({ view, reportHref, full = false }: { view: Ass
   }
   const sure = SURE[p.sufficiency] ?? SURE.insufficient;
   return (
-    <div className="space-y-6 text-[15.5px] leading-relaxed text-ink">
+    <div className="space-y-6 text-body leading-relaxed text-ink">
       <div className="rounded-r-[14px] border-l-4 border-gold bg-surface-warm px-5 py-4">
-        <p className={full ? "text-[17px] leading-relaxed" : ""}>{p.summary?.text ?? "Not clear from the public pages."}</p>
+        <p className={full ? "text-lead leading-relaxed" : ""}>{p.summary?.text ?? "Not clear from the public pages."}</p>
         {p.summary && (
           <p className="mt-2">
             <Sources c={p.summary} reportHref={reportHref} />
@@ -225,13 +225,13 @@ function Sources({ c, reportHref }: { c: Claim; reportHref: string }) {
 
 function Fact({ icon, label, children, foot }: { icon: React.ReactNode; label: string; children: React.ReactNode; foot?: React.ReactNode }) {
   return (
-    <div className="card-lift flex flex-col rounded-[16px] border border-[#f1dfb5] bg-surface p-4">
-      <dt className="flex items-center gap-2.5 text-[13.5px] font-medium text-secondary">
+    <div className="card-lift flex flex-col rounded-[var(--radius-card)] border border-line-gold bg-surface p-4">
+      <dt className="flex items-center gap-2.5 text-small font-medium text-secondary">
         <span aria-hidden className="ec-tile ec-icon shrink-0">{icon}</span>
         {label}
       </dt>
       <dd className="mt-2.5 flex flex-1 flex-col justify-between gap-3">
-        <span className="text-[16.5px] font-bold leading-snug text-heading">{children}</span>
+        <span className="text-lead font-bold leading-snug text-heading">{children}</span>
         {foot}
       </dd>
     </div>
@@ -240,13 +240,13 @@ function Fact({ icon, label, children, foot }: { icon: React.ReactNode; label: s
 
 function ClaimList({ icon, title, items, render, reportHref }: { icon: React.ReactNode; title: string; items: Claim[]; render: (c: Claim) => React.ReactNode; reportHref: string }) {
   return (
-    <div className="avoid-break rounded-[16px] border border-line bg-surface p-5">
-      <h3 className="flex items-center gap-3 text-[16px] font-bold text-heading">
+    <div className="avoid-break rounded-[var(--radius-card)] border border-line bg-surface p-5">
+      <h3 className="flex items-center gap-3 text-lead font-bold text-heading">
         <span aria-hidden className="ec-tile shrink-0">{icon}</span>
         {title}
       </h3>
       {items?.length ? (
-        <ul className="mt-3 divide-y divide-divider text-[15px]">
+        <ul className="mt-3 divide-y divide-divider text-body">
           {items.map((c, i) => (
             <li key={i} className="flex flex-col items-start gap-2 py-3 last:pb-0">
               <div>{render(c)}</div>
@@ -255,7 +255,7 @@ function ClaimList({ icon, title, items, render, reportHref }: { icon: React.Rea
           ))}
         </ul>
       ) : (
-        <p className="mt-3 text-[15px] text-secondary">Not visible on the public pages. A good question for the client.</p>
+        <p className="mt-3 text-body text-secondary">Not visible on the public pages. A good question for the client.</p>
       )}
     </div>
   );
@@ -280,12 +280,12 @@ export function StageNotices({ view }: { view: AssessmentView }) {
 
 export function CriteriaTable({ o }: { o: Opp }) {
   const criteria = Object.values((o.scores ?? {}) as Record<string, Criterion>);
-  if (!criteria.length) return <p className="text-[13.5px] text-muted">Not scored.</p>;
+  if (!criteria.length) return <p className="text-small text-muted">Not scored.</p>;
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[620px] text-left text-[13px]">
+      <table className="w-full min-w-[620px] text-left text-caption">
         <caption className="sr-only">Scoring breakdown for {o.title}</caption>
-        <thead className="text-[12px] text-secondary">
+        <thead className="text-micro text-secondary">
           <tr className="border-b border-line">
             <th scope="col" className="py-2 pr-3 font-semibold">Criterion</th>
             <th scope="col" className="py-2 pr-3 font-semibold">Rating</th>
@@ -304,13 +304,13 @@ export function CriteriaTable({ o }: { o: Opp }) {
               <td className="py-2 text-secondary">
                 {c.reason}
                 {c.adjustments.length > 0 && (
-                  <ul className="mt-1 list-disc pl-4 text-[12.5px] text-muted">
+                  <ul className="mt-1 list-disc pl-4 text-caption text-muted">
                     {c.adjustments.map((a, i) => (
                       <li key={i}>{a}</li>
                     ))}
                   </ul>
                 )}
-                <span className="mt-0.5 block text-[12px] text-muted">Rated by: {c.source === "model" ? "AI" : c.source}</span>
+                <span className="mt-0.5 block text-micro text-muted">Rated by: {c.source === "model" ? "AI" : c.source}</span>
               </td>
             </tr>
           ))}
@@ -325,14 +325,14 @@ export function OpportunityDetail({ o }: { o: Opp }) {
   const list = (items: string[]) => (items?.length ? <ul className="list-disc space-y-1 pl-5">{items.map((x, i) => <li key={i}>{x}</li>)}</ul> : <p className="text-muted">None identified.</p>);
   return (
     <Card as="article" id={`opp-${o.id}`} className="avoid-break scroll-mt-24 p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
         <div>
-          <p className="text-[13px] font-medium text-secondary">
+          <p className="text-caption font-medium text-secondary">
             Priority #{o.rank ?? "–"} · {CATEGORY_BY_ID.get(o.categoryId)?.name ?? o.categoryId}
           </p>
-          <h3 className="h-section mt-1 text-[20px]">{o.title}</h3>
+          <h3 className="h-section mt-1 text-card">{o.title}</h3>
         </div>
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-3 lg:flex-col lg:items-end lg:gap-2">
           <FeasibilityBadge feasibility={o.feasibility} />
           <div className="w-44">
             <ScoreBar value={o.priorityScore} label="priority score" />
@@ -340,11 +340,11 @@ export function OpportunityDetail({ o }: { o: Opp }) {
         </div>
       </div>
       {o.feasibilityReasons.length > 0 && (
-        <p className="mt-3 text-[13.5px] text-secondary">
+        <p className="mt-3 text-small text-secondary">
           <strong className="text-heading">Why this label:</strong> {o.feasibilityReasons.join(" ")}
         </p>
       )}
-      <div className="mt-5 grid gap-x-8 gap-y-4 text-[14px] text-secondary md:grid-cols-2">
+      <div className="mt-5 grid gap-x-8 gap-y-4 text-small text-secondary md:grid-cols-2">
         <Field title="Business problem">{d.businessProblem}</Field>
         <Field title="How it works today">{d.currentProcess}</Field>
         <Field title="Proposed AI capability">{d.proposedCapability}</Field>
@@ -358,13 +358,13 @@ export function OpportunityDetail({ o }: { o: Opp }) {
         <Field title="Limitations">{d.limitations}</Field>
         <Field title="Open questions">{list(d.openQuestions)}</Field>
       </div>
-      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-divider pt-4 text-[13px]">
+      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-divider pt-4 text-caption">
         <span className="font-semibold text-heading">Supporting evidence:</span>
         <EvidenceRefs refs={o.evidenceRefs} max={10} variant="list" />
         {(o.grounding as { weak?: boolean }).weak && <Badge tone="warning">Please double-check</Badge>}
       </div>
       <details className="mt-4">
-        <summary className="cursor-pointer text-[13.5px] font-semibold text-gold-text">How this idea was scored</summary>
+        <summary className="cursor-pointer text-small font-semibold text-gold-text">How this idea was scored</summary>
         <div className="mt-3">
           <CriteriaTable o={o} />
         </div>
@@ -376,7 +376,7 @@ export function OpportunityDetail({ o }: { o: Opp }) {
 function Field({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="mb-1 text-[13px] font-bold text-heading">{title}</h4>
+      <h4 className="mb-1 text-caption font-bold text-heading">{title}</h4>
       <div>{children}</div>
     </div>
   );

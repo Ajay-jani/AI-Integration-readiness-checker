@@ -15,7 +15,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
         <div className="header-bar">
           <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="AI Integration Readiness Checker — home">
             <Image src="/brand/encircle-logo.svg" alt="Encircle Technologies" width={110} height={53} priority unoptimized className="header-logo" />
-            <span className="hidden border-l border-line pl-3 font-nav text-[13.5px] font-semibold leading-tight text-heading lg:block">
+            <span className="hidden border-l border-line pl-3 font-nav text-small font-semibold leading-tight text-heading lg:block">
               AI Integration
               <br />
               Readiness Checker
@@ -44,7 +44,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <footer className="no-print border-t border-line">
-        <div className="mx-auto flex max-w-[1240px] flex-col gap-2 px-5 py-6 text-[12.5px] text-muted md:flex-row md:items-center md:justify-between md:px-8">
+        <div className="mx-auto flex max-w-[1240px] flex-col gap-2 px-5 py-6 text-caption text-muted md:flex-row md:items-center md:justify-between md:px-8">
           <p>© Encircle Technologies · AI Integration &amp; App Modernization — add AI to the systems you already have.</p>
           <p className="flex gap-4">
             <Link href="/privacy" className="underline-offset-4 hover:underline">

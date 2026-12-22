@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.4 — 2026-12-22 — type, colour, radius and spacing matched to encircle-ai
+### Changed
+- Values measured on the rendered brand site: ink `#1f1d26`, body `#5d5a6b`, lines `#e7e3da`; radii 10/14/18/22 and 24–36 for
+  panels; titles 42/32 and 30/24; 80 px between public sections. PDF, printable audit and emails use the same text colours.
+- One 9-step type scale replaces 32 one-off sizes; smallest text is 12 px and form fields are 16.5 px.
+- Home page content is as wide as the report (1176 px); its section labels are the brand's white pills. Sign in is gold.
+- Guard test `tests/brand-style.test.ts`.
+### Fixed
+- Idea cards: the priority bar touched the divider, and the label sat off to the right when it wrapped.
+
 ## 0.5.3 — 2026-12-22 — score breakdown can be sorted, brand hover
 ### Changed
 - "How we worked out your score" lists the strongest part first (also in the PDF and printable audit) and is split into

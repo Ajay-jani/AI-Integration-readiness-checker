@@ -41,18 +41,18 @@ export default function HowItWorksPage() {
             <ol className="space-y-6">
               {STEPS.map(([title, text], i) => (
                 <Reveal as="li" key={title} r={i} className="relative flex gap-5">
-                  <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-[18px] border border-gold bg-gold-soft text-[20px] font-extrabold text-brand-ink">
+                  <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-[var(--radius-card)] border border-gold bg-gold-soft text-card font-extrabold text-brand-ink">
                     {i + 1}
                   </span>
                   <div>
-                    <h3 className="text-[17px] font-bold text-heading">{title}</h3>
-                    <p className="mt-1 text-[15px] leading-relaxed text-secondary">{text}</p>
+                    <h3 className="text-lead font-bold text-heading">{title}</h3>
+                    <p className="mt-1 text-body leading-relaxed text-secondary">{text}</p>
                   </div>
                 </Reveal>
               ))}
             </ol>
           </div>
-          <p className="mt-7 rounded-[14px] bg-gold-wash px-4 py-3 text-[14.5px] text-ink">
+          <p className="mt-7 rounded-[var(--radius-md)] bg-gold-wash px-4 py-3 text-body text-ink">
             <strong>Is AI needed?</strong> No. The tool works without it. When an AI service is connected it can help with the wording and the ideas, and its claims go through the same proof checks.
           </p>
         </Card>
@@ -70,7 +70,7 @@ export default function HowItWorksPage() {
                     ))}
                   </span>
                 </div>
-                <p className="mt-2 text-[15px] leading-relaxed text-secondary">{text}</p>
+                <p className="mt-2 text-body leading-relaxed text-secondary">{text}</p>
               </li>
             ))}
           </ul>
@@ -82,7 +82,7 @@ export default function HowItWorksPage() {
             {Object.keys(FEASIBILITY_META).map((k) => (
               <li key={k}>
                 <FeasibilityBadge feasibility={k} />
-                <p className="mt-2 text-[15px] leading-relaxed text-secondary">{READY[k]}</p>
+                <p className="mt-2 text-body leading-relaxed text-secondary">{READY[k]}</p>
               </li>
             ))}
           </ul>
@@ -96,20 +96,20 @@ export default function HowItWorksPage() {
           <ul className="grid gap-x-12 gap-y-5 md:grid-cols-2">
             {[...CRITERIA].sort((a, b) => b.weight - a.weight).map((c) => (
               <li key={c.key}>
-                <div className="flex items-baseline justify-between gap-3 text-[15px]">
+                <div className="flex items-baseline justify-between gap-3 text-body">
                   <span className="font-semibold text-heading">{c.label}</span>
                   <span className="font-bold tabular-nums text-heading">{Math.round(c.weight * 100)}%</span>
                 </div>
                 <div aria-hidden className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-sunken">
                   <BarFill value={(c.weight / top) * 100} className="h-full rounded-full" color="var(--brand-gold)" />
                 </div>
-                <p className="mt-1 text-[13.5px] text-secondary">{c.direction === "higher_is_better" ? "More is better" : "Less is better"}</p>
+                <p className="mt-1 text-small text-secondary">{c.direction === "higher_is_better" ? "More is better" : "Less is better"}</p>
               </li>
             ))}
           </ul>
         </Card>
 
-      <details className="fold ec-card mt-8 px-5 py-4 text-[14px] text-secondary">
+      <details className="fold ec-card mt-8 px-5 py-4 text-small text-secondary">
         <summary className="flex items-center gap-2 font-semibold text-heading">
           <ChevronIcon size={16} className="chev text-gold-hover" />
           Exact rules and versions (for developers)

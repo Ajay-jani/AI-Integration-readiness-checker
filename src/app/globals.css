@@ -12,37 +12,44 @@
   --brand-gold-text: #8d6500;     /* gold for text/links: 5.3:1 on white (AA) */
   --brand-gold-soft: #fde7a6;
   --brand-gold-wash: #fff6dc;
-  --brand-ink: #1a1a1a;           /* logo dark */
+  --brand-ink: #1f1d26;           /* the reference's --ink: button text, dark fills */
 
   /* Surfaces */
   --bg: #fbf9f4;                  /* warm canvas (between #ffffff and #fffaf0) */
   --surface: #ffffff;
   --surface-warm: #fffaf0;
-  --surface-sunken: #f6f2e9;
+  --surface-sunken: #f3f0e8;
   --surface-inverse: #141414;
 
   /* Text */
-  --text: #0f0f10;
-  --text-heading: #141414;
-  --text-secondary: #4b5058;
-  --text-muted: #6b7079;          /* 4.8:1 on white */
+  --text: #2b2935;
+  --text-heading: #1f1d26;        /* reference --ink */
+  --text-secondary: #5d5a6b;      /* reference --muted: 6.6:1 on white */
+  --text-muted: #6b6778;          /* 5.5:1 on white */
   --text-inverse: #f3efe8;
+  --text-inverse-soft: #d9d4c8;   /* body text on dark panels */
+  --text-inverse-error: #ffb4ab;
 
   /* Lines */
-  --border: #e6dfcf;              /* warm border */
-  --border-strong: #d9dbe0;
-  --divider: #ebe6da;
+  --border: #e7e3da;              /* reference --line */
+  --border-strong: #d9d4c8;
+  --border-gold: #f1e2b8;
+  --divider: #e7e3da;
 
   /* Status (text colours meet AA on their soft backgrounds) */
   --success: #1e7a4a;  --success-soft: #e6f5ec;  --success-fill: #2fbf71;
   --warning: #9a4f00;  --warning-soft: #fdf0e1;  --warning-fill: #f28c1e;
   --error: #a11d16;    --error-soft: #fbe9e7;    --error-fill: #c8241b;
-  --info: #3f4650;     --info-soft: #eef0f3;     --info-fill: #6b7079;
+  --info: #4a4757;     --info-soft: #f3f0e8;     --info-fill: #6b6778;
 
   --focus-ring: #8d6500;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
+  /* Radii used on the reference: 10 chips and inputs, 14 tiles, 18 inner cards, 22 cards, 24-36 big panels */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-card: 18px;
+  --radius-lg: 22px;
+  --radius-panel: clamp(24px, 2.5vw, 36px);
+  --section-gap: clamp(48px, 5.5vw, 80px); /* reference --sec-y: 80px */
   --shadow-card: 0 1px 2px rgba(20, 20, 20, 0.04), 0 4px 16px rgba(20, 20, 20, 0.04);
 }
 
@@ -63,6 +70,9 @@
   --color-secondary: var(--text-secondary);
   --color-muted: var(--text-muted);
   --color-inverse: var(--text-inverse);
+  --color-inverse-soft: var(--text-inverse-soft);
+  --color-inverse-error: var(--text-inverse-error);
+  --color-line-gold: var(--border-gold);
   --color-line: var(--border);
   --color-line-strong: var(--border-strong);
   --color-divider: var(--divider);
@@ -82,6 +92,17 @@
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --shadow-card: var(--shadow-card);
+  /* Type scale: the reference's sizes in 9 steps. Use text-title ... text-micro, never text-[..px]. In rem, so the
+     visitor's own browser text size is respected. */
+  --text-title: clamp(2rem, 1.62rem + 1.55vw, 2.625rem); /* 32-42: page and main section titles */
+  --text-section: clamp(1.5rem, 1.27rem + 0.95vw, 1.875rem); /* 24-30: section titles inside a page */
+  --text-card: 1.3125rem; /* 21: card titles */
+  --text-sub: 1.125rem; /* 18 */
+  --text-lead: 1.03125rem; /* 16.5: intros, row titles */
+  --text-body: 0.9375rem; /* 15 */
+  --text-small: 0.875rem; /* 14 */
+  --text-caption: 0.8125rem; /* 13 */
+  --text-micro: 0.75rem; /* 12: smallest allowed */
   --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-inter), system-ui, sans-serif;
   --font-nav: var(--font-figtree), var(--font-inter), system-ui, sans-serif;
@@ -98,7 +119,7 @@
 
   body {
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: var(--text-body);
     line-height: 1.6;
     font-feature-settings: "cv11", "ss01";
   }
@@ -110,6 +131,10 @@
   }
 
   a { color: inherit; }
+
+  /* No single word left alone on the last line */
+  p, li, dd { text-wrap: pretty; }
+  h1, h2, h3 { text-wrap: balance; }
 }
 
 @layer components {
@@ -118,21 +143,22 @@
     font-family: var(--font-display);
     font-weight: 800;
     letter-spacing: -0.04em;
-    line-height: 1.05;
+    line-height: 1.04;
     color: var(--text-heading);
   }
   .h-section {
-    font-weight: 750;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
     color: var(--text-heading);
   }
-  /* Small section label. Sans (not mono) and 12.5px so it stays readable for everyone. */
+  .h-section.text-section { letter-spacing: -0.03em; line-height: 1.1; }
+  /* Small section label. Sans (not mono) so it stays readable for everyone. */
   .eyebrow {
     font-family: var(--font-sans);
-    font-size: 12.5px;
-    font-weight: 650;
-    letter-spacing: 0.07em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--text-heading);
   }

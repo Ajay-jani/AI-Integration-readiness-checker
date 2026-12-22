@@ -53,14 +53,14 @@ export function ScoreParts({ parts }: { parts: ScorePart[] }) {
   return (
     <div>
       <div className="mb-4 flex flex-col gap-3 px-2 sm:flex-row sm:items-center sm:justify-between md:px-3">
-        <p className="text-[15px] text-secondary">
+        <p className="text-body text-secondary">
           <strong className="text-heading">{good.length}</strong> already working · <strong className="text-heading">{improve.length}</strong> to improve
         </p>
         <div role="group" aria-label="Sort the list" className="relative grid grid-cols-2 rounded-full border border-line bg-surface-warm p-1">
           {/* The gold pill slides under the chosen option */}
           <span aria-hidden className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-gold shadow-[0_8px_18px_-10px_rgba(237,168,0,0.9)] transition-transform duration-[450ms] ease-[cubic-bezier(0.65,0,0.25,1)]" style={{ transform: order === "strong" ? "none" : "translateX(100%)" }} />
           {ORDERS.map((o) => (
-            <button key={o.key} type="button" aria-pressed={order === o.key} onClick={() => pick(o.key)} className={`relative flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-[13.5px] font-semibold transition-colors duration-300 sm:px-4 ${order === o.key ? "text-brand-ink" : "text-secondary hover:text-heading"}`}>
+            <button key={o.key} type="button" aria-pressed={order === o.key} onClick={() => pick(o.key)} className={`relative flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-small font-semibold transition-colors duration-300 sm:px-4 ${order === o.key ? "text-brand-ink" : "text-secondary hover:text-heading"}`}>
               <o.icon size={16} className="max-[400px]:hidden" />
               {o.label}
             </button>
@@ -74,8 +74,8 @@ export function ScoreParts({ parts }: { parts: ScorePart[] }) {
             <span aria-hidden className="ec-tile">
               <g.icon />
             </span>
-            <h3 className="text-[17px] font-bold text-heading">{g.title}</h3>
-            <span className="text-[14px] text-secondary">{g.note}</span>
+            <h3 className="text-lead font-bold text-heading">{g.title}</h3>
+            <span className="text-small text-secondary">{g.note}</span>
           </li>,
           ...g.parts.map((p) => <Part key={p.key} p={p} />),
         ])}
@@ -89,12 +89,12 @@ function Part({ p }: { p: ScorePart }) {
   return (
     <li data-k={p.key} className="part-row bg-surface px-4 py-4 md:px-5">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p className="text-[16.5px] font-semibold text-heading">{p.label}</p>
+        <p className="text-lead font-semibold text-heading">{p.label}</p>
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold" style={{ color: p.ink, background: `color-mix(in srgb, ${p.bar} 12%, white)` }}>
+          <span className="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-micro font-semibold" style={{ color: p.ink, background: `color-mix(in srgb, ${p.bar} 12%, white)` }}>
             {p.word}
           </span>
-          <p className="text-[15px] font-semibold tabular-nums text-heading">
+          <p className="text-body font-semibold tabular-nums text-heading">
             {p.points}
             <span className="font-normal text-secondary"> of {p.max} points</span>
           </p>
@@ -103,20 +103,20 @@ function Part({ p }: { p: ScorePart }) {
       <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
         <BarFill value={p.pct} className="h-full rounded-full" color={p.bar} />
       </div>
-      <p className="mt-2.5 text-[15px] leading-relaxed text-ink">{p.sentence}</p>
+      <p className="mt-2.5 text-body leading-relaxed text-ink">{p.sentence}</p>
       <div className="mt-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         {p.detail ? (
           <details className="fold min-w-0 flex-1 basis-[240px]">
-            <summary className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-heading">
+            <summary className="inline-flex items-center gap-1.5 text-small font-semibold text-heading">
               <ChevronIcon size={15} className="chev text-gold-hover" />
               Technical detail
             </summary>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-secondary">{p.detail}</p>
+            <p className="mt-1.5 text-small leading-relaxed text-secondary">{p.detail}</p>
           </details>
         ) : (
           <span />
         )}
-        <span className="whitespace-nowrap text-[13.5px] font-semibold text-secondary">{left > 0 ? `+${left} points to gain` : "Full points"}</span>
+        <span className="whitespace-nowrap text-small font-semibold text-secondary">{left > 0 ? `+${left} points to gain` : "Full points"}</span>
       </div>
     </li>
   );

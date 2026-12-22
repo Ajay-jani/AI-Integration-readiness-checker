@@ -9,7 +9,11 @@ hard-code colours; use the token utilities (`bg-surface`, `text-heading`, `text-
   semantic (success, warning, error, info — each with text + fill + wash).
 - **Type:** Inter (`font-sans`, `font-display`), Figtree (`font-nav`), JetBrains Mono (`font-mono`). Classes `.h-display`,
   `.h-section`, `.eyebrow` live in `@layer components`; element defaults in `@layer base`, so utilities always win.
-- **Radius:** `--radius-sm` 8 · `--radius-md` 10 · `--radius-lg` 12 · `--radius-xl` 18 · pills `rounded-full`.
+- **Type scale (the only sizes allowed):** `text-title` 32–42 · `text-section` 24–30 · `text-card` 21 · `text-sub` 18 ·
+  `text-lead` 16.5 (also form fields: under 16 px iPhones zoom in) · `text-body` 15 · `text-small` 14 · `text-caption` 13 ·
+  `text-micro` 12. `tests/brand-style.test.ts` fails on one-off sizes, raw hex colours or low contrast.
+- **Radius:** `--radius-sm` 10 · `--radius-md` 14 · `--radius-card` 18 · `--radius-lg` 22 · `--radius-panel` 24–36 · pills `rounded-full`.
+- **Spacing:** `--section-gap` 48–80 between public sections; admin stays denser.
 - **Elevation:** `shadow-card` only. Flat elsewhere.
 
 ## Components (`src/components/ui.tsx`, `report-blocks.tsx`)

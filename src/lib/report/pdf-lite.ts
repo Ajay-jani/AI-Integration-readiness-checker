@@ -12,13 +12,13 @@ const A4: [number, number] = [595.28, 841.89];
 const M = 48; // page margin
 const W = A4[0] - M * 2;
 const C = {
-  ink: rgb(0.08, 0.08, 0.08),
-  body: rgb(0.2, 0.21, 0.23),
-  muted: rgb(0.42, 0.44, 0.47),
+  ink: rgb(0.12, 0.11, 0.15),
+  body: rgb(0.29, 0.28, 0.34),
+  muted: rgb(0.42, 0.4, 0.47),
   gold: rgb(0.93, 0.66, 0),
   goldText: rgb(0.55, 0.4, 0),
   wash: rgb(1, 0.98, 0.94),
-  line: rgb(0.92, 0.9, 0.85),
+  line: rgb(0.91, 0.89, 0.85),
   track: rgb(0.94, 0.91, 0.85),
   green: rgb(0.18, 0.75, 0.44),
   grey: rgb(0.79, 0.77, 0.72),

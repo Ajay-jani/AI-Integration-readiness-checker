@@ -29,10 +29,10 @@ export function Hero({ eyebrow, title, description, actions, chips }: { eyebrow:
       <Reveal as="p" dir="left" className="eyebrow-pill mb-6">
         {eyebrow}
       </Reveal>
-      <Reveal as="h1" r={1} className="h-display mx-auto max-w-[900px] text-[38px] md:text-[60px]">
+      <Reveal as="h1" r={1} className="h-display mx-auto max-w-[900px] text-title">
         {title}
       </Reveal>
-      <Reveal as="p" r={2} className="mx-auto mt-6 max-w-[640px] text-[16.5px] leading-relaxed text-secondary md:text-[18px]">
+      <Reveal as="p" r={2} className="mx-auto mt-6 max-w-[640px] text-lead leading-relaxed text-secondary md:text-sub">
         {description}
       </Reveal>
       {actions && (
@@ -53,7 +53,7 @@ export function Hero({ eyebrow, title, description, actions, chips }: { eyebrow:
           </div>
           <ul className="mt-10 flex flex-wrap justify-center gap-2.5 xl:sr-only" aria-label="How the checker works">
             {chips.map((c, i) => (
-              <li key={c} className="pop-in rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-[13.5px] text-secondary shadow-card backdrop-blur" style={{ "--r": i + 4 } as React.CSSProperties}>
+              <li key={c} className="pop-in rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-small text-secondary shadow-card backdrop-blur" style={{ "--r": i + 4 } as React.CSSProperties}>
                 <span className="mr-1.5 text-gold-text">{String(i + 1).padStart(2, "0")}</span>
                 {c}
               </li>

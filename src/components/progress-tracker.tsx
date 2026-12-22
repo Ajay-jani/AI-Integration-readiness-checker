@@ -85,7 +85,7 @@ export function ProgressTracker({ id, initial, visitor }: { id: string; initial:
             >
               <span
                 aria-hidden
-                className={`agent-node mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${
+                className={`agent-node mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-caption font-bold ${
                   finished ? "bg-success-fill text-white" : s.status === "failed" ? "bg-error-soft text-error" : s.status === "skipped" ? "bg-surface-sunken text-muted" : running ? "bg-gold text-brand-ink" : "border border-line bg-surface text-muted"
                 }`}
               >
@@ -95,7 +95,7 @@ export function ProgressTracker({ id, initial, visitor }: { id: string; initial:
                 <p className="font-semibold text-heading">
                   {meta.title} <span className="sr-only">— {s.status}</span>
                 </p>
-                <p className={`text-[13.5px] text-secondary ${running ? "typing" : ""}`}>{visitor ? meta.detail : (s.message ?? meta.detail)}</p>
+                <p className={`text-small text-secondary ${running ? "typing" : ""}`}>{visitor ? meta.detail : (s.message ?? meta.detail)}</p>
               </div>
             </li>
           );

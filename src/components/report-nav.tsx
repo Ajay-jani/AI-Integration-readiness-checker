@@ -85,8 +85,8 @@ export function ReportNav({ chapters }: { chapters: Chapter[] }) {
               <Icon size={18} />
             </span>
             <a href={`#${c.items[0].id}`} onClick={() => setOpen(false)} className="block min-h-[40px] py-1">
-              <span className="block text-[15px] font-bold leading-tight text-heading">{c.title}</span>
-              <span className="text-[12.5px] text-secondary">{done ? "Done" : now ? `Part ${active - start + 1} of ${c.items.length}` : `${c.items.length} parts`}</span>
+              <span className="block text-body font-bold leading-tight text-heading">{c.title}</span>
+              <span className="text-caption text-secondary">{done ? "Done" : now ? `Part ${active - start + 1} of ${c.items.length}` : `${c.items.length} parts`}</span>
             </a>
             <div className="journey-parts">
               <ol>
@@ -108,12 +108,12 @@ export function ReportNav({ chapters }: { chapters: Chapter[] }) {
   return (
     <>
       <nav aria-label="Report contents" className="no-print hidden lg:block">
-        <div className="sticky top-[104px] max-h-[calc(100vh-124px)] overflow-y-auto rounded-[24px] border border-[#f1dfb5] bg-gradient-to-b from-[#fffaf0] to-white p-5 shadow-card" data-lenis-prevent>
+        <div className="sticky top-[104px] max-h-[calc(100vh-124px)] overflow-y-auto rounded-[var(--radius-lg)] border border-line-gold bg-gradient-to-b from-surface-warm to-white p-5 shadow-card" data-lenis-prevent>
           <div className="mb-5 flex items-center gap-3.5 border-b border-divider pb-4">
             <ReadRing value={read} />
             <div className="min-w-0">
-              <p className="text-[12.5px] text-secondary">You are reading</p>
-              <p key={current?.id} className="pop-in text-[15px] font-bold leading-snug text-heading">
+              <p className="text-caption text-secondary">You are reading</p>
+              <p key={current?.id} className="pop-in text-body font-bold leading-snug text-heading">
                 {current?.label}
               </p>
             </div>
@@ -125,7 +125,7 @@ export function ReportNav({ chapters }: { chapters: Chapter[] }) {
       {/* Phones and tablets: a floating button that opens the same journey */}
       <div ref={sheet} className="no-print fixed inset-x-4 bottom-4 z-30 lg:hidden">
         {open && (
-          <nav aria-label="Report contents" className="pop-in mb-2 max-h-[65vh] overflow-y-auto rounded-[24px] border border-[#f1dfb5] bg-white p-5 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.45)]" data-lenis-prevent>
+          <nav aria-label="Report contents" className="pop-in mb-2 max-h-[65vh] overflow-y-auto rounded-[var(--radius-lg)] border border-line-gold bg-white p-5 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.45)]" data-lenis-prevent>
             {journey}
           </nav>
         )}
@@ -133,7 +133,7 @@ export function ReportNav({ chapters }: { chapters: Chapter[] }) {
           <span className="rounded-full bg-white">
             <ReadRing value={read} />
           </span>
-          <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{current?.label}</span>
+          <span className="min-w-0 flex-1 truncate text-body font-semibold">{current?.label}</span>
           <ListIcon />
           <span className="sr-only">Report contents</span>
         </button>
@@ -150,7 +150,7 @@ function ReadRing({ value }: { value: number }) {
         <circle cx="24" cy="24" r="20" fill="none" stroke="var(--divider)" strokeWidth="4" />
         <circle cx="24" cy="24" r="20" fill="none" stroke="var(--brand-gold)" strokeWidth="4" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} opacity={value ? 1 : 0} />
       </svg>
-      <span aria-hidden className="text-[12.5px] font-bold tabular-nums text-heading">
+      <span aria-hidden className="text-caption font-bold tabular-nums text-heading">
         {value}%
       </span>
     </span>

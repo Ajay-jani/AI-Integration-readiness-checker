@@ -28,11 +28,11 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
             {eyebrow}
           </Reveal>
         )}
-        <Reveal as="h1" r={1} className="h-display break-words text-[34px] md:text-[48px]">
+        <Reveal as="h1" r={1} className="h-display break-words text-title">
           {title}
         </Reveal>
         {description && (
-          <Reveal as="div" r={2} className="mt-4 text-[16px] leading-relaxed text-secondary">
+          <Reveal as="div" r={2} className="mt-4 text-lead leading-relaxed text-secondary">
             {description}
           </Reveal>
         )}
@@ -89,7 +89,7 @@ const TONES: Record<Tone, string> = {
 
 export function Badge({ tone = "neutral", children, title }: { tone?: Tone; children: ReactNode; title?: string }) {
   return (
-    <span title={title} className={cx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-semibold", TONES[tone])}>
+    <span title={title} className={cx("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-micro font-semibold", TONES[tone])}>
       {children}
     </span>
   );
@@ -145,7 +145,7 @@ export function ScoreBar({ value, label }: { value: number | null; label?: strin
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
         <BarFill value={v} className="h-full rounded-full" color={scoreColor(v).stroke} />
       </div>
-      <span className="text-[13px] font-semibold tabular-nums text-ink">
+      <span className="text-caption font-semibold tabular-nums text-ink">
         {value == null ? "—" : v}
         <span className="text-muted">/100</span>
         {label && <span className="sr-only"> {label}</span>}
@@ -159,7 +159,7 @@ export function EvidenceRef({ refId, base = "" }: { refId: string; base?: string
   return (
     <a
       href={`${base}#${refId}`}
-      className="inline-flex items-center rounded-md border border-line bg-surface-warm px-1.5 py-px font-mono text-[11.5px] font-medium text-gold-text no-underline hover:border-gold"
+      className="inline-flex items-center rounded-md border border-line bg-surface-warm px-1.5 py-px font-mono text-micro font-medium text-gold-text no-underline hover:border-gold"
       aria-label={`Evidence ${refId}`}
     >
       {refId}
@@ -172,13 +172,13 @@ export function EvidenceRef({ refId, base = "" }: { refId: string; base?: string
  * row of E12/E14 codes means nothing to a reader. variant="list" shows every code (full report, for checking).
  */
 export function EvidenceRefs({ refs, base = "", max = 6, variant = "count" }: { refs: string[]; base?: string; max?: number; variant?: "count" | "list" }) {
-  if (!refs?.length) return <span className="text-[12.5px] text-muted">No direct evidence</span>;
+  if (!refs?.length) return <span className="text-caption text-muted">No direct evidence</span>;
   if (variant === "count") {
     return (
       <a
         href={`${base}#${refs[0]}`}
         title={`Evidence: ${refs.join(", ")}`}
-        className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-surface-warm px-2.5 py-0.5 text-[12px] font-semibold text-heading no-underline transition-colors hover:border-gold hover:bg-gold-wash"
+        className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-surface-warm px-2.5 py-0.5 text-micro font-semibold text-heading no-underline transition-colors hover:border-gold hover:bg-gold-wash"
       >
         <svg aria-hidden viewBox="0 0 16 16" className="h-3 w-3 text-gold-hover" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 014 4l-1 1M9 11.5l-1 1a2.8 2.8 0 01-4-4l1-1" strokeLinecap="round" /></svg>
         {refs.length} source{refs.length === 1 ? "" : "s"}
@@ -190,7 +190,7 @@ export function EvidenceRefs({ refs, base = "", max = 6, variant = "count" }: { 
       {refs.slice(0, max).map((r) => (
         <EvidenceRef key={r} refId={r} base={base} />
       ))}
-      {refs.length > max && <span className="whitespace-nowrap text-[12px] text-muted">+{refs.length - max} more</span>}
+      {refs.length > max && <span className="whitespace-nowrap text-micro text-muted">+{refs.length - max} more</span>}
     </span>
   );
 }
@@ -198,7 +198,7 @@ export function EvidenceRefs({ refs, base = "", max = 6, variant = "count" }: { 
 export function Stat({ label, value, hint, reveal, icon }: { label: string; value: ReactNode; hint?: string; reveal?: number; icon?: ReactNode }) {
   return (
     <Reveal r={reveal} className="card-lift rounded-[var(--radius-md)] border border-line bg-surface px-4 py-3.5">
-      <dt className={cx("font-medium text-secondary", icon ? "flex items-center gap-2.5 text-[14px] leading-tight" : "text-[12.5px]")}>
+      <dt className={cx("font-medium text-secondary", icon ? "flex items-center gap-2.5 text-small leading-tight" : "text-caption")}>
         {icon && (
           <span aria-hidden className="ec-tile ec-icon shrink-0">
             {icon}
@@ -207,8 +207,8 @@ export function Stat({ label, value, hint, reveal, icon }: { label: string; valu
         {label}
       </dt>
       {/* Numbers count up when scrolled into view; the real value is rendered first. */}
-      <dd className="mt-1 font-display text-[28px] font-extrabold tracking-[-0.03em] text-heading tabular-nums">{typeof value === "number" ? <CountUp value={value} /> : value}</dd>
-      {hint && <p className="mt-0.5 text-[12px] text-muted">{hint}</p>}
+      <dd className="mt-1 font-display text-section font-extrabold tracking-[-0.03em] text-heading tabular-nums">{typeof value === "number" ? <CountUp value={value} /> : value}</dd>
+      {hint && <p className="mt-0.5 text-micro text-muted">{hint}</p>}
     </Reveal>
   );
 }
@@ -216,7 +216,7 @@ export function Stat({ label, value, hint, reveal, icon }: { label: string; valu
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <Reveal className="panel-warm px-6 py-12 text-center">
-      <h2 className="h-section text-[19px]">{title}</h2>
+      <h2 className="h-section text-sub">{title}</h2>
       {children && <div className="mx-auto mt-2 max-w-xl text-secondary">{children}</div>}
       {action && <div className="mt-5">{action}</div>}
     </Reveal>
@@ -225,7 +225,7 @@ export function EmptyState({ title, children, action }: { title: string; childre
 
 export function Callout({ tone = "info", title, children }: { tone?: Tone; title?: string; children: ReactNode }) {
   return (
-    <div role="note" className={cx("rounded-[var(--radius-md)] px-4 py-3 text-[14px]", TONES[tone])}>
+    <div role="note" className={cx("rounded-[var(--radius-md)] px-4 py-3 text-small", TONES[tone])}>
       {title && <p className="font-semibold">{title}</p>}
       <div className={title ? "mt-0.5" : ""}>{children}</div>
     </div>
@@ -236,10 +236,10 @@ export function SectionTitle({ id, eyebrow, children, description }: { id?: stri
   return (
     <Reveal className="mb-5">
       {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
-      <h2 id={id} className="h-section scroll-mt-32 text-[24px] md:text-[26px]">
+      <h2 id={id} className="h-section scroll-mt-32 text-section">
         {children}
       </h2>
-      {description && <p className="mt-1 text-[14px] text-secondary">{description}</p>}
+      {description && <p className="mt-1 text-small text-secondary">{description}</p>}
     </Reveal>
   );
 }

@@ -15,7 +15,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="header-bar">
           <Link href="/admin" className="flex shrink-0 items-center gap-3" aria-label="Admin — leads and scans">
             <Image src="/brand/encircle-logo.svg" alt="Encircle Technologies" width={110} height={53} priority unoptimized className="header-logo" />
-            <span className="hidden border-l border-line pl-3 font-nav text-[13.5px] font-semibold leading-tight text-heading lg:block">
+            <span className="hidden border-l border-line pl-3 font-nav text-small font-semibold leading-tight text-heading lg:block">
               AI Readiness
               <br />
               Admin

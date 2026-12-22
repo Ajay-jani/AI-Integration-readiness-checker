@@ -94,16 +94,16 @@ export async function requestWalkthrough(assessmentId: string): Promise<void> {
 }
 
 function cardsList(r: PublicReport): string {
-  return r.cards.map((c) => `<li style="margin:0 0 8px"><strong>${esc(c.title)}</strong><br><span style="color:#4b5058">${esc(c.effortLabel)} · ${esc(c.connectionLabel)}</span></li>`).join("");
+  return r.cards.map((c) => `<li style="margin:0 0 8px"><strong>${esc(c.title)}</strong><br><span style="color:#5d5a6b">${esc(c.effortLabel)} · ${esc(c.connectionLabel)}</span></li>`).join("");
 }
 
 function visitorBody(r: PublicReport, name: string, link: string | undefined, hasPdf: boolean): string {
   const score = r.readiness ? `<p style="font-size:15px">Your AI readiness score: <strong style="font-size:22px;color:${scoreColor(r.readiness.score).stroke}">${r.readiness.score}/100</strong> (${esc(scoreScale(r.readiness.score).heading)})</p>` : "";
   return `<p>Hi ${esc(name)},</p><p>Thanks for scanning <strong>${esc(r.host)}</strong>. ${hasPdf ? "Your full audit is attached as a PDF." : "Your full audit is ready to view and save as a PDF from the link below."}</p>
 ${score}${r.cards.length ? `<p><strong>Recommended AI upgrades</strong></p><ul style="padding-left:18px">${cardsList(r)}</ul>` : ""}
-${link ? `<p><a href="${esc(link)}" style="display:inline-block;background:#eda800;color:#141414;padding:10px 18px;border-radius:99px;text-decoration:none;font-weight:600">View your report</a></p>` : ""}
+${link ? `<p><a href="${esc(link)}" style="display:inline-block;background:#eda800;color:#1f1d26;padding:10px 18px;border-radius:99px;text-decoration:none;font-weight:600">View your report</a></p>` : ""}
 <p>Want to see one working on your site? Reply to this email or use “Request a live prototype” on the report page.</p>
-<p style="color:#6b7079;font-size:12px">These are likely opportunities based on public pages, not a full audit.</p>`;
+<p style="color:#6b6778;font-size:12px">These are likely opportunities based on public pages, not a full audit.</p>`;
 }
 
 function visitorText(r: PublicReport, name: string, link: string | undefined, hasPdf: boolean): string {

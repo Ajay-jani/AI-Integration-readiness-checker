@@ -41,7 +41,7 @@ export function LeadsBoard({ sites }: { sites: BoardSite[] }) {
           {FILTERS.map((f) => {
             const on = f.key === filter;
             return (
-              <button key={f.key} type="button" aria-pressed={on} onClick={() => setFilter(f.key)} className={`rounded-full border px-4 py-2 text-[14px] font-semibold soft-hover ${on ? "border-gold bg-gold text-brand-ink" : "border-line bg-surface text-heading hover:bg-gold-wash"}`}>
+              <button key={f.key} type="button" aria-pressed={on} onClick={() => setFilter(f.key)} className={`rounded-full border px-4 py-2 text-small font-semibold soft-hover ${on ? "border-gold bg-gold text-brand-ink" : "border-line bg-surface text-heading hover:bg-gold-wash"}`}>
                 {f.label} <span className="ml-1 tabular-nums opacity-70">{sites.filter(f.test).length}</span>
               </button>
             );
@@ -50,7 +50,7 @@ export function LeadsBoard({ sites }: { sites: BoardSite[] }) {
         <label className="flex items-center gap-2.5 rounded-full border border-line bg-surface px-4 py-2.5 focus-within:border-gold lg:w-72">
           <SearchIcon className="shrink-0 text-gold-hover" />
           <span className="sr-only">Search websites and people</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a website or person" className="w-full bg-transparent text-[14.5px] text-ink outline-none placeholder:text-muted" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a website or person" className="w-full bg-transparent text-lead text-ink outline-none placeholder:text-muted" />
         </label>
       </div>
       <p className="sr-only" role="status">
@@ -75,7 +75,7 @@ function Site({ s, r }: { s: BoardSite; r: number }) {
           {latest.score != null ? (
             <ScoreRing score={latest.score} size={64} compact />
           ) : (
-            <div className="grid h-16 w-16 place-items-center rounded-full border-2 border-dashed border-line text-center text-[11.5px] font-semibold leading-tight text-secondary">
+            <div className="grid h-16 w-16 place-items-center rounded-full border-2 border-dashed border-line text-center text-micro font-semibold leading-tight text-secondary">
               No
               <br />
               score
@@ -83,10 +83,10 @@ function Site({ s, r }: { s: BoardSite; r: number }) {
           )}
         </div>
         <div className="min-w-0">
-          <Link href={`/admin/scans/${latest.id}`} className="block break-words text-[17px] font-bold leading-snug text-heading underline-offset-4 hover:underline">
+          <Link href={`/admin/scans/${latest.id}`} className="block break-words text-lead font-bold leading-snug text-heading underline-offset-4 hover:underline">
             {s.host}
           </Link>
-          <p className="mt-1 text-[14px] text-secondary">
+          <p className="mt-1 text-small text-secondary">
             {plural(latest.pages, "page")} read · {plural(latest.ideas, "AI idea")} · <span title={latest.date}>{latest.when}</span>
           </p>
           {latest.status !== "completed" && (
@@ -99,12 +99,12 @@ function Site({ s, r }: { s: BoardSite; r: number }) {
           {s.leads.length ? (
             s.leads.map((l) => (
               <div key={l.email} className="flex items-start gap-3">
-                <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold text-[14px] font-bold text-brand-ink">
+                <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold text-small font-bold text-brand-ink">
                   {l.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("")}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold leading-tight text-heading">{l.name}</p>
-                  <a href={`mailto:${l.email}`} className="mt-0.5 flex items-center gap-1.5 text-[13.5px] text-secondary underline-offset-4 hover:text-heading hover:underline">
+                  <p className="text-body font-semibold leading-tight text-heading">{l.name}</p>
+                  <a href={`mailto:${l.email}`} className="mt-0.5 flex items-center gap-1.5 text-small text-secondary underline-offset-4 hover:text-heading hover:underline">
                     <MailIcon size={14} className="shrink-0 text-gold-hover" />
                     <span className="truncate">{l.email}</span>
                   </a>
@@ -116,22 +116,22 @@ function Site({ s, r }: { s: BoardSite; r: number }) {
               </div>
             ))
           ) : (
-            <p className="text-[14px] text-secondary">{latest.visitor ? "Visitor left no contact details" : "Scanned by the Encircle team"}</p>
+            <p className="text-small text-secondary">{latest.visitor ? "Visitor left no contact details" : "Scanned by the Encircle team"}</p>
           )}
         </div>
-        <Link href={`/admin/scans/${latest.id}`} aria-label={`Open the scan of ${s.host}`} className="ec-open inline-flex items-center justify-center gap-2 rounded-full border border-gold bg-gold-wash px-5 py-2.5 text-[14.5px] font-semibold text-heading">
+        <Link href={`/admin/scans/${latest.id}`} aria-label={`Open the scan of ${s.host}`} className="ec-open inline-flex items-center justify-center gap-2 rounded-full border border-gold bg-gold-wash px-5 py-2.5 text-body font-semibold text-heading">
           Open
           <ArrowRightIcon size={16} className="ec-arrow" />
         </Link>
       </div>
-      <details className="fold border-t border-[#f1dfb5]">
-        <summary className="flex items-center gap-2 rounded-b-[20px] px-5 py-3 text-[14px] font-semibold text-heading">
+      <details className="fold border-t border-line-gold">
+        <summary className="flex items-center gap-2 rounded-b-[20px] px-5 py-3 text-small font-semibold text-heading">
           <ChevronIcon size={16} className="chev text-gold-hover" />
           {s.scans.length > 1 ? `All ${s.scans.length} scans of this website` : "Scan details"}
         </summary>
         <ul className="divide-y divide-divider px-5 pb-3">
           {s.scans.map((x) => (
-            <li key={x.id} className="flex flex-wrap items-center gap-x-5 gap-y-1.5 py-2.5 text-[14px] text-secondary">
+            <li key={x.id} className="flex flex-wrap items-center gap-x-5 gap-y-1.5 py-2.5 text-small text-secondary">
               <span className="w-40 font-semibold text-heading">{x.date}</span>
               <span>{x.visitor ? "Visitor" : "Team"}</span>
               <span>{x.score != null ? `Score ${x.score}` : "No score"}</span>

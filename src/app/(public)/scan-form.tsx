@@ -6,7 +6,7 @@ import { buttonClass } from "@/components/ui";
 import { BUSINESS_TYPES, OBJECTIVES, OBJECTIVE_IDS } from "@/lib/intel/objectives";
 import { startScan, type ScanState } from "./actions";
 
-const select = "mt-1.5 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3 py-2.5 text-[14.5px] text-ink focus:border-gold-text focus:outline-none focus:ring-2 focus:ring-gold-soft";
+const select = "mt-1.5 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3 py-2.5 text-lead text-ink focus:border-gold-text focus:outline-none focus:ring-2 focus:ring-gold-soft";
 
 /** Step 1 — the website address (required) plus business type and main objective (both optional). */
 export function ScanForm() {
@@ -16,11 +16,11 @@ export function ScanForm() {
   return (
     <form action={action} noValidate className="text-left">
       {state.error && (
-        <p role="alert" className="mb-4 rounded-[var(--radius-sm)] bg-error-soft px-4 py-3 text-[14px] text-error">
+        <p role="alert" className="mb-4 rounded-[var(--radius-sm)] bg-error-soft px-4 py-3 text-small text-error">
           {state.error}
         </p>
       )}
-      <label htmlFor="url" className="block text-[14px] font-semibold text-heading">
+      <label htmlFor="url" className="block text-small font-semibold text-heading">
         Your website or web app address
       </label>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row">
@@ -35,7 +35,7 @@ export function ScanForm() {
           defaultValue={v.url}
           aria-invalid={Boolean(err.url)}
           aria-describedby={err.url ? "url-error" : "url-hint"}
-          className="min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-5 py-3.5 text-[16px] text-ink placeholder:text-muted focus:border-gold-text focus:outline-none focus:ring-4 focus:ring-gold-soft"
+          className="min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-5 py-3.5 text-lead text-ink placeholder:text-muted focus:border-gold-text focus:outline-none focus:ring-4 focus:ring-gold-soft"
         />
         <button type="submit" disabled={pending} className={`${buttonClass("gold")} sm:px-8`}>
           {pending ? "Starting…" : "Scan my website"}
@@ -43,18 +43,18 @@ export function ScanForm() {
         </button>
       </div>
       {err.url ? (
-        <p id="url-error" role="alert" className="mt-2 text-[13.5px] font-medium text-error">
+        <p id="url-error" role="alert" className="mt-2 text-small font-medium text-error">
           {err.url}
         </p>
       ) : (
-        <p id="url-hint" className="mt-2 text-[13px] text-muted">
+        <p id="url-hint" className="mt-2 text-caption text-muted">
           Free · about a minute · we read public pages only and never log in or change anything.
         </p>
       )}
 
       <div className="mt-5 grid gap-4 border-t border-divider pt-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="businessType" className="block text-[13.5px] font-semibold text-heading">
+          <label htmlFor="businessType" className="block text-small font-semibold text-heading">
             Business type <span className="font-normal text-muted">(optional)</span>
           </label>
           <select id="businessType" name="businessType" defaultValue={v.businessType ?? ""} className={select}>
@@ -67,7 +67,7 @@ export function ScanForm() {
           </select>
         </div>
         <div>
-          <label htmlFor="objective" className="block text-[13.5px] font-semibold text-heading">
+          <label htmlFor="objective" className="block text-small font-semibold text-heading">
             Main objective <span className="font-normal text-muted">(optional)</span>
           </label>
           <select id="objective" name="objective" defaultValue={v.objective ?? ""} className={select}>

@@ -40,11 +40,11 @@ async function ScanContent({ params }: { params: Promise<{ id: string }> }) {
     return (
       <div className="mx-auto max-w-3xl">
         <Stepper step={1} />
-        <Reveal as="h1" className="h-display text-center text-[30px] md:text-[40px]">
+        <Reveal as="h1" className="h-display text-center text-title">
           Scanning
           <HostLine host={progress.host} />
         </Reveal>
-        <p className="mt-3 text-center text-[15.5px] text-secondary">This usually takes about a minute. Keep this tab open: the page updates by itself.</p>
+        <p className="mt-3 text-center text-body text-secondary">This usually takes about a minute. Keep this tab open: the page updates by itself.</p>
         <div className="mt-8">
           <ProgressTracker id={id} initial={progress} visitor />
         </div>
@@ -59,7 +59,7 @@ async function ScanContent({ params }: { params: Promise<{ id: string }> }) {
     return (
       <div className="mx-auto max-w-2xl text-center">
         <Stepper step={1} failed />
-        <h1 className="h-display text-[30px]">
+        <h1 className="h-display text-title">
           We couldn&rsquo;t scan
           <HostLine host={r.host} />
         </h1>
@@ -82,7 +82,7 @@ async function ScanContent({ params }: { params: Promise<{ id: string }> }) {
  */
 function HostLine({ host }: { host: string }) {
   return (
-    <span className="brand-gold mt-1.5 block text-[22px] leading-tight tracking-[-0.03em] [overflow-wrap:anywhere] md:text-[28px]">{host}</span>
+    <span className="brand-gold mt-1.5 block text-card leading-tight tracking-[-0.03em] [overflow-wrap:anywhere] md:text-section">{host}</span>
   );
 }
 
@@ -95,7 +95,7 @@ function friendlyError(error: string | null): string {
 function Stepper({ step, failed }: { step: 1 | 2 | 3; failed?: boolean }) {
   const steps = ["Scan", "Your details", "Your report"];
   return (
-    <ol className="mx-auto mb-8 flex max-w-xl items-center justify-center gap-2 text-[13px]" aria-label="Progress">
+    <ol className="mx-auto mb-8 flex max-w-xl items-center justify-center gap-2 text-caption" aria-label="Progress">
       {steps.map((s, i) => {
         const n = i + 1;
         const state = n < step ? "done" : n === step ? (failed ? "failed" : "now") : "next";
@@ -103,7 +103,7 @@ function Stepper({ step, failed }: { step: 1 | 2 | 3; failed?: boolean }) {
           <li key={s} className="flex items-center gap-2" aria-current={state === "now" ? "step" : undefined}>
             <span
               className={cx(
-                "grid h-7 w-7 place-items-center rounded-full text-[13px] font-bold",
+                "grid h-7 w-7 place-items-center rounded-full text-caption font-bold",
                 state === "done" && "bg-success-fill text-white",
                 state === "now" && "bg-gold text-brand-ink",
                 state === "failed" && "bg-error-soft text-error",
@@ -127,7 +127,7 @@ function LeadStep({ r, readiness }: { r: PublicReport; readiness: Readiness }) {
   return (
     <div className="mx-auto max-w-5xl">
       <Stepper step={2} />
-      <Reveal as="h1" className="h-display text-center text-[30px] md:text-[42px]">
+      <Reveal as="h1" className="h-display text-center text-title">
         Your scan is ready
         <HostLine host={r.host} />
       </Reveal>
@@ -142,18 +142,18 @@ function LeadStep({ r, readiness }: { r: PublicReport; readiness: Readiness }) {
             <ScoreRing score={readiness.score} />
             <div>
               <p className="eyebrow">Your AI readiness score</p>
-              <p className="h-section mt-1 text-[24px]" style={{ color: scoreColor(readiness.score).stroke }}>
+              <p className="h-section mt-1 text-section" style={{ color: scoreColor(readiness.score).stroke }}>
                 {scoreScale(readiness.score).heading}
               </p>
-              <p className="mt-2 text-[14.5px] text-secondary">{scoreScale(readiness.score).summary}</p>
+              <p className="mt-2 text-body text-secondary">{scoreScale(readiness.score).summary}</p>
               {platform && (
-                <p className="mt-3 text-[14px]">
+                <p className="mt-3 text-small">
                   Your website runs on: <strong className="text-heading">{platformPhrase(platform)}</strong>
                 </p>
               )}
             </div>
           </div>
-          <div className="mt-7 border-t border-[#f0dfb4] pt-5">
+          <div className="mt-7 border-t border-line-gold pt-5">
             <p className="font-semibold text-heading">
               {r.cardCount ? `We found ${r.cardCount} AI idea${r.cardCount === 1 ? "" : "s"} that fit your website` : "Your score breakdown and findings are ready"}
             </p>
@@ -168,8 +168,8 @@ function LeadStep({ r, readiness }: { r: PublicReport; readiness: Readiness }) {
           </div>
         </Reveal>
         <Reveal r={2} className="rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-card md:p-8">
-          <h2 className="h-section text-[20px]">{emailConfigured() ? "Where should we send your report?" : "Unlock your full report"}</h2>
-          <p className="mb-5 mt-1 text-[14.5px] text-secondary">Takes 10 seconds. No spam.</p>
+          <h2 className="h-section text-card">{emailConfigured() ? "Where should we send your report?" : "Unlock your full report"}</h2>
+          <p className="mb-5 mt-1 text-body text-secondary">Takes 10 seconds. No spam.</p>
           <LeadForm id={r.id} emailOn={emailConfigured()} />
         </Reveal>
       </div>
@@ -196,10 +196,10 @@ function FullReport({ r, readiness }: { r: PublicReport; readiness: Readiness })
           <Reveal as="p" dir="left" className="eyebrow-pill mb-4">
             Your AI readiness report
           </Reveal>
-          <Reveal as="h1" r={1} className="h-display break-words text-[32px] md:text-[46px]">
+          <Reveal as="h1" r={1} className="h-display break-words text-title">
             {r.businessName ?? r.host}
           </Reveal>
-          <Reveal as="p" r={2} className="mt-2 text-[15px] text-secondary">
+          <Reveal as="p" r={2} className="mt-2 text-body text-secondary">
             {r.host} · We read {pages} of your public website{r.objectiveLabel ? ` · Your goal: ${r.objectiveLabel.toLowerCase()}` : ""}
           </Reveal>
         </div>
@@ -207,11 +207,11 @@ function FullReport({ r, readiness }: { r: PublicReport; readiness: Readiness })
           <ButtonAnchor href={`/scan/${r.id}/pdf`} variant="secondary" icon={<DownloadIcon />}>
             Download PDF
           </ButtonAnchor>
-          {emailNote && <p className="text-[13.5px] text-secondary">{emailNote}</p>}
+          {emailNote && <p className="text-small text-secondary">{emailNote}</p>}
         </Reveal>
       </header>
 
-      <div className="space-y-14">
+      <div className="space-y-[var(--section-gap)]">
         <AtAGlance r={r} readiness={readiness} platform={platformPhrase(platform)} />
         <CardsSection cards={r.cards} />
         <ScoreSection readiness={readiness} />
@@ -222,10 +222,10 @@ function FullReport({ r, readiness }: { r: PublicReport; readiness: Readiness })
           <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12">
             <div className="max-w-[620px]">
               <p className="cta-label">Encircle AI integration service</p>
-              <h2 id="cta-title" className="mt-4 text-balance text-[clamp(1.7rem,1.25rem+1.3vw,2.4rem)] font-extrabold leading-[1.1] tracking-[-0.035em] text-white">
+              <h2 id="cta-title" className="mt-4 text-balance text-title font-extrabold leading-[1.04] tracking-[-0.04em] text-white">
                 Want to see one working on <span className="text-gold">your</span> site?
               </h2>
-              <p className="mt-3.5 text-[16px] leading-[1.65] text-[#c9c6cf]">
+              <p className="mt-3.5 text-lead leading-[1.65] text-inverse-soft">
                 Press the button and our team will get in touch to show you a live demo, or walk you through how we&rsquo;d add it. Free, and no obligation.
               </p>
             </div>
@@ -233,7 +233,7 @@ function FullReport({ r, readiness }: { r: PublicReport; readiness: Readiness })
           </div>
         </Reveal>
 
-        <p className="mx-auto max-w-3xl text-center text-[14px] leading-relaxed text-secondary">
+        <p className="mx-auto max-w-3xl text-center text-small leading-relaxed text-secondary">
           These ideas are based only on your public pages, so think of them as a strong starting point, not a full audit. We never log in or change anything on your site.{" "}
           <Link href="/#scan" className="font-semibold text-gold-text underline underline-offset-4">
             Check another website
@@ -258,26 +258,26 @@ function AtAGlance({ r, readiness, platform }: { r: PublicReport; readiness: Rea
       <div className="grid items-center gap-8 lg:grid-cols-[auto_1fr]">
         <div className="flex flex-col items-center text-center">
           <ScoreRing score={readiness.score} size={176} label="AI readiness score" />
-          <p className="mt-2 text-[13.5px] font-semibold text-secondary">AI readiness score</p>
+          <p className="mt-2 text-small font-semibold text-secondary">AI readiness score</p>
         </div>
         <div>
-          <h2 id="glance-title" className="h-display text-[26px] md:text-[32px]" style={{ color: scoreColor(readiness.score).stroke }}>
+          <h2 id="glance-title" className="h-display text-section" style={{ color: scoreColor(readiness.score).stroke }}>
             {scoreScale(readiness.score).heading}
           </h2>
-          <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink">{scoreScale(readiness.score).summary}</p>
+          <p className="mt-2 max-w-2xl text-lead leading-relaxed text-ink">{scoreScale(readiness.score).summary}</p>
           <dl className="mt-6 grid gap-3 sm:grid-cols-3">
             {facts.map((f) => (
-              <div key={f.label} className="rounded-[18px] border border-[#f0dfb4] bg-white/80 p-4">
-                <dt className="flex items-center gap-2 text-[13px] font-semibold text-secondary">
+              <div key={f.label} className="rounded-[var(--radius-card)] border border-line-gold bg-white/80 p-4">
+                <dt className="flex items-center gap-2 text-caption font-semibold text-secondary">
                   <span className="text-gold-text">{f.icon}</span>
                   {f.label}
                 </dt>
-                <dd className="mt-1.5 text-[15.5px] font-semibold leading-snug text-heading">{f.value}</dd>
+                <dd className="mt-1.5 text-body font-semibold leading-snug text-heading">{f.value}</dd>
               </div>
             ))}
           </dl>
           {r.cards.length > 0 && (
-            <a href="#ideas" className="mt-5 inline-flex items-center gap-1.5 text-[15px] font-semibold text-gold-text underline-offset-4 hover:underline">
+            <a href="#ideas" className="mt-5 inline-flex items-center gap-1.5 text-body font-semibold text-gold-text underline-offset-4 hover:underline">
               See your AI ideas <ArrowRightIcon size={16} />
             </a>
           )}
@@ -291,8 +291,8 @@ function SectionHead({ title, sub, label }: { title: string; sub?: string; label
   return (
     <Reveal className="mb-6 flex flex-col items-start gap-2 md:flex-row md:items-end md:justify-between">
       <div>
-        <h2 className="h-display text-[26px] md:text-[32px]">{title}</h2>
-        {sub && <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-secondary">{sub}</p>}
+        <h2 className="h-display text-section">{title}</h2>
+        {sub && <p className="mt-2 max-w-2xl text-lead leading-relaxed text-secondary">{sub}</p>}
       </div>
       {label && (
         <Badge tone="info" title="Where this came from">
@@ -310,7 +310,7 @@ function ScoreSection({ readiness }: { readiness: Readiness }) {
         How we worked out your score
       </h2>
       <SectionHead title="How we worked out your score" sub="Your score adds up five things that make AI easy to add without rebuilding your website." label="Checked by our software" />
-      <Reveal className="rounded-[24px] border border-line bg-surface p-4 shadow-card md:p-6">
+      <Reveal className="rounded-[var(--radius-lg)] border border-line bg-surface p-4 shadow-card md:p-6">
         <ScoreParts
           parts={strongestFirst(readiness.components).map((c) => {
             const plain = SCORE_PLAIN[c.key];
@@ -342,20 +342,20 @@ function SignalsSection({ readiness }: { readiness: Readiness }) {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {readiness.signals.map((g, i) => (
           <Reveal key={g.key} r={i} className="card-lift rounded-[var(--radius-lg)] border border-line bg-surface p-5 shadow-card">
-            <h3 className="flex items-center gap-2 text-[15.5px] font-semibold text-heading">
-              <span className="ec-tile ec-icon h-8 w-8 rounded-[10px]">{GROUP_ICON[g.key]}</span>
+            <h3 className="flex items-center gap-2 text-body font-semibold text-heading">
+              <span className="ec-tile ec-icon h-8 w-8 rounded-[var(--radius-sm)]">{GROUP_ICON[g.key]}</span>
               {GROUP_PLAIN[g.key] ?? g.label}
             </h3>
             <ul className="mt-3.5 space-y-2.5">
               {g.items.map((it) => (
-                <li key={it.label} className={cx("flex items-start gap-2.5 text-[15px] leading-snug", it.status === "found" ? "text-heading" : "text-secondary")}>
+                <li key={it.label} className={cx("flex items-start gap-2.5 text-body leading-snug", it.status === "found" ? "text-heading" : "text-secondary")}>
                   <span aria-hidden className={cx("mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full", it.status === "found" ? "bg-success-soft text-success" : "bg-surface-sunken text-muted")}>
                     {it.status === "found" ? <CheckIcon size={13} strokeWidth={2.6} /> : <span className="h-0.5 w-2 rounded bg-current" />}
                   </span>
                   <span>
                     {plainItem(it.label)}
                     {it.detail && <span className="text-secondary"> · {plainDetail(it.detail)}</span>}
-                    {it.status === "found" && it.certainty && it.certainty !== "confirmed" && <span className="text-[13px] text-secondary"> · {it.certainty === "inferred" ? "likely" : "possibly"}</span>}
+                    {it.status === "found" && it.certainty && it.certainty !== "confirmed" && <span className="text-caption text-secondary"> · {it.certainty === "inferred" ? "likely" : "possibly"}</span>}
                     <span className="sr-only">{it.status === "found" ? " — found" : " — not found"}</span>
                   </span>
                 </li>
@@ -379,11 +379,11 @@ function CardsSection({ cards }: { cards: FeatureCard[] }) {
       {cards.length ? (
         <div className="grid gap-5 md:grid-cols-2">
           {cards.map((c, i) => (
-            <Reveal as="article" key={c.id} r={i} className="card-lift flex flex-col rounded-[22px] border border-line bg-surface p-6 shadow-card md:p-7">
+            <Reveal as="article" key={c.id} r={i} className="card-lift flex flex-col rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-card md:p-7">
               <div className="flex items-start gap-3.5">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold text-[15px] font-bold text-brand-ink">{i + 1}</span>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold text-body font-bold text-brand-ink">{i + 1}</span>
                 <div className="min-w-0">
-                  <h3 className="h-section text-[20px]">{c.title}</h3>
+                  <h3 className="h-section text-card">{c.title}</h3>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <Badge tone={c.effort === "small" ? "success" : c.effort === "medium" ? "gold" : "neutral"}>{c.effortLabel}</Badge>
                     <Badge tone="neutral">{c.connectionLabel}</Badge>
@@ -391,7 +391,7 @@ function CardsSection({ cards }: { cards: FeatureCard[] }) {
                   </div>
                 </div>
               </div>
-              <dl className="mt-5 space-y-4 text-[15.5px] leading-relaxed">
+              <dl className="mt-5 space-y-4 text-body leading-relaxed">
                 <div>
                   <dt className="font-semibold text-heading">What it does</dt>
                   <dd className="mt-0.5 text-ink">{c.whatItDoes}</dd>
@@ -407,11 +407,11 @@ function CardsSection({ cards }: { cards: FeatureCard[] }) {
               </dl>
               {c.basedOn.length > 0 && (
                 <div className="mt-auto pt-5">
-                  <div className="rounded-[16px] bg-surface-warm px-4 py-3">
-                    <p className="text-[13.5px] font-semibold text-heading">Why we suggest this</p>
+                  <div className="rounded-[var(--radius-card)] bg-surface-warm px-4 py-3">
+                    <p className="text-small font-semibold text-heading">Why we suggest this</p>
                     <ul className="mt-1.5 space-y-1">
                       {c.basedOn.map((b) => (
-                        <li key={b.ref} className="flex items-start gap-2 text-[14px] text-ink">
+                        <li key={b.ref} className="flex items-start gap-2 text-small text-ink">
                           <CheckIcon size={15} className="mt-0.5 shrink-0 text-success" strokeWidth={2.4} />
                           {b.text}
                         </li>
@@ -424,7 +424,7 @@ function CardsSection({ cards }: { cards: FeatureCard[] }) {
           ))}
         </div>
       ) : (
-        <Reveal className="panel-warm p-6 text-[16px] leading-relaxed text-ink">
+        <Reveal className="panel-warm p-6 text-lead leading-relaxed text-ink">
           We didn&rsquo;t find an AI idea we could back up with what&rsquo;s on your public pages yet. That&rsquo;s an honest result: we only suggest what the evidence supports. Our team can look deeper with you in a free walkthrough.
         </Reveal>
       )}

@@ -102,7 +102,7 @@
     background: transparent;
     color: var(--text-heading);
     font-family: var(--font-nav);
-    font-size: 15.5px;
+    font-size: 1rem;
     font-weight: 600;
     line-height: 1.2;
     white-space: nowrap;
@@ -169,8 +169,8 @@
     background: rgba(237, 168, 0, 0.08);
     color: var(--text-heading);
     font-family: var(--font-sans);
-    font-size: 11.5px;
-    font-weight: 700;
+    font-size: 0.75rem;
+    font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
@@ -183,7 +183,7 @@
     animation: ec-ping 2.4s infinite; /* not "ping": Tailwind has its own, which fades the dot out */
   }
   .panel-dark .eyebrow-pill { color: #f7c14a; }
-  .eyebrow-pill--light { background: #fff; border-color: rgba(15, 15, 16, 0.1); color: var(--text-secondary); }
+  .eyebrow-pill--light { background: #fff; border-color: var(--border); color: var(--text-secondary); }
 
   /* Highlighted word (the gold "AI" mark in the hero): a soft gold highlighter sweeps in under it */
   .mark-ai {
@@ -199,7 +199,7 @@
     text-wrap: balance;
   }
   @media (min-width: 1080px) and (max-width: 1599.98px) { .h-display.hero-title { font-size: clamp(34px, 3.6vw, 54px); } }
-  @media (max-width: 575.98px) { .h-display.hero-title { font-size: 30px; } }
+  @media (max-width: 575.98px) { .h-display.hero-title { font-size: clamp(2rem, 8.8vw, 2.25rem); } }
   /* Brand gold words in titles: solid logo gold #eda800, as on encircle-ai ("and in yours") and the health checker
      (.ec-gold). Big headings only: on the light background it is below AA contrast for body-size text. */
   .brand-gold { color: #eda800; }
@@ -357,18 +357,18 @@
 
   /* Warm feature container (like the reference's "Why work with Encircle" / AI services panels) */
   .panel-warm {
-    border-radius: 28px;
+    border-radius: var(--radius-panel);
     border: 1px solid rgba(237, 168, 0, 0.25);
     background: linear-gradient(135deg, #fff6df 0%, #fffaf0 45%, #fff 100%);
   }
-  .panel-dark { border-radius: 28px; background: #0c0c0c; color: #f3efe8; }
+  .panel-dark { border-radius: var(--radius-panel); background: #0c0c0c; color: #f3efe8; }
 
   /* Closing call to action, as on the website health checker (values measured there) */
   .cta-panel {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    border-radius: 28px;
+    border-radius: var(--radius-panel);
     background: #111;
     color: #fff;
     box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.55);
@@ -412,13 +412,13 @@
   /* Feature card, as on the health checker: warm cream-to-white, soft gold border, small number top-right */
   .ec-card {
     position: relative;
-    border-radius: 20px;
-    border: 1px solid #f1dfb5;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-gold);
     background: linear-gradient(to bottom, #fffaf0, #fff);
     box-shadow: 0 1px 2px rgba(60, 40, 0, 0.05), 0 20px 40px -28px rgba(60, 40, 0, 0.35);
   }
   .ec-num { position: absolute; top: 20px; right: 24px; font-family: var(--font-mono); font-size: 12px; color: var(--brand-gold-text); }
-  .ec-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid #f1dfb5; background: #fff; color: var(--brand-gold-text); }
+  .ec-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); border: 1px solid var(--border-gold); background: #fff; color: var(--brand-gold-text); }
 
   /* ---------------- Reveal: rises out of a soft blur when scrolled into view (stagger with --r) ---------------- */
   .motion-js [data-reveal] {
@@ -492,7 +492,7 @@
     width: 36px;
     height: 36px;
     border-radius: 12px;
-    border: 1px solid #f1dfb5;
+    border: 1px solid var(--border-gold);
     background: #fff;
     color: var(--text-secondary);
     transition: background-color 0.4s, color 0.4s, border-color 0.4s, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.4s;

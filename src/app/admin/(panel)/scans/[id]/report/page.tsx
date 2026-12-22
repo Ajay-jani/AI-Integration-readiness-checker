@@ -91,8 +91,8 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
           <div className="mt-9 flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
             <div className="min-w-0">
               <p className="eyebrow">AI readiness report</p>
-              <h1 className="h-display mt-3 break-words text-[34px] md:text-[44px]">{businessName ?? a.host}</h1>
-              <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] text-secondary">
+              <h1 className="h-display mt-3 break-words text-title">{businessName ?? a.host}</h1>
+              <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-body text-secondary">
                 <a href={a.targetUrl} target="_blank" rel="noopener noreferrer" className="break-all underline decoration-gold underline-offset-4 hover:text-heading">
                   {a.targetUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗
                 </a>
@@ -102,13 +102,13 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
             {a.readinessScore != null && (
               <div className="flex shrink-0 flex-col items-center gap-2">
                 <ScoreRing score={a.readinessScore} size={136} />
-                <p className="text-[20px] font-bold tracking-[-0.02em]" style={{ color: scoreColor(a.readinessScore).stroke }}>{scoreScale(a.readinessScore).heading}</p>
+                <p className="text-card font-bold tracking-[-0.02em]" style={{ color: scoreColor(a.readinessScore).stroke }}>{scoreScale(a.readinessScore).heading}</p>
               </div>
             )}
           </div>
           <dl className="mt-8 grid grid-cols-2 gap-3 xl:grid-cols-4">
             <CoverFact icon={<CalendarIcon />} label="Scanned on" i={0}>
-              <span className="block text-[16px] leading-snug tracking-normal">{formatDate(a.completedAt ?? a.createdAt).replace(",", " at")}</span>
+              <span className="block text-lead leading-snug tracking-normal">{formatDate(a.completedAt ?? a.createdAt).replace(",", " at")}</span>
             </CoverFact>
             <CoverFact icon={<FileIcon />} label={view.pages.length === 1 ? "Page read" : "Pages read"} i={1}><CountUp value={view.pages.length} /></CoverFact>
             <CoverFact icon={<SearchIcon />} label="Sources saved" i={2}><CountUp value={view.evidence.length} /></CoverFact>
@@ -122,28 +122,28 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
               <div className="panel-dark aura-host overflow-hidden p-6 md:p-8">
                 <Aura opacity={0.35} />
                 <p className="eyebrow-pill">Our recommendation</p>
-                <p className="h-section mt-4 text-[23px] !text-white md:text-[27px]">{narrative.keyMessage}</p>
-                {ops[0] && <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-[#e4dfd5]">{oppData(ops[0]).expectedBenefit}</p>}
+                <p className="h-section mt-4 text-section !text-white">{narrative.keyMessage}</p>
+                {ops[0] && <p className="mt-3 max-w-2xl text-lead leading-relaxed text-inverse-soft">{oppData(ops[0]).expectedBenefit}</p>}
               </div>
               <AtAGlance view={view} />
               <div>
-                <h3 className="mb-4 text-[17px] font-bold text-heading">What to do next</h3>
+                <h3 className="mb-4 text-lead font-bold text-heading">What to do next</h3>
                 <ol className="grid gap-3 md:grid-cols-3">
                   {narrative.nextSteps.map((s, i) => (
                     <Reveal as="li" key={i} r={i} className="ec-card card-lift p-5">
-                      <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-gold text-[14px] font-extrabold text-brand-ink">{i + 1}</span>
-                      <p className="mt-3 text-[15px] leading-relaxed text-ink">{s}</p>
+                      <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-gold text-small font-extrabold text-brand-ink">{i + 1}</span>
+                      <p className="mt-3 text-body leading-relaxed text-ink">{s}</p>
                     </Reveal>
                   ))}
                 </ol>
               </div>
-              <details className="fold rounded-[16px] border border-line bg-surface px-5 py-4">
-                <summary className="flex items-center gap-2 text-[15px] font-semibold text-heading">
+              <details className="fold rounded-[var(--radius-card)] border border-line bg-surface px-5 py-4">
+                <summary className="flex items-center gap-2 text-body font-semibold text-heading">
                   <ChevronIcon size={16} className="chev text-gold-hover" />
                   Read the full summary
                 </summary>
-                <p className="mt-3 max-w-[70ch] text-[16px] leading-[1.75] text-ink">{narrative.executiveSummary}</p>
-                {narrative.rejectedReason && <p className="mt-3 text-[13.5px] text-secondary">Note: {narrative.rejectedReason} Our built-in summary is shown instead.</p>}
+                <p className="mt-3 max-w-[70ch] text-lead leading-[1.75] text-ink">{narrative.executiveSummary}</p>
+                {narrative.rejectedReason && <p className="mt-3 text-small text-secondary">Note: {narrative.rejectedReason} Our built-in summary is shown instead.</p>}
               </details>
             </div>
           ) : (
@@ -174,7 +174,7 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
                 <li key={c.id} className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <span className="font-semibold text-heading">{c.label}</span> <CertaintyBadge certainty={c.certainty} />
-                    {c.limitations && <p className="text-[12.5px] text-muted">{c.limitations}</p>}
+                    {c.limitations && <p className="text-caption text-muted">{c.limitations}</p>}
                   </div>
                   <EvidenceRefs refs={c.refs} />
                 </li>
@@ -201,7 +201,7 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
           {view.notRecommended.length > 0 && (
             <details className="rounded-[var(--radius-md)] border border-line bg-surface-warm px-4 py-3">
               <summary className="cursor-pointer font-semibold text-heading">Ideas we looked at and left out ({view.notRecommended.length})</summary>
-              <ul className="mt-3 space-y-1.5 text-[14px]">
+              <ul className="mt-3 space-y-1.5 text-small">
                 {view.notRecommended.map((r, i) => (
                   <li key={i}>
                     <strong className="text-heading">{CATEGORY_BY_ID.get(r.categoryId)?.name ?? r.categoryId}:</strong> {r.reason}
@@ -218,10 +218,10 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
               <FeasibilityDistribution counts={view.feasibilityCounts} />
               <ol className="mt-6 space-y-3">
                 {ops.map((o) => (
-                  <li key={o.id} className="grid items-center gap-x-5 gap-y-3 rounded-[16px] border border-line p-4 sm:grid-cols-[44px_minmax(0,1fr)_190px]">
-                    <span aria-hidden className={`grid h-11 w-11 place-items-center rounded-full text-[17px] font-extrabold ${o.rank === 1 ? "bg-gold text-brand-ink" : "bg-gold-wash text-heading"}`}>{o.rank ?? "–"}</span>
+                  <li key={o.id} className="grid items-center gap-x-5 gap-y-3 rounded-[var(--radius-card)] border border-line p-4 sm:grid-cols-[44px_minmax(0,1fr)_190px]">
+                    <span aria-hidden className={`grid h-11 w-11 place-items-center rounded-full text-lead font-extrabold ${o.rank === 1 ? "bg-gold text-brand-ink" : "bg-gold-wash text-heading"}`}>{o.rank ?? "–"}</span>
                     <div>
-                      <a href={`#opp-${o.id}`} className="text-[16px] font-bold text-heading underline-offset-4 hover:underline">{o.title}</a>
+                      <a href={`#opp-${o.id}`} className="text-lead font-bold text-heading underline-offset-4 hover:underline">{o.title}</a>
                       <div className="mt-1.5"><FeasibilityBadge feasibility={o.feasibility} /></div>
                     </div>
                     <ScoreBar value={o.priorityScore} label="priority score" />
@@ -257,7 +257,7 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
 
         <Section id="cost">
           <RatingTable ops={ops} cols={[["runningCost", "Monthly running cost"], ["dataReadiness", "Is the data ready"]]} />
-          <ul className="mt-4 list-disc space-y-1 pl-5 text-[14px]">
+          <ul className="mt-4 list-disc space-y-1 pl-5 text-small">
             <li>Running cost ratings reflect usage-driven AI model and hosting costs relative to each other — no prices are estimated from public evidence.</li>
             <li>Costs depend on traffic/volume, model choice and data preparation effort, which are not visible publicly.</li>
             <li>Opportunities reusing the existing platform&rsquo;s APIs avoid rebuild cost; any change to the core platform is called out in dependencies.</li>
@@ -274,17 +274,17 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
 
         <Section id="evidence" lead="Each source has a number, such as E12. Search them, or choose a type.">
           <EvidenceAppendix evidence={view.evidence} />
-          <details className="fold mt-5 rounded-[14px] border border-line px-4 py-3.5">
-            <summary className="flex items-center gap-2 text-[15px] font-semibold text-heading">
+          <details className="fold mt-5 rounded-[var(--radius-md)] border border-line px-4 py-3.5">
+            <summary className="flex items-center gap-2 text-body font-semibold text-heading">
               <ChevronIcon size={16} className="chev text-gold-hover" />
               Pages we read ({view.pages.length})
             </summary>
-            <ul className="mt-3 divide-y divide-divider text-[14.5px]">
+            <ul className="mt-3 divide-y divide-divider text-body">
               {view.pages.map((p) => (
                 <li key={p.id} className="py-2.5">
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-heading underline decoration-gold underline-offset-4">{p.title || p.url}</a>{" "}
                   {p.httpStatus !== 200 && <Badge tone="warning">Page answered with code {p.httpStatus}</Badge>} {p.truncated && <Badge tone="warning">Only the first part was read</Badge>}
-                  <span className="block break-all text-[13px] text-secondary">{p.url}</span>
+                  <span className="block break-all text-caption text-secondary">{p.url}</span>
                 </li>
               ))}
             </ul>
@@ -300,13 +300,13 @@ function Section({ id, lead, children }: { id: string; lead?: string; children: 
   const n = SECTIONS.findIndex((x) => x.id === id);
   const s = SECTIONS[n];
   return (
-    <section aria-labelledby={id} className="print-break text-[15px] leading-relaxed text-ink">
+    <section aria-labelledby={id} className="print-break text-body leading-relaxed text-ink">
       <Reveal className="mb-5 flex items-start gap-4">
         <span aria-hidden className="sec-num">{n + 1}</span>
         <div>
-          <p className="text-[13.5px] font-semibold text-secondary">{s.chapter}</p>
-          <h2 id={id} className="h-section scroll-mt-32 text-[26px] md:text-[30px]">{s.label}</h2>
-          {lead && <p className="mt-2 max-w-[68ch] text-[15.5px] text-secondary">{lead}</p>}
+          <p className="text-small font-semibold text-secondary">{s.chapter}</p>
+          <h2 id={id} className="h-section scroll-mt-32 text-section">{s.label}</h2>
+          {lead && <p className="mt-2 max-w-[68ch] text-body text-secondary">{lead}</p>}
         </div>
       </Reveal>
       <Card className="p-5 md:p-7">{children}</Card>
@@ -316,12 +316,12 @@ function Section({ id, lead, children }: { id: string; lead?: string; children: 
 
 function CoverFact({ icon, label, i, children }: { icon: React.ReactNode; label: string; i: number; children: React.ReactNode }) {
   return (
-    <Reveal r={i} className="card-lift rounded-[18px] border border-[#f1dfb5] bg-white/85 p-4">
-      <dt className="flex items-center gap-2.5 text-[13.5px] font-medium leading-tight text-secondary">
+    <Reveal r={i} className="card-lift rounded-[var(--radius-card)] border border-line-gold bg-white/85 p-4">
+      <dt className="flex items-center gap-2.5 text-small font-medium leading-tight text-secondary">
         <span aria-hidden className="ec-tile ec-icon shrink-0">{icon}</span>
         {label}
       </dt>
-      <dd className="mt-3 text-[26px] font-extrabold leading-tight tabular-nums tracking-[-0.02em] text-heading">{children}</dd>
+      <dd className="mt-3 text-section font-extrabold leading-tight tabular-nums tracking-[-0.02em] text-heading">{children}</dd>
     </Reveal>
   );
 }
@@ -340,13 +340,13 @@ function AtAGlance({ view }: { view: AssessmentView }) {
     <ul className="grid gap-3 md:grid-cols-3">
       {items.map((x, i) => (
         <Reveal as="li" key={x.label} r={i}>
-          <a href={x.href} className="card-lift block h-full rounded-[18px] border border-line bg-surface p-5">
-            <span className="flex items-center gap-2.5 text-[14px] font-medium text-secondary">
+          <a href={x.href} className="card-lift block h-full rounded-[var(--radius-card)] border border-line bg-surface p-5">
+            <span className="flex items-center gap-2.5 text-small font-medium text-secondary">
               <span aria-hidden className="ec-tile ec-icon shrink-0">{x.icon}</span>
               {x.label}
             </span>
-            <span className="mt-3 block text-[20px] font-bold leading-snug text-heading">{x.big}</span>
-            <span className="mt-1 block text-[14.5px] text-secondary">{x.small}</span>
+            <span className="mt-3 block text-card font-bold leading-snug text-heading">{x.big}</span>
+            <span className="mt-1 block text-body text-secondary">{x.small}</span>
           </a>
         </Reveal>
       ))}
@@ -365,17 +365,17 @@ function HowMade({ versions }: { versions: Record<string, string> }) {
   ];
   return (
     <div className="mt-8">
-      <h3 className="text-[17px] font-bold text-heading">How this report was made</h3>
+      <h3 className="text-lead font-bold text-heading">How this report was made</h3>
       <dl className="mt-3 grid gap-3 sm:grid-cols-2">
         {steps.map(([k, v]) => (
-          <div key={k} className="rounded-[14px] bg-surface-warm px-4 py-3.5">
-            <dt className="text-[15px] font-semibold text-heading">{k}</dt>
-            <dd className="text-[14.5px] text-secondary">{v}</dd>
+          <div key={k} className="rounded-[var(--radius-md)] bg-surface-warm px-4 py-3.5">
+            <dt className="text-body font-semibold text-heading">{k}</dt>
+            <dd className="text-body text-secondary">{v}</dd>
           </div>
         ))}
       </dl>
       {Object.keys(versions).length > 0 && (
-        <details className="fold no-print mt-3 px-1 text-[13.5px] text-secondary">
+        <details className="fold no-print mt-3 px-1 text-small text-secondary">
           <summary className="flex items-center gap-2 font-semibold text-heading">
             <ChevronIcon size={15} className="chev text-gold-hover" />
             Version numbers (for developers)
@@ -396,7 +396,7 @@ function HowMade({ versions }: { versions: Record<string, string> }) {
 
 function CertaintyLegend() {
   return (
-    <p className="mt-4 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
+    <p className="mt-4 flex flex-wrap items-center gap-2 text-caption text-muted">
       <CertaintyBadge certainty="confirmed" /> clear proof · <CertaintyBadge certainty="inferred" /> one strong sign ·{" "}
       <CertaintyBadge certainty="possible" /> weak signs only, ask the client
     </p>
@@ -422,7 +422,7 @@ function ApplicationOverview({ view }: { view: AssessmentView }) {
           ))}
         </div>
       </div>
-      <p className="text-[13px] text-muted">We only read public pages. Office systems and databases are not visible to us, so they are listed as questions where they matter.</p>
+      <p className="text-caption text-muted">We only read public pages. Office systems and databases are not visible to us, so they are listed as questions where they matter.</p>
     </div>
   );
 }
@@ -442,11 +442,11 @@ function Architecture({ view }: { view: AssessmentView }) {
             {surfaces.map((t) => (
               <li key={t.id}>
                 <strong className="text-heading">{t.label}</strong> <CertaintyBadge certainty={t.certainty} />
-                <span className="block text-[13.5px]">{RULES_BY_ID.get(t.key)!.integration}</span>
+                <span className="block text-small">{RULES_BY_ID.get(t.key)!.integration}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[12.5px] text-muted">These are documented capabilities of each platform, not a statement about how this site&rsquo;s account is configured.</p>
+          <p className="mt-2 text-caption text-muted">These are documented capabilities of each platform, not a statement about how this site&rsquo;s account is configured.</p>
         </div>
       ) : (
         <Callout tone="warning">No platform with a documented integration surface was confirmed. Integration options depend on access to the application or its hosting.</Callout>
@@ -477,7 +477,7 @@ function Aggregated({ ops, pick, title }: { ops: AssessmentView["opportunities"]
         <ul className="space-y-1.5">
           {[...map.entries()].map(([k, v]) => (
             <li key={k}>
-              {k} <span className="text-[12.5px] text-muted">— needed by {v.join(", ")}</span>
+              {k} <span className="text-caption text-muted">— needed by {v.join(", ")}</span>
             </li>
           ))}
         </ul>
@@ -505,7 +505,7 @@ function Security({ view }: { view: AssessmentView }) {
             {view.opportunities.map((o) => (
               <li key={o.id}>
                 <strong className="text-heading">{o.title}</strong> <Badge tone="neutral">private data involved: {oppData(o).assessment.privacySensitivity?.rating}</Badge>
-                <span className="block text-[13.5px]">{oppData(o).securityPrivacy}</span>
+                <span className="block text-small">{oppData(o).securityPrivacy}</span>
               </li>
             ))}
           </ul>
@@ -524,20 +524,20 @@ function RatingTable({ ops, cols }: { ops: AssessmentView["opportunities"]; cols
       {ops.map((o) => {
         const asmt = oppData(o).assessment;
         return (
-          <li key={o.id} className="avoid-break rounded-[16px] border border-line p-5">
-            <h3 className="text-[16.5px] font-bold text-heading">{o.title}</h3>
+          <li key={o.id} className="avoid-break rounded-[var(--radius-card)] border border-line p-5">
+            <h3 className="text-lead font-bold text-heading">{o.title}</h3>
             <dl className={`mt-4 grid gap-5 ${cols.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
               {cols.map(([k, label]) => (
                 <div key={k}>
-                  <dt className="text-[14px] text-secondary">{label}</dt>
+                  <dt className="text-small text-secondary">{label}</dt>
                   <dd>
                     <span className="flex items-center gap-3">
-                      <strong className="text-[16px] capitalize text-heading">{asmt[k]?.rating ?? "Not rated"}</strong>
+                      <strong className="text-lead capitalize text-heading">{asmt[k]?.rating ?? "Not rated"}</strong>
                       <span aria-hidden className="flex w-20 gap-1">
                         {[1, 2, 3].map((n) => <i key={n} className={`h-2 flex-1 rounded-full ${n <= (LEVEL[asmt[k]?.rating] ?? 0) ? "bg-gold" : "bg-surface-sunken"}`} />)}
                       </span>
                     </span>
-                    <span className="mt-1 block text-[14px] text-secondary">{asmt[k]?.reason}</span>
+                    <span className="mt-1 block text-small text-secondary">{asmt[k]?.reason}</span>
                   </dd>
                 </div>
               ))}
@@ -565,7 +565,7 @@ function Roadmap({ view }: { view: AssessmentView }) {
         return (
           <div key={p.feas} className="avoid-break border-l-2 border-gold pl-4">
             <h3 className="font-bold text-heading">{p.title}</h3>
-            <p className="text-[13px] text-muted">{p.note}</p>
+            <p className="text-caption text-muted">{p.note}</p>
             <ul className="mt-2 space-y-2">
               {items.map((o) => {
                 const d = oppData(o);
@@ -573,7 +573,7 @@ function Roadmap({ view }: { view: AssessmentView }) {
                 return (
                   <li key={o.id}>
                     <a href={`#opp-${o.id}`} className="font-semibold text-heading underline-offset-4 hover:underline">{o.title}</a>
-                    {pre.length > 0 && <ul className="mt-1 list-disc pl-5 text-[13.5px]">{pre.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+                    {pre.length > 0 && <ul className="mt-1 list-disc pl-5 text-small">{pre.map((x, i) => <li key={i}>{x}</li>)}</ul>}
                   </li>
                 );
               })}
@@ -582,7 +582,7 @@ function Roadmap({ view }: { view: AssessmentView }) {
         );
       })}
       {rejected.length > 0 && (
-        <p className="text-[13.5px]">
+        <p className="text-small">
           <strong className="text-heading">{FEASIBILITY_META.not_recommended.label}:</strong> {rejected.map((o) => o.title).join(", ")}.
         </p>
       )}

@@ -86,7 +86,7 @@ export function ScoreRing({ score, size = 168, label = "AI readiness score", com
         </span>
         {/* compact (lists): the caption would not fit inside a small ring; the aria-label still says it */}
         {!compact && (
-          <span className="mt-1 font-medium text-secondary" style={{ fontSize: Math.max(11, Math.round(size * 0.075)) }}>
+          <span className="mt-1 font-medium text-secondary" style={{ fontSize: Math.max(12, Math.round(size * 0.075)) }}>
             out of 100
           </span>
         )}

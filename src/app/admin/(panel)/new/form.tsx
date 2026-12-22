@@ -5,9 +5,9 @@ import { OrbitRing } from "@/components/orbit-ring";
 import { buttonClass } from "@/components/ui";
 import { createAssessmentAction, type NewAssessmentState } from "./actions";
 
-const field = "mt-1.5 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted focus:border-gold-text focus:outline-none focus:ring-2 focus:ring-gold-soft";
-const label = "block text-[14px] font-semibold text-heading";
-const hint = "mt-1 text-[13px] text-muted";
+const field = "mt-1.5 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3.5 py-2.5 text-lead text-ink placeholder:text-muted focus:border-gold-text focus:outline-none focus:ring-2 focus:ring-gold-soft";
+const label = "block text-small font-semibold text-heading";
+const hint = "mt-1 text-caption text-muted";
 
 export function NewAssessmentForm() {
   const [state, action, pending] = useActionState<NewAssessmentState, FormData>(createAssessmentAction, {});
@@ -17,7 +17,7 @@ export function NewAssessmentForm() {
   return (
     <form action={action} className="space-y-6" noValidate>
       {state.error && (
-        <p role="alert" className="rounded-[var(--radius-sm)] bg-error-soft px-4 py-3 text-[14px] text-error">
+        <p role="alert" className="rounded-[var(--radius-sm)] bg-error-soft px-4 py-3 text-small text-error">
           {state.error}
         </p>
       )}
@@ -40,7 +40,7 @@ export function NewAssessmentForm() {
           className={field}
         />
         {err.url ? (
-          <p id="url-error" role="alert" className="mt-1.5 text-[13px] font-medium text-error">
+          <p id="url-error" role="alert" className="mt-1.5 text-caption font-medium text-error">
             {err.url}
           </p>
         ) : (
@@ -66,11 +66,11 @@ export function NewAssessmentForm() {
         <p id="context-hint" className={hint}>
           Used as assessor-provided evidence and cited as such. Don&rsquo;t include personal data or secrets.
         </p>
-        {err.context && <p className="mt-1.5 text-[13px] font-medium text-error">{err.context}</p>}
+        {err.context && <p className="mt-1.5 text-caption font-medium text-error">{err.context}</p>}
       </div>
 
       <details className="rounded-[var(--radius-md)] border border-line bg-surface-warm px-4 py-3">
-        <summary className="cursor-pointer text-[14px] font-semibold text-heading">Add technical documentation (confidential)</summary>
+        <summary className="cursor-pointer text-small font-semibold text-heading">Add technical documentation (confidential)</summary>
         <div className="mt-4 space-y-4">
           <div>
             <label htmlFor="documentLabel" className={label}>
@@ -82,12 +82,12 @@ export function NewAssessmentForm() {
             <label htmlFor="documentText" className={label}>
               Paste documentation text
             </label>
-            <textarea id="documentText" name="documentText" rows={6} defaultValue={v.documentText} aria-describedby="doc-hint" className={`${field} font-mono text-[13px]`} />
+            <textarea id="documentText" name="documentText" rows={6} defaultValue={v.documentText} aria-describedby="doc-hint" className={`${field} font-mono text-caption`} />
             <p id="doc-hint" className={hint}>
               API specs, architecture notes, system descriptions. Stored as confidential evidence. With a free AI tier, AI stages will be skipped rather
               than sending this text to a provider that may train on it.
             </p>
-            {err.documentText && <p className="mt-1.5 text-[13px] font-medium text-error">{err.documentText}</p>}
+            {err.documentText && <p className="mt-1.5 text-caption font-medium text-error">{err.documentText}</p>}
           </div>
         </div>
       </details>
@@ -108,7 +108,7 @@ export function NewAssessmentForm() {
           {pending ? "Starting…" : "Start assessment"}
           <OrbitRing />
         </button>
-        <p className="text-[13px] text-muted" aria-live="polite">
+        <p className="text-caption text-muted" aria-live="polite">
           {pending ? "Validating the address and queueing the analysis…" : "Typically 1–3 minutes."}
         </p>
       </div>
