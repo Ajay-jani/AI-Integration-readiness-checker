@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { BrandSelect } from "@/components/brand-select";
 import { OrbitRing } from "@/components/orbit-ring";
 import { buttonClass } from "@/components/ui";
@@ -16,6 +16,21 @@ export function ScanForm() {
   const [state, action, pending] = useActionState<ScanState, FormData>(startScan, {});
   const v = state.values ?? {};
   const err = state.fieldErrors ?? {};
+  // After a mistake, put the cursor back in the field so the visitor can simply type
+  useEffect(() => {
+    if (state.fieldErrors?.url) document.getElementById("url")?.focus();
+  }, [state]);
+  // "Start free scan" in the header: on this page the form is often already in view, so the button would seem to do
+  // nothing. Focusing the field shows where to type.
+  useEffect(() => {
+    const focusField = () => document.getElementById("url")?.focus({ preventScroll: true });
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element | null)?.closest?.('a[href="/#scan"]')) focusField();
+    };
+    if (location.hash === "#scan") focusField();
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
   return (
     <form action={action} noValidate className="text-left">
       {state.error && (
@@ -51,7 +66,7 @@ export function ScanForm() {
         </p>
       ) : (
         <p id="url-hint" className="mt-2 text-caption text-muted">
-          Free · 1 to 3 minutes · we read public pages only and never log in or change anything.
+          Free · 1 to 4 minutes · we read public pages only and never log in or change anything.
         </p>
       )}
 

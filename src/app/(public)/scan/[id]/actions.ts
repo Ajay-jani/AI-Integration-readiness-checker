@@ -51,6 +51,6 @@ export async function requestWalkthroughAction(id: string, prev: WalkthroughStat
   } catch (err) {
     if (err instanceof LeadError) return { error: err.message };
     console.error("[walkthrough]", err);
-    return { error: "Something went wrong. Please try again or reply to the audit email." };
+    return { error: "Something went wrong. Please try again in a minute." };
   }
 }

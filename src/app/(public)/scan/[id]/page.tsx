@@ -6,6 +6,7 @@ import { Aura, Reveal } from "@/components/motion";
 import { ProgressTracker } from "@/components/progress-tracker";
 import { ScoreParts } from "@/components/score-parts";
 import { ScoreRing } from "@/components/score-ring";
+import { TopOnStep } from "@/components/top-on-step";
 import type React from "react";
 import { ArrowRightIcon, BoltIcon, ChatIcon, CheckIcon, DownloadIcon, GaugeIcon, LayersIcon, SearchIcon, SparkIcon } from "@/components/icons";
 import { Badge, ButtonAnchor, ButtonLink, cx } from "@/components/ui";
@@ -39,12 +40,12 @@ async function ScanContent({ params }: { params: Promise<{ id: string }> }) {
   if (progress.status === "queued" || progress.status === "running") {
     return (
       <div className="mx-auto max-w-3xl">
-        <Stepper step={1} />
+        <Stepper id={id} step={1} />
         <Reveal as="h1" className="h-display text-center text-title">
           Scanning
           <HostLine host={progress.host} />
         </Reveal>
-        <p className="mt-3 text-center text-body text-secondary">This takes 1 to 3 minutes, because we read and check your site properly. Keep this tab open: the page updates by itself.</p>
+        <p className="mt-3 text-center text-body text-secondary">This takes 1 to 4 minutes, because we read and check your site properly. Keep this tab open: the page updates by itself.</p>
         <div className="mt-8">
           <ProgressTracker id={id} initial={progress} visitor />
         </div>
@@ -58,7 +59,7 @@ async function ScanContent({ params }: { params: Promise<{ id: string }> }) {
   if (r.status === "failed" || !r.readiness) {
     return (
       <div className="mx-auto max-w-2xl text-center">
-        <Stepper step={1} failed />
+        <Stepper id={id} step={1} failed />
         <h1 className="h-display text-title">
           We couldn&rsquo;t scan
           <HostLine host={r.host} />
@@ -92,18 +93,18 @@ function friendlyError(error: string | null): string {
   return "We could not read the website. Check that the address is correct and publicly reachable (not behind a login or firewall), then try again.";
 }
 
-function Stepper({ step, failed }: { step: 1 | 2 | 3; failed?: boolean }) {
+function Stepper({ id, step, failed }: { id: string; step: 1 | 2 | 3; failed?: boolean }) {
   const steps = ["Scan", "Your details", "Your report"];
   return (
-    <ol className="mx-auto mb-8 flex max-w-xl items-center justify-center gap-2 text-caption" aria-label="Progress">
+    <ol className="mx-auto mb-8 flex max-w-xl items-center justify-center gap-1.5 text-caption sm:gap-2" aria-label="Progress">
       {steps.map((s, i) => {
         const n = i + 1;
         const state = n < step ? "done" : n === step ? (failed ? "failed" : "now") : "next";
         return (
-          <li key={s} className="flex items-center gap-2" aria-current={state === "now" ? "step" : undefined}>
+          <li key={s} className="flex items-center gap-1.5 sm:gap-2" aria-current={state === "now" ? "step" : undefined}>
             <span
               className={cx(
-                "grid h-7 w-7 place-items-center rounded-full text-caption font-bold",
+                "grid h-7 w-7 shrink-0 place-items-center rounded-full text-caption font-bold",
                 state === "done" && "bg-success-fill text-white",
                 state === "now" && "bg-gold text-brand-ink",
                 state === "failed" && "bg-error-soft text-error",
@@ -112,11 +113,12 @@ function Stepper({ step, failed }: { step: 1 | 2 | 3; failed?: boolean }) {
             >
               {state === "done" ? "✓" : n}
             </span>
-            <span className={cx("font-semibold", state === "next" ? "text-muted" : "text-heading")}>{s}</span>
-            {n < 3 && <span aria-hidden className="mx-1 h-px w-8 bg-line-strong sm:w-12" />}
+            <span className={cx("font-semibold min-[380px]:whitespace-nowrap", state === "next" ? "text-muted" : "text-heading")}>{s}</span>
+            {n < 3 && <span aria-hidden className="h-px w-3 shrink-0 bg-line-strong sm:mx-1 sm:w-12" />}
           </li>
         );
       })}
+      <TopOnStep id={id} step={step} />
     </ol>
   );
 }
@@ -126,7 +128,7 @@ function LeadStep({ r, readiness }: { r: PublicReport; readiness: Readiness }) {
   const platform = readiness.signals.find((g) => g.key === "platform")?.items.find((i) => i.status === "found");
   return (
     <div className="mx-auto max-w-5xl">
-      <Stepper step={2} />
+      <Stepper id={r.id} step={2} />
       <Reveal as="h1" className="h-display text-center text-title">
         Your scan is ready
         <HostLine host={r.host} />
@@ -190,7 +192,7 @@ function FullReport({ r, readiness }: { r: PublicReport; readiness: Readiness })
   const pages = `${r.pagesAnalysed} page${r.pagesAnalysed === 1 ? "" : "s"}`;
   return (
     <div id="report" className="scroll-mt-32">
-      <Stepper step={3} />
+      <Stepper id={r.id} step={3} />
       <header className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
           <Reveal as="p" dir="left" className="eyebrow-pill mb-4">
@@ -277,7 +279,7 @@ function AtAGlance({ r, readiness, platform }: { r: PublicReport; readiness: Rea
             ))}
           </dl>
           {r.cards.length > 0 && (
-            <a href="#ideas" className="mt-5 inline-flex items-center gap-1.5 text-body font-semibold text-gold-text underline-offset-4 hover:underline">
+            <a href="#ideas" className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-body font-semibold text-gold-text underline-offset-4 hover:underline">
               See your AI ideas <ArrowRightIcon size={16} />
             </a>
           )}

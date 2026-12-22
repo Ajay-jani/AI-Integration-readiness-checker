@@ -112,6 +112,11 @@
 
 /* Layered so Tailwind utilities (e.g. text-white on a link button) always win over these defaults. */
 @layer base {
+  /* Everything you can click shows the hand pointer, new buttons included. Disabled controls do not. */
+  :where(button, select, input:is([type="checkbox"], [type="radio"], [type="file"], [type="submit"])):enabled,
+  :where(a[href], summary, [role="button"], [role="tab"], [role="option"]),
+  label:has(> input:is([type="checkbox"], [type="radio"]):enabled) { cursor: pointer; }
+
   html {
     background: var(--bg);
     color: var(--text);

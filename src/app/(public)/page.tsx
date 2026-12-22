@@ -10,7 +10,7 @@ export const maxDuration = 300;
 /* Below the hero: two compact sections in the health checker's card style, with encircle-ai's card hover. */
 const STEPS = [
   { icon: <GlobeIcon size={19} />, title: "Enter your website", body: "Type your web address. Business type and goal are optional. No sign-up." },
-  { icon: <SearchIcon size={19} />, title: "We check your public pages", body: "We see what your site is built with and how visitors use it, in 1 to 3 minutes." },
+  { icon: <SearchIcon size={19} />, title: "We check your public pages", body: "We see what your site is built with and how visitors use it, in 1 to 4 minutes." },
   { icon: <FileIcon size={19} />, title: "Get your score and ideas", body: "Your score and 3–4 practical AI ideas on screen, plus a PDF to keep or share." },
 ];
 
@@ -34,16 +34,9 @@ export default function LandingPage() {
       <section className="hero lifts-open relative mb-20 pt-4 text-center md:pt-10" id="scan">
         <HeroGrid />
         <Aura />
-        <div className="hero-rings hidden md:block" aria-hidden>
-          <div className="hero-halo" />
-          <span style={{ width: 640, height: 640 }} />
-          <span style={{ width: 920, height: 920 }} />
-        </div>
-        <Reveal as="p" dir="left" className="eyebrow-pill mb-6">
-          Free AI Integration Readiness Check
-        </Reveal>
         <Reveal as="h1" r={1} className="h-display hero-title mx-auto max-w-[1100px]">
-          <span className="inline-block whitespace-nowrap">See how <span className="brand-gold">AI-ready</span></span> <span className="inline-block whitespace-nowrap">your website is</span>
+          <span className="block">See how <span className="brand-gold">AI-ready</span></span>{" "}
+          <span className="block">your website is</span>
         </Reveal>
         <Reveal as="p" r={2} className="mx-auto mt-5 max-w-[620px] text-lead leading-relaxed text-secondary md:text-sub">
           We scan the site you already have, score it out of 100, and show you practical AI features our team can add without rebuilding it.

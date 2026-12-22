@@ -16,7 +16,7 @@ export interface ScanState {
 }
 
 const Input = z.object({
-  url: z.string().trim().min(3, "Enter your website address, for example yourstore.com").max(2048),
+  url: z.string().trim().min(3, "Enter your website address, for example yourstore.com").max(2048, "That address is too long. Enter just the main address, for example yourstore.com"),
   businessType: z.union([z.enum(BUSINESS_TYPES), z.literal("")]).optional(),
   objective: z.union([z.enum(OBJECTIVE_IDS as [string, ...string[]]), z.literal("")]).optional(),
   // Honeypot: hidden from people; bots that fill every field are ignored.

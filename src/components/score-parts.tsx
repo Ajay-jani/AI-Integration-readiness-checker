@@ -107,7 +107,7 @@ function Part({ p }: { p: ScorePart }) {
       <div className="mt-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         {p.detail ? (
           <details className="fold min-w-0 flex-1 basis-[240px]">
-            <summary className="inline-flex items-center gap-1.5 text-small font-semibold text-heading">
+            <summary className="-my-2.5 inline-flex min-h-11 items-center gap-1.5 text-small font-semibold text-heading">
               <ChevronIcon size={15} className="chev text-gold-hover" />
               Technical detail
             </summary>

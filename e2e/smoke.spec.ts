@@ -22,7 +22,12 @@ test("visitor scans a site, unlocks the report and requests a walkthrough", asyn
   await expect(page.locator("#url-error")).toBeVisible();
   await url.fill("http://127.0.0.1/");
   await page.getByRole("button", { name: "Scan my website" }).first().click();
-  await expect(page.locator("#url-error")).toContainText(/not allowed|private|reserved/i);
+  await expect(page.locator("#url-error")).toContainText(/private network/i);
+
+  await expect(url).toBeFocused();
+  await url.fill("someone@example.com");
+  await page.getByRole("button", { name: "Scan my website" }).first().click();
+  await expect(page.locator("#url-error")).toContainText("looks like an email address");
 
   await url.fill(TARGET);
   await page.getByRole("combobox", { name: /Business type/ }).click();
@@ -48,6 +53,7 @@ test("visitor scans a site, unlocks the report and requests a walkthrough", asyn
 
   // Step 3: the report
   await expect(page.getByRole("heading", { name: "How we worked out your score" }).first()).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5); // the report starts at its top, not in the middle
   await expect(page.getByRole("heading", { name: "What we found on your site" }).first()).toBeVisible();
   await expect(page.getByText("Checked by our software").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Download PDF" })).toBeVisible();

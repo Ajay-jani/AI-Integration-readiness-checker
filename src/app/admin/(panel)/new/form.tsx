@@ -107,7 +107,7 @@ export function NewAssessmentForm() {
           {pending ? "Starting…" : "Start the scan"}
         </button>
         <p className="text-caption text-muted" aria-live="polite">
-          {pending ? "Checking the address…" : "Typically 1–3 minutes."}
+          {pending ? "Checking the address…" : "Usually 1 to 4 minutes."}
         </p>
       </div>
     </form>

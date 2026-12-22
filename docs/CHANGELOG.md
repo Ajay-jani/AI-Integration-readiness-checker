@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.2 - 2026-12-22 - tested as a visitor
+### Changed
+- Home: title on two lines; label above it and the circle animation removed. Header: white bar, logo and outlined
+  button only, as on the brand site. The hand pointer is set once for everything clickable.
+- Waiting time says 1 to 4 minutes (a live scan took 3 min 34 s).
+### Fixed
+- Each step of a scan starts at the top; before, the report opened in the middle and the score was missed.
+- Address mistakes are explained in plain words, and the cursor returns to the field.
+- Friendly "We can't find this page" for wrong or old links (public and admin).
+- Phones: round step numbers, larger touch areas. "Start free scan" puts the cursor in the address field.
+
 ## 0.8.1 - 2026-12-22 - shorter banner, normal hyphens
 ### Changed
 - Home banner: "See how AI-ready your website is"

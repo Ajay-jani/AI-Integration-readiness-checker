@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { ArrowRightIcon, CalendarIcon, CheckIcon } from "@/components/icons";
 import { OrbitRing } from "@/components/orbit-ring";
 import { buttonClass } from "@/components/ui";
@@ -15,6 +15,11 @@ export function LeadForm({ id, emailOn }: { id: string; emailOn: boolean }) {
   const [state, action, pending] = useActionState<LeadState, FormData>(submitLead.bind(null, id), {});
   const v = state.values ?? {};
   const err = state.fieldErrors ?? {};
+  // After a mistake, go to the first field that needs fixing
+  useEffect(() => {
+    const first = ["name", "email", "consent"].find((f) => state.fieldErrors?.[f]);
+    if (first) document.querySelector<HTMLElement>(`input[name="${first}"]`)?.focus();
+  }, [state]);
   return (
     <form action={action} noValidate className="space-y-4">
       {state.error && (

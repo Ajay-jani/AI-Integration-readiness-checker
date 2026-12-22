@@ -61,13 +61,15 @@ export interface ValidatedUrl {
 /** Normalises user input like "example.com" to https://example.com/ and checks the syntax-level rules. */
 export function parseTargetUrl(input: string): URL {
   const trimmed = input.trim();
-  if (!trimmed || trimmed.length > 2048) throw new BlockedUrlError("URL is empty or too long.", "invalid_url");
+  if (!trimmed || trimmed.length > 2048) throw new BlockedUrlError("Enter just the main address of your website, for example yourstore.com.", "invalid_url");
+  // A frequent slip: an email address, which a URL parser would read as "user name @ website"
+  if (/^[^\s@/:]+@[^\s@/:]+$/.test(trimmed)) throw new BlockedUrlError("That looks like an email address. Enter your website address, for example yourstore.com.", "credentials");
   const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   let url: URL;
   try {
     url = new URL(withScheme);
   } catch {
-    throw new BlockedUrlError("That does not look like a valid web address.", "invalid_url");
+    throw new BlockedUrlError("That does not look like a website address. Try something like yourstore.com.", "invalid_url");
   }
   assertUrlShape(url);
   url.hash = "";
@@ -76,26 +78,26 @@ export function parseTargetUrl(input: string): URL {
 
 export function assertUrlShape(url: URL): void {
   if (!ALLOWED_PROTOCOLS.has(url.protocol)) {
-    throw new BlockedUrlError("Only http and https addresses can be analysed.", "protocol");
+    throw new BlockedUrlError("We can only scan websites. Enter an address like yourstore.com.", "protocol");
   }
   if (url.username || url.password) {
-    throw new BlockedUrlError("Addresses with embedded credentials are not allowed.", "credentials");
+    throw new BlockedUrlError("Please remove the user name and password from the address.", "credentials");
   }
   if (!ALLOWED_PORTS.has(url.port)) {
-    throw new BlockedUrlError("Only standard web ports (80/443) are allowed.", "port");
+    throw new BlockedUrlError(`Please remove ":${url.port}" from the address and try again.`, "port");
   }
   const host = url.hostname.toLowerCase().replace(/\.$/, "");
   if (!host || BLOCKED_HOSTS.has(host) || BLOCKED_HOST_SUFFIXES.some((s) => host.endsWith(s))) {
-    throw new BlockedUrlError("Internal or local hostnames are not allowed.", "hostname");
+    throw new BlockedUrlError("This address only works on a private network. Enter a website that anyone can open.", "hostname");
   }
   const bare = host.startsWith("[") ? host.slice(1, -1) : host;
   if (ipaddr.isValid(bare)) {
-    if (!isPublicIp(bare)) throw new BlockedUrlError("Private or reserved IP addresses are not allowed.", "private_ip");
+    if (!isPublicIp(bare)) throw new BlockedUrlError("This address only works on a private network. Enter a website that anyone can open.", "private_ip");
   } else if (!host.includes(".")) {
-    throw new BlockedUrlError("Single-label hostnames are not allowed.", "hostname");
+    throw new BlockedUrlError(`Please add the ending of the address, for example ${host}.com.`, "hostname");
   } else if (/^\d+$/.test(host.split(".").pop() ?? "")) {
     // Numeric TLD => some odd IP notation (e.g. 0x7f.1) - refuse rather than guess.
-    throw new BlockedUrlError("Unusual numeric hostnames are not allowed.", "hostname");
+    throw new BlockedUrlError("That does not look like a website address. Try something like yourstore.com.", "hostname");
   }
 }
 
@@ -123,8 +125,8 @@ export async function validateOutboundUrl(url: URL, resolve: Resolver = defaultR
   } finally {
     clearTimeout(timer);
   }
-  if (addresses.length === 0) throw new BlockedUrlError(`No DNS records for ${host}.`, "dns_failure");
+  if (addresses.length === 0) throw new BlockedUrlError(`We could not find ${host}. Check the spelling and try again.`, "dns_failure");
   const bad = addresses.find((a) => !isPublicIp(a));
-  if (bad) throw new BlockedUrlError(`${host} resolves to a non-public address.`, "private_ip");
+  if (bad) throw new BlockedUrlError(`${host} only works on a private network. Enter a website that anyone can open.`, "private_ip");
   return { url, addresses };
 }

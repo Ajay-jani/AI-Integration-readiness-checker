@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { SearchIcon, SparkIcon } from "./icons";
 import { SiteHeader } from "./motion";
 import { OrbitRing } from "./orbit-ring";
 
@@ -14,18 +13,11 @@ export function PublicShell({ children }: { children: ReactNode }) {
       </a>
       <SiteHeader>
         <div className="header-bar">
-          <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3" aria-label="AI Integration Readiness Checker - home">
+          <Link href="/" className="flex shrink-0 items-center" aria-label="AI Integration Readiness Checker - home">
             <Image src="/brand/encircle-logo.svg" alt="Encircle Technologies" width={110} height={53} priority unoptimized className="header-logo" />
-            <span className="tool-name">
-              <SparkIcon size={14} />
-              AI Readiness Checker
-            </span>
           </Link>
-          {/* Phones: "Scan"; the narrowest ones only the icon, so the tool name still fits */}
-          <Link href="/#scan" aria-label="Start free scan" className="btn btn--gold btn--header ml-auto shrink-0 lg:col-start-3 lg:ml-0 lg:justify-self-end">
-            <SearchIcon size={17} />
-            <span className="hidden sm:inline">Start free scan</span>
-            <span className="hidden min-[410px]:inline sm:hidden">Scan</span>
+          <Link href="/#scan" className="btn btn--outline btn--header ml-auto shrink-0 lg:col-start-3 lg:ml-0 lg:justify-self-end">
+            Start free scan
             <OrbitRing />
           </Link>
         </div>
