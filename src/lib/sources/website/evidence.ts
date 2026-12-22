@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { EvidenceKind } from "@/lib/db/schema";
 import type { CrawledPage, CrawlReport } from "./crawler";
 
-/** Turns crawl output into immutable, citable evidence drafts (no DB access here — pure and testable). */
+/** Turns crawl output into immutable, citable evidence drafts (no DB access here - pure and testable). */
 
 export interface EvidenceDraft {
   kind: EvidenceKind;
@@ -57,28 +57,28 @@ export function pageEvidence(page: CrawledPage): EvidenceDraft[] {
   const via = page.rendered ? " (rendered by headless browser)" : "";
 
   if (x.title || x.metaDescription) {
-    out.push({ kind: "text_excerpt", location: `${url} — <title> / meta description`, excerpt: [x.title, x.metaDescription].filter(Boolean).join(" — "), pageUrl: url });
+    out.push({ kind: "text_excerpt", location: `${url} - <title> / meta description`, excerpt: [x.title, x.metaDescription].filter(Boolean).join(" - "), pageUrl: url });
   }
   const heads = x.headings.slice(0, 14).map((h) => h.text);
-  if (heads.length) out.push({ kind: "text_excerpt", location: `${url} — headings (h1–h3)${via}`, excerpt: heads.join(" | ").slice(0, 900), pageUrl: url });
+  if (heads.length) out.push({ kind: "text_excerpt", location: `${url} - headings (h1–h3)${via}`, excerpt: heads.join(" | ").slice(0, 900), pageUrl: url });
 
   const maxChunks = page.isHome ? 6 : KEY_PAGE_TYPES.has(page.pageType) ? 5 : 2;
   chunkText(x.mainText)
     .slice(0, maxChunks)
-    .forEach((c, i) => out.push({ kind: "text_excerpt", location: `${url} — page text (part ${i + 1})${via}`, excerpt: c, pageUrl: url }));
+    .forEach((c, i) => out.push({ kind: "text_excerpt", location: `${url} - page text (part ${i + 1})${via}`, excerpt: c, pageUrl: url }));
 
   x.forms.slice(0, 6).forEach((f, i) => {
     const fields = f.fields.map((fl) => `${fl.label || fl.name || "unnamed"} (${fl.type})`).join(", ");
     out.push({
       kind: "form",
-      location: `${url} — form #${i + 1}`,
+      location: `${url} - form #${i + 1}`,
       excerpt: `Form purpose: ${f.purpose.join(", ") || "unclear"}. Method ${f.method.toUpperCase()}${f.action ? ` → ${new URL(f.action).pathname}` : ""}. Fields: ${fields || "none visible"}.`.slice(0, 700),
       pageUrl: url,
     });
   });
-  x.jsonLd.slice(0, 6).forEach((j, i) => out.push({ kind: "structured_data", location: `${url} — JSON-LD #${i + 1}`, excerpt: j.summary, pageUrl: url }));
+  x.jsonLd.slice(0, 6).forEach((j, i) => out.push({ kind: "structured_data", location: `${url} - JSON-LD #${i + 1}`, excerpt: j.summary, pageUrl: url }));
   if (page.isHome && x.navLabels.length) {
-    out.push({ kind: "link", location: `${url} — main navigation`, excerpt: `Navigation: ${x.navLabels.slice(0, 40).join(" | ")}`.slice(0, 900), pageUrl: url });
+    out.push({ kind: "link", location: `${url} - main navigation`, excerpt: `Navigation: ${x.navLabels.slice(0, 40).join(" | ")}`.slice(0, 900), pageUrl: url });
   }
   return out;
 }
@@ -95,13 +95,13 @@ export function siteEvidence(report: CrawlReport): EvidenceDraft[] {
   });
   out.push({
     kind: "sitemap",
-    location: `${origin} — sitemap`,
+    location: `${origin} - sitemap`,
     excerpt: report.sitemap.found ? `Sitemap lists ${report.sitemap.urlCount} URL(s).` : "No XML sitemap found.",
   });
   if (report.broken.length) {
     out.push({
       kind: "link",
-      location: `${origin} — broken links found while crawling`,
+      location: `${origin} - broken links found while crawling`,
       excerpt: `${report.broken.length} linked page(s) return an error: ${report.broken.slice(0, 12).map((b) => `${new URL(b.url).pathname} (HTTP ${b.status})`).join(", ")}${report.broken.length > 12 ? ", …" : ""}`,
     });
   }

@@ -5,7 +5,7 @@ import { safeFetch, TEXT_CONTENT_TYPES, type SafeFetchOptions } from "@/lib/secu
 /**
  * Optional JavaScript rendering for client-rendered sites (plan §3: "optional Playwright Chromium for JS-built sites").
  *
- * Safety model — the browser never touches the network itself:
+ * Safety model - the browser never touches the network itself:
  *  - every request is intercepted; only GET document/script/stylesheet/xhr/fetch requests are allowed, and each one is
  *    fetched by our own `safeFetch` (DNS-pinned, public addresses only, ports 80/443, redirects re-checked, size caps);
  *  - images, fonts, media, websockets and anything else are aborted; service workers and downloads are blocked;

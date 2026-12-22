@@ -16,12 +16,12 @@ const EnvSchema = z.object({
   PGLITE_DATA_DIR: z.string().default(".data/pglite"),
 
   // ---- Pipeline runner ----
-  // inline  = run stages in the same serverless function right after the request (default; works on Vercel Hobby —
+  // inline  = run stages in the same serverless function right after the request (default; works on Vercel Hobby -
   //           the no-AI pipeline finishes in seconds to ~1 minute, well inside Hobby's 300 s limit)
   // inngest = optional durable steps via Inngest (only needed for very large crawls or slow AI providers)
   PIPELINE_RUNNER: z.enum(["inline", "inngest"]).default("inline"),
 
-  // ---- LLM providers (all optional — with none configured the built-in local analyst is used) ----
+  // ---- LLM providers (all optional - with none configured the built-in local analyst is used) ----
   // auto = first configured of: Claude (plan default) → OpenRouter → Gemini → none
   LLM_PROVIDER: z.enum(["auto", "anthropic", "openrouter", "gemini", "groq", "none"]).default("auto"),
   /** Order of AI providers to try (only those with a key are used). On failure/quota the next one runs; last resort = rule-based analyst. */

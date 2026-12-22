@@ -1,4 +1,4 @@
-# Plan compliance — "Encircle AI Tool Plan" (Dec 2026)
+# Plan compliance - "Encircle AI Tool Plan" (Dec 2026)
 
 Maps every requirement in the plan document to where it is implemented and how it was checked.
 Status: ✅ done and tested · 🟡 done, not testable here (needs an external service) · ⚪ intentional difference.

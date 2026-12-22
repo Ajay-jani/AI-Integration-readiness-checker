@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.8.0 — 2026-12-22 — accuracy first
+## 0.8.1 - 2026-12-22 - shorter banner, normal hyphens
+### Changed
+- Home banner: "See how AI-ready your website is"
+- Long dashes are normal hyphens everywhere, also in AI-written and older saved text when it is shown. Quotes from a
+  client's website stay exactly as written. Versions: `business@1.0.1`, `opportunities@1.3.1`, `catalogue@2026.12.3`,
+  `local-analyst@1.1.1` (wording only; page descriptions are now cut by the known title instead of by the dash).
+
+## 0.8.0 - 2026-12-22 - accuracy first
 Measured on eight real websites. Keyword rules got the business wrong on 2 of the 7 that could be read (a project
 management app was "Construction", a tour operator was "Education"); AI got both right.
 ### Changed
@@ -14,7 +21,7 @@ management app was "Construction", a tour operator was "Education"); AI got both
 - `local-analyst@1.1.0`: tours & activities added; two industries that fit equally are both named; donation pages are
   not listed as something the business sells. "/support-our-park" is no longer taken for a help page.
 
-## 0.7.0 — 2026-12-22 — the team area is a working tool
+## 0.7.0 - 2026-12-22 - the team area is a working tool
 ### Changed
 - A scan is one page with five tabs (Brief, Ideas, Website, Ask the client, Proof) instead of an overview plus a long
   report. The open tab and idea are in the address, so they can be shared. `/admin/scans/:id/report` redirects here.
@@ -33,31 +40,31 @@ management app was "Construction", a tour operator was "Education"); AI got both
 ### Removed
 - Reading-progress menu, black recommendation panel, idea distribution bar, big number boxes on the scan list.
 
-## 0.6.4 — 2026-12-22 — public header without a menu
+## 0.6.4 - 2026-12-22 - public header without a menu
 ### Changed
 - Public header: the "How it works" and "What you get" links and the phone menu are gone (the sections stay on the page).
   The button is now "Start free scan" with an icon and more padding. Admin keeps its menu.
 
-## 0.6.3 — 2026-12-22 — shorter home page, tighter dropdown
+## 0.6.3 - 2026-12-22 - shorter home page, tighter dropdown
 ### Changed
 - Home: "Safe by design" section removed (the scan form still says we read public pages only); "What you get" has a new
   title; the example report has no empty band. Footer is one line: Encircle, "Talk to an expert", Privacy.
 - Dropdown rows are closer together (42px on touch screens) with a slim gold scroll bar. Report: less space above the closing note.
 
-## 0.6.2 — 2026-12-22 — brand dropdowns, menu on small screens
+## 0.6.2 - 2026-12-22 - brand dropdowns, menu on small screens
 ### Added
 - `BrandSelect` replaces the browser's own dropdowns (business type, main objective, crawl depth): brand field, gold arrow
   and list; opens up or down depending on the room; full keyboard and screen-reader support.
 - Menu button and panel under 1024px, public and admin (admin no longer scrolls sideways). The tool name shows on all
   screens from 340px.
 
-## 0.6.1 — 2026-12-22 — header matches encircle-ai
+## 0.6.1 - 2026-12-22 - header matches encircle-ai
 ### Changed
 - Header: fully rounded bar, logo left, menu centred, button right. The tool name is one label beside the logo.
 - Menu hover: dark pill with gold text and the rolling label, as on the brand site (it was only the roll, which looked
   like blinking). Same for keyboard focus and in admin.
 
-## 0.6.0 — 2026-12-22 — select, trash and permanent delete in admin
+## 0.6.0 - 2026-12-22 - select, trash and permanent delete in admin
 ### Added
 - Leads & scans: tick websites, single scans or "Select all", then **Move to trash** (with Undo) or **Delete forever**.
   Scans hidden by a filter or search are never changed. New page `/admin/trash`: restore or delete, with approximate size.
@@ -69,7 +76,7 @@ management app was "Construction", a tour operator was "Education"); AI got both
 - The scan page's "Delete" button is now "Move to trash" / "Restore".
 - Automatic clean-up periods are unchanged and also apply to scans in the trash.
 
-## 0.5.4 — 2026-12-22 — type, colour, radius and spacing matched to encircle-ai
+## 0.5.4 - 2026-12-22 - type, colour, radius and spacing matched to encircle-ai
 ### Changed
 - Values measured on the rendered brand site: ink `#1f1d26`, body `#5d5a6b`, lines `#e7e3da`; radii 10/14/18/22 and 24–36 for
   panels; titles 42/32 and 30/24; 80 px between public sections. PDF, printable audit and emails use the same text colours.
@@ -79,7 +86,7 @@ management app was "Construction", a tour operator was "Education"); AI got both
 ### Fixed
 - Idea cards: the priority bar touched the divider, and the label sat off to the right when it wrapped.
 
-## 0.5.3 — 2026-12-22 — score breakdown can be sorted, brand hover
+## 0.5.3 - 2026-12-22 - score breakdown can be sorted, brand hover
 ### Changed
 - "How we worked out your score" lists the strongest part first (also in the PDF and printable audit) and is split into
   "Already working for you" and "Room to improve". A switch, "Strengths first" / "Needs work first", reorders it with a
@@ -90,19 +97,19 @@ management app was "Construction", a tour operator was "Education"); AI got both
 - Hover jumped instead of gliding (the fade-in effect replaced its timing), and the gold edge and shadow never showed on
   cards using Tailwind border or shadow classes.
 
-## 0.5.2 — 2026-12-22 — ring, number and heading share one colour
+## 0.5.2 - 2026-12-22 - ring, number and heading share one colour
 ### Changed
 - The score number and its heading use exactly the ring's colour (screen, admin, PDF, printable audit, emails). The 20
   colours are slightly deeper so that one colour also reads as large text; bright yellow is gone (orange to 59,
   yellow-green from 60, true green from 90). Small labels keep a darker shade.
 
-## 0.5.1 — 2026-12-22 — closing call to action matches the website health checker
+## 0.5.1 - 2026-12-22 - closing call to action matches the website health checker
 ### Changed
 - Last section of the visitor report: gold corner glow, dot pattern, label, larger title, and the button on the right with
   calendar and arrow icons (`.cta-panel` in `src/app/motion.css`). Heading, text and button wording are unchanged; only
   the small label is new. "Request sent" has the same style.
 
-## 0.5.0 — 2026-12-22 — admin and full report redesigned for easy reading
+## 0.5.0 - 2026-12-22 - admin and full report redesigned for easy reading
 ### Changed (team)
 - Full report: contents are an animated reading journey (`src/components/report-nav.tsx`): 5 chapters joined by a gold
   line that fills while scrolling, the current chapter opens by itself, a ring shows % read; on phones it is a floating
@@ -120,21 +127,21 @@ management app was "Construction", a tour operator was "Education"); AI got both
 - Phone admin menu squashed its labels; keyboard focus outline in the menu was cut off; the label dot faded out.
 - Printing includes collapsed parts and full source texts.
 
-## 0.4.5 — 2026-12-22 — 20 clean score colours, no olive
+## 0.4.5 - 2026-12-22 - 20 clean score colours, no olive
 ### Changed
 - Score colours are 20 fixed steps (`SCORE_COLORS` in `src/lib/report/plain.ts`) instead of a continuous mix: pure red
   below 30, orange in the 40s, yellow in the 50s, yellow-green in the 60s, light green in the 70s-80s, true green only
   from 90. Text uses a readable partner colour that skips olive. Same colours on ring, headings, bars, admin, PDF,
   printable audit and emails. Display only; scores are unchanged.
 
-## 0.4.4 — 2026-12-21 — admin password follows the hosting settings
+## 0.4.4 - 2026-12-21 - admin password follows the hosting settings
 ### Fixed
 - Changing `ADMIN_PASSWORD` in Vercel had no effect: the setting was used only to create the first admin, after which
   the password lived in the database. Now signing in with exactly `ADMIN_EMAIL` + `ADMIN_PASSWORD` from the settings
   updates the stored password, so the old one stops working (`src/app/admin/login/actions.ts`; constant-time compare
   `sameSecret` in `src/lib/auth/password.ts`). Verified locally: old password -> change setting -> new works, old rejected.
 
-## 0.4.3 — 2026-12-21 — one smooth score colour scale everywhere, brand gold titles
+## 0.4.3 - 2026-12-21 - one smooth score colour scale everywhere, brand gold titles
 ### Fixed
 - Score colour is one smooth scale, red -> orange -> olive -> green -> deep green, mixed in OKLab between five anchor
   colours (`scoreColor` in `src/lib/report/plain.ts`, hex output). Every number is a step greener than the one
@@ -149,7 +156,7 @@ management app was "Construction", a tour operator was "Education"); AI got both
   may break anywhere, so a long address no longer pushes the centred title wider than the step list.
 - Scanning step 5 reads "Calculating your AI readiness score", matching the rest of the site.
 
-## 0.4.2 — 2026-12-21 — score ring colour per number, home page cards, brand gold
+## 0.4.2 - 2026-12-21 - score ring colour per number, home page cards, brand gold
 ### Changed
 - Title gold is solid logo gold #eda800 (as on encircle-ai "and in yours" and the health checker's `.ec-gold`), not a
   gradient; "AI" keeps encircle-ai's highlighter stroke. Same gold on the home section titles.
@@ -166,7 +173,7 @@ management app was "Construction", a tour operator was "Education"); AI got both
 - The ring is hidden until its count-up starts, so the final value never flashes first; reduced motion and no-JS show
   the final value and colour at once. Screen-reader label now reads "AI readiness score: N out of 100 (band)".
 
-## 0.4.1 — 2026-12-21 — traffic-light score, one-screen home page
+## 0.4.1 - 2026-12-21 - traffic-light score, one-screen home page
 ### Changed
 - Score colours read like Google PageSpeed (`SCORE_SCALE` in `src/lib/report/plain.ts`): 0–49 red "Needs groundwork",
   50–79 orange "Moderate", 80–89 green "Good", 90–100 deep green "Very good". Used by the score ring, the score-part
@@ -179,7 +186,7 @@ management app was "Construction", a tour operator was "Education"); AI got both
   screen width (66 / 54 / 30px caps), and the brand gold-to-sunset gradient on "AI" (with the highlighter stroke) and
   on "without a rebuild". Gradient animation stops under reduced motion.
 
-## 0.4.0 — 2026-12-21 — plain-language report, readable UI, admin clean-up
+## 0.4.0 - 2026-12-21 - plain-language report, readable UI, admin clean-up
 ### Changed (visitor-facing)
 - Every visitor screen, the PDF and the printable audit use plain business English (`src/lib/report/plain.ts`):
   no "API", "webhook", "embeddable component", "REST" or code paths. Score parts have plain names, a status word
@@ -207,7 +214,7 @@ management app was "Construction", a tour operator was "Education"); AI got both
   already says it.
 - Unchanged: detection rules, rubric, readiness scoring, catalogue. `eval:detect` 100%/100%; tests 105/105.
 
-## 0.3.4 — 2026-12-21 — newer free Gemini models, settings can't crash the site
+## 0.3.4 - 2026-12-21 - newer free Gemini models, settings can't crash the site
 ### Changed
 - Gemini chain: `gemini-4-hydrogen` first, then `GEMINI_FALLBACK_MODELS` = gemini-4-helium, gemini-3.5-flash,
   gemini-3.5-flash-lite, gemini-3.1-flash-lite (each has its own free quota on the same key). `GEMINI_LITE_MODEL` is
@@ -221,7 +228,7 @@ management app was "Construction", a tour operator was "Education"); AI got both
   (`src/lib/llm/clip.ts`). Gemini 4 Helium's 650-character rationale used to throw away 4 good ideas.
 - `.env.example` documents Claude as the optional paid last AI step before the rule-based analyst.
 
-## 0.3.3 — 2026-12-21 — live free keys verified
+## 0.3.3 - 2026-12-21 - live free keys verified
 ### Changed
 - Prompt `opportunities@1.2.0`: aims for 3–4 evidence-backed ideas in different categories, quick plug-ins first
   (plan §2). The rule against padding is unchanged.
@@ -239,7 +246,7 @@ management app was "Construction", a tour operator was "Education"); AI got both
 - Real scans: encircle-ai.vercel.app gave 3 ideas from Gemini Flash, none dropped. allbirds.com: Shopify confirmed,
   score 80/100, 4 ideas from Gemini Flash. Earlier run: 4 ideas via Groq after Gemini/OpenRouter failed.
 
-## 0.3.2 — 2026-12-21 — free AI chain, AI only where needed, email paused
+## 0.3.2 - 2026-12-21 - free AI chain, AI only where needed, email paused
 ### Added
 - **Free AI provider chain** (`src/lib/llm/chain.ts`, `LLM_CHAIN`): Gemini Flash → Gemini Flash-Lite (second free quota,
   same key) → OpenRouter free models → Groq free → Claude (paid, optional) → built-in rule-based analyst. Each provider
@@ -259,7 +266,7 @@ management app was "Construction", a tour operator was "Education"); AI got both
 - Versions are unchanged: prompts, catalogue, rubric, rules and `local-analyst@1.0.0` stay the same. Only which step calls
   AI changed (recorded per report in `versions.aiStages`).
 
-## 0.3.1 — 2026-12-21 — fully free setup
+## 0.3.1 - 2026-12-21 - fully free setup
 ### Added
 - Audit PDF without a browser (`src/lib/report/pdf-lite.ts`, pdf-lib): PDF download and email attachment now work on
   Vercel Hobby. Chromium is still used when available.
@@ -272,7 +279,7 @@ management app was "Construction", a tour operator was "Education"); AI got both
 - First-request migrations retry once (two serverless instances starting together); a failed DB start-up is not cached.
 - Privacy notice names Gemini and its free-tier data use.
 
-## 0.3.0 — 2026-12-21
+## 0.3.0 - 2026-12-21
 Implements the "Encircle AI Tool Plan" document (mapping: `docs/PLAN_COMPLIANCE.md`, decision: ADR 0007).
 ### Added
 - **Public lead-generation flow** with a 3-step stepper: landing page with the scan form (URL + optional business type and
@@ -304,7 +311,7 @@ Implements the "Encircle AI Tool Plan" document (mapping: `docs/PLAN_COMPLIANCE.
 - 15 new unit tests (readiness, feature cards, session, passwords, OpenRouter, audit escaping, rate limit, lead
   validation); e2e rewritten for the public flow + admin sign-in.
 
-## 0.2.0 — 2026-12-21
+## 0.2.0 - 2026-12-21
 ### Added
 - **Local analyst `local-analyst@1.0.0`** (`src/lib/intel/local/`): no-API business understanding (name, industry from
   weighted cues + JSON-LD, business model rules, offerings, segments, journeys, operational signals, gaps) and
@@ -322,7 +329,7 @@ Implements the "Encircle AI Tool Plan" document (mapping: `docs/PLAN_COMPLIANCE.
 - SaaS sites no longer classified as marketplaces; noisy offerings (UI strings, lone words, sector tags) filtered.
 - Executive summary no longer repeats the business name or cuts words.
 
-## 0.1.0 — 2026-12-21
+## 0.1.0 - 2026-12-21
 ### Added
 - Next.js 16 app with Encircle brand design system (tokens from encircle-ai.vercel.app, AA-adjusted gold text).
 - SSRF-guarded fetch, polite crawler (robots, sitemap, priority frontier), page extraction.

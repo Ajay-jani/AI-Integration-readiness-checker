@@ -3,7 +3,7 @@
 | # | Stage | AI? | Output | Skips / fails when |
 |---|---|---|---|---|
 | 1 | discover | no | pages, evidence (text, headings, forms, JSON-LD, nav, robots, sitemap) | homepage unreachable → **assessment failed** |
-| 2 | detect | no | technology + capability findings with certainty | — |
+| 2 | detect | no | technology + capability findings with certainty | - |
 | 3 | business | yes | cited business profile, open questions | no provider → skipped |
 | 4 | opportunities | yes | catalogue opportunities + rejections | no profile / insufficient evidence → skipped |
 | 5 | score | no | priority score, feasibility, rank | no opportunities → skipped |

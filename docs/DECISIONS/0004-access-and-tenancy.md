@@ -1,4 +1,4 @@
-# ADR 0004 — Interim shared access token; single workspace
+# ADR 0004 - Interim shared access token; single workspace
 
 **Status:** superseded by ADR 0007 (admin accounts) on 2026-12-21
 

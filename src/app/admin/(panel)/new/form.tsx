@@ -5,8 +5,8 @@ import { BrandSelect } from "@/components/brand-select";
 import { createAssessmentAction, type NewAssessmentState } from "./actions";
 
 const DEPTHS = [
-  { value: "10", label: "Quick — up to 10 pages" },
-  { value: "25", label: "Standard — up to 25 pages" },
+  { value: "10", label: "Quick - up to 10 pages" },
+  { value: "25", label: "Standard - up to 25 pages" },
 ];
 const field = "mt-1.5 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3.5 py-2.5 text-lead text-ink placeholder:text-muted focus:border-gold-text focus:outline-none focus:ring-2 focus:ring-gold-soft";
 const label = "block text-small font-semibold text-heading";

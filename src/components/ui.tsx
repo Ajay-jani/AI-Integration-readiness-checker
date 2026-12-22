@@ -82,7 +82,7 @@ export function Badge({ tone = "neutral", children, title }: { tone?: Tone; chil
 export const CERTAINTY_META: Record<string, { label: string; tone: Tone; help: string }> = {
   confirmed: { label: "Confirmed", tone: "success", help: "Directly observed with decisive or multiple independent signals." },
   inferred: { label: "Likely", tone: "info", help: "One strong signal, or implied by a confirmed finding." },
-  possible: { label: "Possible", tone: "warning", help: "Only weak signals — treat as a lead to verify." },
+  possible: { label: "Possible", tone: "warning", help: "Only weak signals - treat as a lead to verify." },
   unknown: { label: "Unknown", tone: "neutral", help: "Not determinable from available evidence." },
   needs_confirmation: { label: "Needs confirmation", tone: "warning", help: "Requires confirmation from the business." },
 };
@@ -141,6 +141,6 @@ export function Callout({ tone = "info", title, children }: { tone?: Tone; title
 }
 
 export function formatDate(d: Date | string | null) {
-  if (!d) return "—";
+  if (!d) return "-";
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(d));
 }

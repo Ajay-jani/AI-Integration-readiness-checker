@@ -12,5 +12,5 @@ export function documentEvidence(label: string, text: string): EvidenceDraft[] {
   const body = text.slice(0, MAX_DOCUMENT_CHARS);
   return chunkText(body.replace(/\r\n/g, "\n").replace(/[ \t]+/g, " "), 900)
     .slice(0, 120)
-    .map((c, i) => ({ kind: "document_excerpt" as const, location: `${safeLabel} — part ${i + 1}`, excerpt: c }));
+    .map((c, i) => ({ kind: "document_excerpt" as const, location: `${safeLabel} - part ${i + 1}`, excerpt: c }));
 }

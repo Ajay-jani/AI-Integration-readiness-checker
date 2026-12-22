@@ -49,7 +49,7 @@ export function renderAuditHtml(r: PublicReport, opts: { logoSvg?: string; repor
     )
     .join("");
 
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>AI Integration Readiness — ${e(r.host)}</title>
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>AI Integration Readiness - ${e(r.host)}</title>
 <style>
 @page{size:A4;margin:16mm 14mm}
 *{box-sizing:border-box}body{font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1f1d26;font-size:10.5pt;line-height:1.5;margin:0}

@@ -93,7 +93,7 @@ export function ProgressTracker({ id, initial, visitor }: { id: string; initial:
               </span>
               <div className="min-w-0">
                 <p className="font-semibold text-heading">
-                  {meta.title} <span className="sr-only">— {s.status}</span>
+                  {meta.title} <span className="sr-only">- {s.status}</span>
                 </p>
                 <p className={`text-small text-secondary ${running ? "typing" : ""}`}>{visitor ? meta.detail : (s.message ?? meta.detail)}</p>
                 {running && <Elapsed key={s.stage} />}

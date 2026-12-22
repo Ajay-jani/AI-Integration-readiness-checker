@@ -356,7 +356,7 @@ function SignalsSection({ readiness }: { readiness: Readiness }) {
                     {plainItem(it.label)}
                     {it.detail && <span className="text-secondary"> · {plainDetail(it.detail)}</span>}
                     {it.status === "found" && it.certainty && it.certainty !== "confirmed" && <span className="text-caption text-secondary"> · {it.certainty === "inferred" ? "likely" : "possibly"}</span>}
-                    <span className="sr-only">{it.status === "found" ? " — found" : " — not found"}</span>
+                    <span className="sr-only">{it.status === "found" ? " - found" : " - not found"}</span>
                   </span>
                 </li>
               ))}

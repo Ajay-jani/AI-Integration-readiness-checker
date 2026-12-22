@@ -5,7 +5,7 @@
 |---|---|---|---|
 | Detection precision / recall | `npm run eval:detect` over labelled cases (`tests/fixtures/detection-cases.ts`) | 100% / 100% on **6 synthetic cases** | ≥95% / ≥90% on ≥30 real sites |
 | Misleading-mention resistance | fixture with prose naming Shopify/WordPress/etc. | 0 false positives | 0 |
-| Grounding | unit tests: invalid refs dropped, weak support flagged | passing | — |
+| Grounding | unit tests: invalid refs dropped, weak support flagged | passing | - |
 | Structured output validity | zod parse + retry with feedback; `llm_calls.status` | logged per call | ≥98% valid within 3 attempts |
 | Unsupported-claim rate | `grounding.droppedUncited / claims` per assessment (shown in "Assessment quality") | logged | <10% |
 

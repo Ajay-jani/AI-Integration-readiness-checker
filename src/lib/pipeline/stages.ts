@@ -130,7 +130,7 @@ function llmLogger(db: Db, assessmentId: string, stage: string) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Stage A — Discovery: crawl + extract + evidence (incl. raw detection signals)
+// Stage A - Discovery: crawl + extract + evidence (incl. raw detection signals)
 // ---------------------------------------------------------------------------------------------
 export async function runDiscover(assessmentId: string) {
   return withStage(assessmentId, "discover", async (db) => {
@@ -186,7 +186,7 @@ export async function runDiscover(assessmentId: string) {
           {
             kind: "user_context",
             location: "Provided by the visitor on the scan form",
-            excerpt: `Visitor says — ${said}.`,
+            excerpt: `Visitor says - ${said}.`,
           },
         ],
         false,
@@ -294,7 +294,7 @@ export async function runDiscover(assessmentId: string) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Stage C — Technology & capability assessment (deterministic)
+// Stage C - Technology & capability assessment (deterministic)
 // ---------------------------------------------------------------------------------------------
 export async function runDetect(assessmentId: string) {
   return withStage(assessmentId, "detect", async (db) => {
@@ -503,7 +503,7 @@ async function verifiedFindingsText(db: Db, assessmentId: string) {
     .filter((r) => r.certainty !== "possible")
     .map((r) => {
       const integ = (r.detail as { integration?: string | null }).integration;
-      return `- [${r.type}] ${r.label} (${r.category}; ${r.certainty}; refs ${(refsBy.get(r.id) ?? []).slice(0, 4).join(", ") || "none"})${integ ? ` — known integration surface: ${integ}` : ""}`;
+      return `- [${r.type}] ${r.label} (${r.category}; ${r.certainty}; refs ${(refsBy.get(r.id) ?? []).slice(0, 4).join(", ") || "none"})${integ ? ` - known integration surface: ${integ}` : ""}`;
     });
   const refs = new Map<string, string>();
   fe.forEach((x) => refs.set(x.ref, rows.find((r) => r.id === x.findingId)?.label ?? ""));
@@ -515,7 +515,7 @@ async function verifiedFindingsText(db: Db, assessmentId: string) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Stage B — Business understanding (LLM, citation-verified)
+// Stage B - Business understanding (LLM, citation-verified)
 // ---------------------------------------------------------------------------------------------
 export async function runBusiness(assessmentId: string) {
   return withStage(assessmentId, "business", async (db) => {
@@ -569,7 +569,7 @@ export async function runBusiness(assessmentId: string) {
 
 /** Business understanding by the local analyst: every statement is built from, and cited to, website evidence. */
 async function localBusiness(db: Db, assessmentId: string, note?: string) {
-  // Default path: the local analyst (no AI API). Every statement is built from — and cited to — website evidence.
+  // Default path: the local analyst (no AI API). Every statement is built from - and cited to - website evidence.
   const input = await loadLocalInput(db, assessmentId);
   const { citer, profile } = runLocalAnalysis(input);
   await persistPassages(db, assessmentId, citer.added);
@@ -642,7 +642,7 @@ export function groundBusiness(p: BusinessProfile, ev: Map<string, string>, stat
 }
 
 // ---------------------------------------------------------------------------------------------
-// Stage D — AI opportunity discovery (LLM, catalogue-bounded, citation-verified)
+// Stage D - AI opportunity discovery (LLM, catalogue-bounded, citation-verified)
 // ---------------------------------------------------------------------------------------------
 export async function runOpportunities(assessmentId: string) {
   return withStage(assessmentId, "opportunities", async (db) => {
@@ -651,7 +651,7 @@ export async function runOpportunities(assessmentId: string) {
     if (profile.sufficiency === "insufficient")
       throw new StageSkip("The public evidence was not enough to understand the business. Answer the open questions and re-run.");
     const verified = await verifiedFindingsText(db, assessmentId);
-    const catalogueText = CATALOGUE.map((c) => `  - ${c.id}: ${c.name} — ${c.description} Good fit: ${c.goodFitWhen} Poor fit: ${c.poorFitWhen}`).join("\n");
+    const catalogueText = CATALOGUE.map((c) => `  - ${c.id}: ${c.name} - ${c.description} Good fit: ${c.goodFitWhen} Poor fit: ${c.poorFitWhen}`).join("\n");
     // The only AI step by default: recommend features from the verified signals. Smaller prompts for tight free tiers.
     const ai = await withAiChain(db, assessmentId, "opportunities", async (provider, call) => {
       const budget = Math.min(45_000, provider.promptBudgetChars ?? 45_000);
@@ -731,7 +731,7 @@ export async function runOpportunities(assessmentId: string) {
 /** Catalogue-bounded opportunities from the local analyst, grounded with the same checks as AI output. */
 /**
  * Catalogue-bounded opportunities from the local analyst. With `topUp`, existing (AI) opportunities are kept and only
- * categories they don't cover are added, up to `topUp.max` — so the report reaches the plan's 3–4 feature cards.
+ * categories they don't cover are added, up to `topUp.max` - so the report reaches the plan's 3–4 feature cards.
  */
 async function localOpportunities(db: Db, assessmentId: string, sufficiency: string, note?: string, topUp?: { exclude: Set<string>; max: number }) {
   const input = await loadLocalInput(db, assessmentId);
@@ -782,7 +782,7 @@ async function localOpportunities(db: Db, assessmentId: string, sufficiency: str
 }
 
 // ---------------------------------------------------------------------------------------------
-// Stage E — Scoring & feasibility (deterministic rubric)
+// Stage E - Scoring & feasibility (deterministic rubric)
 // ---------------------------------------------------------------------------------------------
 export async function runScore(assessmentId: string) {
   return withStage(assessmentId, "score", async (db) => {
@@ -896,7 +896,7 @@ export async function computeAssessmentReadiness(db: Db, assessmentId: string): 
 }
 
 // ---------------------------------------------------------------------------------------------
-// Stage F — Report narrative (LLM writes prose ONLY from verified data; numbers are checked)
+// Stage F - Report narrative (LLM writes prose ONLY from verified data; numbers are checked)
 // ---------------------------------------------------------------------------------------------
 export async function runReport(assessmentId: string) {
   return withStage(assessmentId, "report", async (db) => {
@@ -1012,7 +1012,7 @@ export function deterministicNarrative(f: Facts): Narrative {
   return {
     executiveSummary,
     keyMessage: top
-      ? `Start with "${top.title}" — ${FEAS_LABEL[top.feasibility ?? ""] ?? "see details"}.`
+      ? `Start with "${top.title}" - ${FEAS_LABEL[top.feasibility ?? ""] ?? "see details"}.`
       : "Review the findings and answer the open questions to unlock recommendations.",
     nextSteps: [
       ...(top ? [`Check what "${top.title}" needs before starting.`] : []),

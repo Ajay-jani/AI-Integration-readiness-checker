@@ -1,4 +1,4 @@
-# Encircle AI Integration Readiness Checker — session rules
+# Encircle AI Integration Readiness Checker - session rules
 
 Internal Encircle Technologies tool: analyse an existing website/app, verify its technology from evidence, understand the
 business, and recommend only the AI integrations the evidence supports. Read `docs/PROJECT_STATUS.md` first.
@@ -7,7 +7,7 @@ business, and recommend only the AI integrations the evidence supports. Read `do
 
 ## Non-negotiable product rules
 1. **No fabricated certainty.** Every finding carries a certainty (`confirmed | inferred | possible`) or is listed as an unknown.
-   Certainty for technology comes ONLY from `src/lib/detect/engine.ts` rules — never from an LLM.
+   Certainty for technology comes ONLY from `src/lib/detect/engine.ts` rules - never from an LLM.
 2. **Every AI claim cites evidence (E-refs) that is verified in code** (`src/lib/intel/grounding.ts`). Uncited claims are dropped, not shown.
 3. **Scores are computed in code** (`src/lib/scoring/rubric.ts` per opportunity, `src/lib/scoring/readiness.ts` for the visitor-facing Integration Readiness Score). The model rates criteria low/medium/high with a reason; it never outputs a number that is shown as a score.
 4. **Opportunities come only from the catalogue** (`src/lib/intel/catalogue.ts`). Changing it = bump `CATALOGUE_VERSION`.

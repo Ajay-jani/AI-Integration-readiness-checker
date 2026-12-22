@@ -5,7 +5,7 @@ import { assessments, businessProfiles, evidence, findingEvidence, findings, lea
 import { OBJECTIVES, type ObjectiveId } from "@/lib/intel/objectives";
 import type { Readiness } from "@/lib/scoring/readiness";
 import { selectFeatureCards, type FeatureCard } from "./feature-cards";
-import { pageName, withoutCodes } from "./public-names";
+import { pageName, cleanText } from "./public-names";
 
 export { pageName };
 
@@ -59,7 +59,7 @@ export async function getPublicReport(id: string, opts: { forceUnlock?: boolean 
           .where(inArray(findingEvidence.evidenceId, ev.map((e) => e.id)))
       : [];
     const evText = friendlyEvidence(ev, links, new Map(pageRows.map((p) => [p.id, p.url])));
-    const all = selectFeatureCards(withoutCodes(opRows), evText, a.objective);
+    const all = selectFeatureCards(cleanText(opRows), evText, a.objective);
     cardCount = all.length;
     cards = unlocked ? all : [];
   }

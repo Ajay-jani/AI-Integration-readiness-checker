@@ -1,9 +1,9 @@
 /**
- * Deterministic citation verification — the main anti-hallucination control.
+ * Deterministic citation verification - the main anti-hallucination control.
  *  1. Every cited ref must exist in the evidence pack the model was given (else: invalid ref, removed).
  *  2. A claim left with no valid refs is dropped (uncited claims never reach the report).
  *  3. Lexical support: the claim should share meaningful words with its cited excerpts. Low overlap is
- *     flagged "weak" (kept, shown with a warning) — a cheap check, not proof of correctness.
+ *     flagged "weak" (kept, shown with a warning) - a cheap check, not proof of correctness.
  */
 
 const STOP = new Set(

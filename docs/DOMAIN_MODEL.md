@@ -23,4 +23,4 @@ Source of truth: `src/lib/db/schema.ts`.
 - **Feasibility:** ready · with_prerequisites · needs_discovery · not_recommended (rules in `rubric.ts#classify`).
 - **Evidence kinds:** http_header, cookie, script_src, html_marker, meta_tag, text_excerpt, heading, form, structured_data,
   navigation, robots, sitemap, document_excerpt, …
-- **Sufficiency:** sufficient · partial · insufficient — insufficient skips opportunity generation.
+- **Sufficiency:** sufficient · partial · insufficient - insufficient skips opportunity generation.

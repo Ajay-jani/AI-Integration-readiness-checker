@@ -67,8 +67,9 @@ export function analyseBusiness(input: LocalInput, citer: Citer): { profile: Bus
   const home = pages.find((p) => p.pageType === "home") ?? pages[0];
   const metaOf = (p: LocalPage) => {
     const e = input.evidence.find((x) => x.pageId === p.id && x.location.endsWith("<title> / meta description"));
-    const parts = e?.excerpt.split(" — ") ?? [];
-    return { ref: e?.ref, meta: parts.length > 1 ? parts.slice(1).join(" — ") : null };
+    // The excerpt is "title - description". Titles often hold " - " themselves, so cut off the known title, never split.
+    const rest = e && p.title && e.excerpt.startsWith(p.title) ? e.excerpt.slice(p.title.length).replace(/^ [-\u2014] /, "").trim() : "";
+    return { ref: e?.ref, meta: rest || null };
   };
   const homeMeta = home ? metaOf(home) : { ref: undefined, meta: null };
   const homeRef = homeMeta.ref ? [homeMeta.ref] : [];
@@ -181,14 +182,14 @@ export function analyseBusiness(input: LocalInput, citer: Citer): { profile: Bus
   const techRefs = (cat: string) => input.technologies.filter((t) => t.category === cat && t.certainty !== "possible").flatMap((t) => t.refs).slice(0, 3);
   if (caps.has("lead_capture_forms"))
     ops.push({ type: "lead_handling", observation: `${plural(forms.lead, "enquiry/quote form")} ${forms.lead === 1 ? "collects" : "collect"} leads${forms.freeTextLead ? " with free-text messages that someone has to read and route" : ""}${byCategory.crm ? `; ${byCategory.crm.join(", ")} detected for lead management` : "; no CRM was detected publicly"}.`, evidence: [...capRefs("lead_capture_forms"), ...techRefs("crm")].slice(0, 4) });
-  if (byCategory.live_chat) ops.push({ type: "customer_support", observation: `Live chat/support tool installed: ${byCategory.live_chat.join(", ")} — customer questions are answered in real time today.`, evidence: techRefs("live_chat") });
-  if (caps.has("support_content")) ops.push({ type: "knowledge_sharing", observation: `Help/FAQ content published (${plural(pagesByType.support ?? 1, "support page")} analysed) — a ready knowledge source.`, evidence: capRefs("support_content") });
-  if (caps.has("product_catalog")) ops.push({ type: "catalog_management", observation: `Product catalogue pages present (${plural((pagesByType.products ?? 0) + (pagesByType.product_detail ?? 0), "catalogue page")} sampled) — product data is created and maintained.`, evidence: capRefs("product_catalog") });
+  if (byCategory.live_chat) ops.push({ type: "customer_support", observation: `Live chat/support tool installed: ${byCategory.live_chat.join(", ")} - customer questions are answered in real time today.`, evidence: techRefs("live_chat") });
+  if (caps.has("support_content")) ops.push({ type: "knowledge_sharing", observation: `Help/FAQ content published (${plural(pagesByType.support ?? 1, "support page")} analysed) - a ready knowledge source.`, evidence: capRefs("support_content") });
+  if (caps.has("product_catalog")) ops.push({ type: "catalog_management", observation: `Product catalogue pages present (${plural((pagesByType.products ?? 0) + (pagesByType.product_detail ?? 0), "catalogue page")} sampled) - product data is created and maintained.`, evidence: capRefs("product_catalog") });
   if (caps.has("online_checkout")) ops.push({ type: "order_operations", observation: "Orders are taken online, which implies order, payment and fulfilment handling behind the scenes.", evidence: capRefs("online_checkout") });
-  if (caps.has("booking")) ops.push({ type: "scheduling", observation: "Appointments/bookings are taken online — scheduling and reminders are part of daily operations.", evidence: capRefs("booking") });
-  if (caps.has("document_intake")) ops.push({ type: "document_handling", observation: `${plural(forms.upload, "form")} ${forms.upload === 1 ? "accepts" : "accept"} file uploads — documents arrive and must be reviewed.`, evidence: capRefs("document_intake") });
+  if (caps.has("booking")) ops.push({ type: "scheduling", observation: "Appointments/bookings are taken online - scheduling and reminders are part of daily operations.", evidence: capRefs("booking") });
+  if (caps.has("document_intake")) ops.push({ type: "document_handling", observation: `${plural(forms.upload, "form")} ${forms.upload === 1 ? "accepts" : "accept"} file uploads - documents arrive and must be reviewed.`, evidence: capRefs("document_intake") });
   if (caps.has("content_library")) ops.push({ type: "content_production", observation: `Publishes blog/resources/case studies (${plural((pagesByType.blog_post ?? 0) + (pagesByType.blog_index ?? 0) + (pagesByType.case_studies ?? 0), "content page")} sampled).`, evidence: capRefs("content_library") });
-  if (byCategory.analytics) ops.push({ type: "data_reporting", observation: `Web analytics installed (${byCategory.analytics.join(", ")}) — traffic and conversion data already exists.`, evidence: techRefs("analytics") });
+  if (byCategory.analytics) ops.push({ type: "data_reporting", observation: `Web analytics installed (${byCategory.analytics.join(", ")}) - traffic and conversion data already exists.`, evidence: techRefs("analytics") });
 
   // ---------------- information gaps ----------------
   const gaps: BusinessProfile["informationGaps"] = [];
@@ -225,7 +226,7 @@ export function analyseBusiness(input: LocalInput, citer: Citer): { profile: Bus
       ...(["agency", "b2b_services", "saas"].includes(model) && servedIndustries.length >= 2
         ? [{ text: `Businesses in ${listJoin(servedIndustries.map((i) => i.label.toLowerCase()), 5)} (industries the site says it serves).`, evidence: citer.cite(servedIndustries.map((i) => i.label.split(" & ")[0]), { max: 3 }) }]
         : []),
-      ...segments.map((s) => ({ text: `${s.label} — the site refers to “${s.cue}”.`, evidence: citer.cite([s.cue!], { max: 2 }) })),
+      ...segments.map((s) => ({ text: `${s.label} - the site refers to “${s.cue}”.`, evidence: citer.cite([s.cue!], { max: 2 }) })),
     ]
       .filter((s) => s.evidence.length)
       .slice(0, 5),
@@ -269,13 +270,13 @@ function businessName(input: LocalInput, pages: LocalPage[]): string | null {
   // Most common title segment across pages = the brand.
   const counts = new Map<string, number>();
   for (const p of pages) {
-    const segs = (p.title ?? "").split(/\s+[|–—\-:·•]\s+/).map((s) => s.trim()).filter((s) => s.length > 1 && s.length < 60);
+    const segs = (p.title ?? "").split(/\s+[|–\u2014\-:·•]\s+/).map((s) => s.trim()).filter((s) => s.length > 1 && s.length < 60);
     new Set(segs).forEach((s) => counts.set(s, (counts.get(s) ?? 0) + 1));
   }
   const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
   if (best && best[1] >= Math.max(2, Math.ceil(pages.length * 0.4))) return best[0];
   const home = pages.find((p) => p.pageType === "home");
-  const seg = home?.title?.split(/\s+[|–—\-:·•]\s+/).map((s) => s.trim());
+  const seg = home?.title?.split(/\s+[|–\u2014\-:·•]\s+/).map((s) => s.trim());
   return seg && seg.length > 1 ? seg[seg.length - 1] : null;
 }
 

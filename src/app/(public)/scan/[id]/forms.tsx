@@ -10,7 +10,7 @@ import { requestWalkthroughAction, submitLead, type LeadState, type WalkthroughS
 
 const field = "mt-1.5 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3.5 py-2.5 text-lead text-ink placeholder:text-muted focus:border-gold-text focus:outline-none focus:ring-2 focus:ring-gold-soft";
 
-/** Step 2 — name, email and explicit consent. Unlocks the report (and emails the full audit when email is set up). */
+/** Step 2 - name, email and explicit consent. Unlocks the report (and emails the full audit when email is set up). */
 export function LeadForm({ id, emailOn }: { id: string; emailOn: boolean }) {
   const [state, action, pending] = useActionState<LeadState, FormData>(submitLead.bind(null, id), {});
   const v = state.values ?? {};
@@ -81,7 +81,7 @@ export function WalkthroughButton({ id, alreadyRequested }: { id: string; alread
         <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold text-brand-ink">
           <CheckIcon />
         </span>
-        Request sent — the Encircle team will contact you to arrange it.
+        Request sent - the Encircle team will contact you to arrange it.
       </p>
     );
   }

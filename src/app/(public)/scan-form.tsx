@@ -11,7 +11,7 @@ const NONE = { value: "", label: "Choose…" };
 const TYPES = [NONE, ...BUSINESS_TYPES.map((t) => ({ value: t, label: t }))];
 const GOALS = [NONE, ...OBJECTIVE_IDS.map((id) => ({ value: id, label: OBJECTIVES[id].label }))];
 
-/** Step 1 — the website address (required) plus business type and main objective (both optional). */
+/** Step 1 - the website address (required) plus business type and main objective (both optional). */
 export function ScanForm() {
   const [state, action, pending] = useActionState<ScanState, FormData>(startScan, {});
   const v = state.values ?? {};
@@ -69,7 +69,7 @@ export function ScanForm() {
           <BrandSelect id="objective" name="objective" options={GOALS} defaultValue={v.objective} className="mt-1.5" />
         </div>
       </div>
-      {/* Honeypot for bots — hidden from people and assistive tech */}
+      {/* Honeypot for bots - hidden from people and assistive tech */}
       <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor="company_website">Company website</label>
         <input id="company_website" name="company_website" type="text" tabIndex={-1} autoComplete="off" />

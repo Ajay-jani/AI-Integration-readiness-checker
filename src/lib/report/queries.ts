@@ -20,9 +20,9 @@ import {
 } from "@/lib/db/schema";
 import { STALE_RUN_MS } from "@/lib/pipeline/housekeeping";
 import { defaultWorkspaceId } from "@/lib/pipeline/service";
-import { withoutCodes } from "./public-names";
+import { cleanText } from "./public-names";
 
-/** Read models for the UI. Everything displayed comes from stored assessment data — no invented metrics. */
+/** Read models for the UI. Everything displayed comes from stored assessment data - no invented metrics. */
 
 export const LIST_LIMIT = 100;
 
@@ -148,12 +148,12 @@ export async function getAssessmentView(id: string) {
     evidence: sortedEvidence as EvidenceItem[],
     technologies: findingRows.filter((f) => f.type === "technology").map((f) => ({ ...f, refs: refsFor(f.id) })).sort((x, y) => y.confidence - x.confidence),
     capabilities: findingRows.filter((f) => f.type === "capability").map((f) => ({ ...f, refs: refsFor(f.id) })),
-    profile: withoutCodes(profileRows[0] ?? null),
-    opportunities: withoutCodes(opRows).sort((x, y) => (x.rank ?? 999) - (y.rank ?? 999)),
-    notRecommended: withoutCodes(oppStats.notRecommended ?? []),
+    profile: cleanText(profileRows[0] ?? null),
+    opportunities: cleanText(opRows).sort((x, y) => (x.rank ?? 999) - (y.rank ?? 999)),
+    notRecommended: cleanText(oppStats.notRecommended ?? []),
     aiIntegrationAdvisable: oppStats.aiIntegrationAdvisable,
-    overallRationale: withoutCodes(oppStats.overallRationale),
-    questions: withoutCodes(qRows),
+    overallRationale: cleanText(oppStats.overallRationale),
+    questions: cleanText(qRows),
     report: reportRows[0] ?? null,
     usage: usage[0],
     /** Personal data: for the signed-in team's screen only. */

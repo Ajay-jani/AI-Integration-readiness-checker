@@ -14,7 +14,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       </a>
       <SiteHeader>
         <div className="header-bar">
-          <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3" aria-label="AI Integration Readiness Checker — home">
+          <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3" aria-label="AI Integration Readiness Checker - home">
             <Image src="/brand/encircle-logo.svg" alt="Encircle Technologies" width={110} height={53} priority unoptimized className="header-logo" />
             <span className="tool-name">
               <SparkIcon size={14} />

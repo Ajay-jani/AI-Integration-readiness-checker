@@ -1,4 +1,4 @@
-export const metadata = { title: "Privacy notice — AI Integration Readiness Checker" };
+export const metadata = { title: "Privacy notice - AI Integration Readiness Checker" };
 
 // Plain-language notice for the public tool. Encircle should have it reviewed before launch (see docs/KNOWN_LIMITATIONS.md).
 export default function PrivacyPage() {

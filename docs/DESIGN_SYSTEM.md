@@ -6,7 +6,7 @@ hard-code colours; use the token utilities (`bg-surface`, `text-heading`, `text-
 ## Tokens
 - **Colour:** brand (gold, gold-hover, gold-text, gold-wash, ink) · text (heading, ink, secondary, muted, inverse) ·
   surface (bg, surface, surface-warm, surface-sunken, surface-inverse) · line (line, line-strong, divider) ·
-  semantic (success, warning, error, info — each with text + fill + wash).
+  semantic (success, warning, error, info - each with text + fill + wash).
 - **Type:** Inter (`font-sans`, `font-display`), Figtree (`font-nav`), JetBrains Mono (`font-mono`). Classes `.h-display`,
   `.h-section`, `.eyebrow` live in `@layer components`; element defaults in `@layer base`, so utilities always win.
 - **Type scale (the only sizes allowed):** `text-title` 32–42 · `text-section` 24–30 · `text-card` 21 · `text-sub` 18 ·

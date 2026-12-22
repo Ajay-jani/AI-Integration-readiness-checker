@@ -14,7 +14,7 @@ minutes:
 ## Principles
 1. **Evidence over eloquence.** A shorter, honest report beats a confident wrong one. Unknowns are first-class output.
 2. **Deterministic where possible, AI where necessary.** Technology detection, certainty, scoring and feasibility are code.
-   The model only reads and reasons — and its claims are citation-checked.
+   The model only reads and reasons - and its claims are citation-checked.
 3. **"Don't do AI" is a valid answer.** The catalogue includes rejection with reasons; the tool can recommend nothing.
 4. **Existing systems stay.** Recommendations integrate through documented extension points of the detected platform.
 5. **Free to run today, upgradeable tomorrow.** Free tiers now, provider-independent so a paid model is a config change.

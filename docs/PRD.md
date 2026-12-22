@@ -6,7 +6,7 @@
 | Website URL (default) | ✅ built |
 | Pasted client documentation (text, ≤200k chars, treated as confidential) | ✅ built |
 | Crawl depth 5 / 10 / 25 pages | ✅ built |
-| File upload (PDF/DOCX), app-store listings, API specs, repo access | ⏳ later — source adapter interface is ready (`src/lib/sources/`) |
+| File upload (PDF/DOCX), app-store listings, API specs, repo access | ⏳ later - source adapter interface is ready (`src/lib/sources/`) |
 
 ## Functional requirements
 | # | Requirement | Where |

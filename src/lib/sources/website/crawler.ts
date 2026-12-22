@@ -116,7 +116,7 @@ export async function crawlSite(start: URL, opts: CrawlOptions): Promise<CrawlRe
     broken: [],
   };
 
-  // 1) Homepage first — it also tells us the canonical origin after redirects.
+  // 1) Homepage first - it also tells us the canonical origin after redirects.
   const home = await fetchPage(start, true, opts).catch((e: Error) => {
     report.errors.push({ url: start.toString(), error: e.message });
     return null;

@@ -8,7 +8,7 @@ import type { SafeFetchResult } from "@/lib/security/safe-fetch";
 const SITE: Record<string, { type: string; body: string; status?: number }> = {
   "https://acme.test/": {
     type: "text/html",
-    body: `<html><head><title>Acme Plumbing — Emergency plumbers</title><meta name="description" content="24/7 plumbing for homes and businesses."></head>
+    body: `<html><head><title>Acme Plumbing - Emergency plumbers</title><meta name="description" content="24/7 plumbing for homes and businesses."></head>
       <body><nav><a href="/about">About</a><a href="/services">Services</a><a href="/contact">Contact</a><a href="/blog">Blog</a></nav>
       <main><h1>Fast, reliable plumbing</h1><p>We fix leaks, boilers and drains across the city. Book online or call us any time.</p></main>
       <a href="/private/area">Private</a><a href="/blog/post-1">Post 1</a><a href="/blog/post-2">Post 2</a><a href="/blog/post-3">Post 3</a><a href="/blog/post-4">Post 4</a>

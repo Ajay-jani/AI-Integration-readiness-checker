@@ -1,7 +1,7 @@
 # Design reference analysis
 
-Reference: https://encircle-ai.vercel.app/index.html (Encircle's own site). Used for **visual identity only** — colours,
-type, radii, tone — not layouts. The checker is a data-dense work tool; the reference is a marketing site.
+Reference: https://encircle-ai.vercel.app/index.html (Encircle's own site). Used for **visual identity only** - colours,
+type, radii, tone - not layouts. The checker is a data-dense work tool; the reference is a marketing site.
 
 ## Extracted from the reference CSS
 | Aspect | Reference | Adopted as |
@@ -20,7 +20,7 @@ type, radii, tone — not layouts. The checker is a data-dense work tool; the re
 ## Deliberate departures
 - **Gold text for small type is darkened to `#8D6500`** (`--brand-gold-text`): `#EDA800` on white fails WCAG AA for text.
   Bright gold is kept for fills, bars and decorative accents only.
-- Semantic colours (success/warning/error/info) added — the reference has none; tuned warm to sit with the palette.
+- Semantic colours (success/warning/error/info) added - the reference has none; tuned warm to sit with the palette.
   No blue as a brand colour (the reference has none); info uses a muted teal-slate.
 - Denser spacing and 13–15 px body text in tables: reports need scanning, not scrolling.
 - Logo: official `logo-dark.svg` from the reference, stored at `public/brand/encircle-logo.svg` (verified paths only).

@@ -116,7 +116,7 @@ export const titleCase = (s: string) => s.replace(/\b([a-z])/g, (m) => m.toUpper
 
 /** Splits "Service Name | Brand" / "Service Name – Brand" titles and returns the part that is not the brand. */
 export function stripBrand(title: string, brand: string | null): string {
-  const parts = title.split(/\s+[|–—\-:·•]\s+/).map((p) => p.trim()).filter(Boolean);
+  const parts = title.split(/\s+[|–\u2014\-:·•]\s+/).map((p) => p.trim()).filter(Boolean);
   if (parts.length < 2) return title.trim();
   const b = brand ? norm(brand) : "";
   const keep = parts.filter((p) => !b || !norm(p).includes(b));

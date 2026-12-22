@@ -1,4 +1,4 @@
-# ADR 0001 — Free-tier stack: Vercel + Supabase + Inngest
+# ADR 0001 - Free-tier stack: Vercel + Supabase + Inngest
 
 **Status:** accepted (2026-12-21) · **Decider:** Encircle (user approval)
 
@@ -9,7 +9,7 @@ longer than a comfortable single request.
 ## Decision
 - **Vercel** (Next.js host). Hobby plan for internal evaluation.
 - **Supabase Postgres** (free tier) via Drizzle + postgres-js (`prepare:false` for the pooler). Local dev uses embedded
-  **PGlite** — zero setup, same SQL and migrations.
+  **PGlite** - zero setup, same SQL and migrations.
 - **Inngest** (free tier, 50k executions/month) for durable background steps; inline `after()` runner locally.
 
 ## Consequences

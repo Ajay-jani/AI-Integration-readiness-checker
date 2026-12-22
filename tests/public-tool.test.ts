@@ -374,7 +374,7 @@ describe("renderAuditPdfLite", () => {
       effortLabel: "Quick plug-in",
       feasibility: "ready",
       matchesObjective: true,
-      basedOn: [{ ref: "E1", text: "Find your routine — https://example.com/a-very-long-url-without-spaces-that-must-be-cut-somewhere-sensible" }],
+      basedOn: [{ ref: "E1", text: "Find your routine - https://example.com/a-very-long-url-without-spaces-that-must-be-cut-somewhere-sensible" }],
       source: "rules" as const,
     };
     const report: PublicReport = {

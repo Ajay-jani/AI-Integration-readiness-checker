@@ -114,7 +114,7 @@ function visitorText(r: PublicReport, name: string, link: string | undefined, ha
     `Hi ${name},`,
     `Thanks for scanning ${r.host}. ${hasPdf ? "Your full audit is attached as a PDF." : "Your full audit is ready at the link below."}`,
     r.readiness ? `Your AI readiness score: ${r.readiness.score}/100 (${scoreScale(r.readiness.score).heading})` : "",
-    ...r.cards.map((c, i) => `${i + 1}. ${c.title} — ${c.effortLabel}, ${c.connectionLabel}`),
+    ...r.cards.map((c, i) => `${i + 1}. ${c.title} - ${c.effortLabel}, ${c.connectionLabel}`),
     link ? `View your report: ${link}` : "",
     "These are likely opportunities based on public pages, not a full audit.",
   ]

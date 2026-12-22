@@ -13,7 +13,7 @@ export interface CapabilityCategory {
   defaultConnection: "api" | "webhook" | "embed";
 }
 
-export const CATALOGUE_VERSION = "catalogue@2026.12.2";
+export const CATALOGUE_VERSION = "catalogue@2026.12.3";
 
 export const CATALOGUE: CapabilityCategory[] = [
   {
@@ -127,7 +127,7 @@ export const CATALOGUE: CapabilityCategory[] = [
   {
     id: "modernization",
     name: "Existing application modernisation",
-    description: "Adding AI features into the existing app/platform via APIs, plugins or a sidecar service — without a rebuild.",
+    description: "Adding AI features into the existing app/platform via APIs, plugins or a sidecar service - without a rebuild.",
     typicalPrerequisites: ["Extension mechanism (API, plugins, app framework)", "Access to code or platform admin"],
     goodFitWhen: "Platform with known extension points (Shopify apps, WordPress plugins, custom Next.js app).",
     poorFitWhen: "Closed platform with no extension points.",

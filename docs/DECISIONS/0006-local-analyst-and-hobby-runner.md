@@ -1,4 +1,4 @@
-# ADR 0006 — No-API local analyst by default; pipeline runs inside the request on Vercel Hobby
+# ADR 0006 - No-API local analyst by default; pipeline runs inside the request on Vercel Hobby
 
 Status: accepted · 2026-12-21
 

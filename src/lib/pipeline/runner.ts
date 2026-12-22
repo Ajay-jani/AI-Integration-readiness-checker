@@ -3,8 +3,8 @@ import { finaliseAssessment, runBusiness, runDetect, runDiscover, runOpportuniti
 
 /**
  * Stage order and failure policy (same for the inline runner and Inngest):
- *  - discover, detect: required — failure fails the assessment
- *  - business, opportunities, score: optional — failure/skip yields a PARTIAL assessment, never invented output
+ *  - discover, detect: required - failure fails the assessment
+ *  - business, opportunities, score: optional - failure/skip yields a PARTIAL assessment, never invented output
  *  - report: always attempted so deterministic findings are delivered
  */
 export const REQUIRED = [runDiscover, runDetect] as const;

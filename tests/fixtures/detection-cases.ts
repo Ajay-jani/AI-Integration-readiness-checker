@@ -1,7 +1,7 @@
 /**
  * Labelled detection cases (synthetic but modelled on real page source patterns).
  * Used by tests AND by `npm run eval:detect` (precision/recall). Real-site captures are added in Milestone 4
- * under tests/fixtures/real/ — see docs/AI_EVALUATION.md.
+ * under tests/fixtures/real/ - see docs/AI_EVALUATION.md.
  *
  * expectPresent: technologies that MUST be detected at certainty >= minCertainty
  * expectAbsent:  technologies that must NOT be detected at confirmed/inferred (misleading-signal checks)

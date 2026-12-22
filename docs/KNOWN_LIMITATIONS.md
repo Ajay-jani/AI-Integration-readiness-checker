@@ -8,7 +8,7 @@
    evidence. The optional AI stages have not been run against a live model here.
 3. **JavaScript rendering is optional** (ADR 0007): only where Chromium exists (Docker, local Chrome), max 5 pages per scan.
    On Vercel Hobby client-rendered sites still yield thin evidence; the score marks it. Not yet tested on a real JS-only site.
-4. **Grounding is lexical**: it verifies a citation exists and shares words with the claim — not that the claim is true.
+4. **Grounding is lexical**: it verifies a citation exists and shares words with the claim - not that the claim is true.
    Weak claims are flagged, not removed.
 5. Only public pages; nothing about back-office systems, data quality or internal processes can be confirmed.
 6. Header/meta-only detections are spoofable and labelled as such; assets on other hosts are capped at "possible".
@@ -36,7 +36,7 @@
      "No endpoints found matching your data policy", allow free models in https://openrouter.ai/settings/privacy .
 10g. Email is paused until SMTP is filled in; visitors download the PDF and the team sees leads in /admin.
 11. Inputs: URL + pasted text only. File upload (PDF/DOCX), app-store and API-spec sources not built yet.
-12. No cost/price estimates — relative sizing only, by design.
+12. No cost/price estimates - relative sizing only, by design.
 13. No re-run/compare between assessments of the same site yet.
 
 ## Security

@@ -1,4 +1,4 @@
-# ADR 0005 — Deterministic-first detection and scoring
+# ADR 0005 - Deterministic-first detection and scoring
 
 **Status:** accepted (2026-12-21)
 
@@ -14,5 +14,5 @@ Reproducible, explainable, testable (benchmark + unit tests), immune to model dr
 dimensions that matter most for trust.
 
 ## Consequences
-New technologies need a rule (cheap to add, must come with a fixture). Rubric weights are a business choice — change
+New technologies need a rule (cheap to add, must come with a fixture). Rubric weights are a business choice - change
 them deliberately, bump the version, and note it in CHANGELOG.

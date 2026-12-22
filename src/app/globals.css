@@ -3,12 +3,12 @@
 @import "./tool.css";
 
 /*
- * Encircle design tokens — extracted from the reference site's CSS (see docs/DESIGN_REFERENCE_ANALYSIS.md).
+ * Encircle design tokens - extracted from the reference site's CSS (see docs/DESIGN_REFERENCE_ANALYSIS.md).
  * Components use these semantic tokens only; no raw hex values in components.
  */
 :root {
   /* Brand */
-  --brand-gold: #eda800;          /* logo gold — fills, bars, accents (not for text on white) */
+  --brand-gold: #eda800;          /* logo gold - fills, bars, accents (not for text on white) */
   --brand-gold-hover: #d49600;
   --brand-gold-text: #8d6500;     /* gold for text/links: 5.3:1 on white (AA) */
   --brand-gold-soft: #fde7a6;

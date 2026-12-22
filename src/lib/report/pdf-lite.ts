@@ -127,7 +127,7 @@ function scoreRing(w: Writer, cx: number, cy: number, r: number, score: number) 
 
 export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: string } = {}): Promise<Buffer> {
   const doc = await PDFDocument.create();
-  doc.setTitle(`AI Integration Readiness Audit — ${r.host}`);
+  doc.setTitle(`AI Integration Readiness Audit - ${r.host}`);
   doc.setAuthor("Encircle Technologies");
   doc.setCreator("Encircle AI Integration Readiness Checker");
   const w = new Writer(doc, await doc.embedFont(StandardFonts.Helvetica), await doc.embedFont(StandardFonts.HelveticaBold));
@@ -186,7 +186,7 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
       const found = it.status === "found";
       w.page.drawCircle({ x: M + 4, y: w.y - 6, size: 2.6, color: found ? C.green : C.grey });
       const cert = found && it.certainty && it.certainty !== "confirmed" ? ` (${plainCertainty(it.certainty)})` : "";
-      w.text(`${plainItem(it.label)}${it.detail ? ` · ${plainDetail(it.detail)}` : ""}${cert}${found || /^(No |Platform not)/.test(it.label) ? "" : " — not found"}`, { x: M + 14, width: W - 14, size: 9.5, color: found ? C.ink : C.muted });
+      w.text(`${plainItem(it.label)}${it.detail ? ` · ${plainDetail(it.detail)}` : ""}${cert}${found || /^(No |Platform not)/.test(it.label) ? "" : " - not found"}`, { x: M + 14, width: W - 14, size: 9.5, color: found ? C.ink : C.muted });
     }
     w.y -= 6;
   }

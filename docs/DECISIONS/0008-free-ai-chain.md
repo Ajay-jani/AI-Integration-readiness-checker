@@ -1,4 +1,4 @@
-# ADR 0008 — Free AI provider chain, AI only for recommendations
+# ADR 0008 - Free AI provider chain, AI only for recommendations
 
 **Status:** accepted · 2026-12-21
 

@@ -1,4 +1,4 @@
-# ADR 0007 — Public lead-generation tool with admin accounts; optional headless rendering
+# ADR 0007 - Public lead-generation tool with admin accounts; optional headless rendering
 
 Date: 2026-12-21 · Status: accepted · Supersedes ADR 0004 (shared access token) · Partly supersedes ADR 0003 (no JS execution)
 

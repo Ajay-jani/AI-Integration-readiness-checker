@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { countTerm, norm, passageAround } from "./text";
 
-/** Inputs to the local analyst — plain data so it is unit-testable without a database. */
+/** Inputs to the local analyst - plain data so it is unit-testable without a database. */
 export interface LocalPage {
   id: string;
   url: string;
@@ -36,7 +36,7 @@ export interface LocalInput {
   evidence: LocalEvidence[];
   technologies: LocalFinding[];
   capabilities: LocalFinding[];
-  /** Visitor's main objective (public form) — matching categories get a small fit boost. */
+  /** Visitor's main objective (public form) - matching categories get a small fit boost. */
   objective?: string | null;
 }
 
@@ -82,7 +82,7 @@ export class Citer {
     for (const p of pages) {
       const excerpt = passageAround(p.text, cues);
       if (!excerpt) continue;
-      const location = `${p.url} — passage cited by the analyst`;
+      const location = `${p.url} - passage cited by the analyst`;
       const hash = createHash("sha256").update(`text_excerpt|${location}|${excerpt}`).digest("hex").slice(0, 40);
       const dup = this.added.find((a) => a.hash === hash);
       if (dup) return [dup.ref];

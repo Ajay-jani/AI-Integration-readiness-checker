@@ -134,7 +134,7 @@ function levelFromPoints(p: number): Level {
   return p >= 80 ? "high" : p >= 50 ? "medium" : "low";
 }
 
-/** Feasibility classes — explicit, ordered rules. A high priority score is NOT readiness. */
+/** Feasibility classes - explicit, ordered rules. A high priority score is NOT readiness. */
 function classify(op: OpportunityDraft, c: Record<CriterionKey, CriterionScore>, ctx: ScoringContext): { feasibility: Feasibility; reasons: string[] } {
   const r: string[] = [];
   const value = c.businessValue.rating;

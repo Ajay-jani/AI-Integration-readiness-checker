@@ -1,4 +1,4 @@
-# ADR 0003 — The crawler reads HTML; it does not run the site's JavaScript (v1)
+# ADR 0003 - The crawler reads HTML; it does not run the site's JavaScript (v1)
 
 **Status:** accepted (2026-12-21) · partly superseded by ADR 0007 (optional headless rendering through safeFetch)
 

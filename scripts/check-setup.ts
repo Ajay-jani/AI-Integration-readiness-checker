@@ -17,7 +17,7 @@ const fail = (m: string) => {
 };
 
 async function main() {
-  console.log("Encircle AI Readiness Checker — setup check\n");
+  console.log("Encircle AI Readiness Checker - setup check\n");
   let e;
   try {
     e = env();
@@ -68,7 +68,7 @@ async function main() {
       ok(`SMTP login to ${e.SMTP_HOST}:${e.SMTP_PORT} works`);
       if (!e.NOTIFY_EMAIL) fail("NOTIFY_EMAIL empty: the team will not get lead / walkthrough alerts");
       else if (process.argv.includes("--send")) {
-        await transport.sendMail({ from: e.SMTP_FROM, to: e.NOTIFY_EMAIL, subject: "AI Readiness Checker — test email", text: "Email delivery works. New leads and walkthrough requests will arrive at this address." });
+        await transport.sendMail({ from: e.SMTP_FROM, to: e.NOTIFY_EMAIL, subject: "AI Readiness Checker - test email", text: "Email delivery works. New leads and walkthrough requests will arrive at this address." });
         ok(`test email sent to ${e.NOTIFY_EMAIL}`);
       } else info("run with -- --send to send a test email to NOTIFY_EMAIL");
     } catch (err) {
@@ -78,7 +78,7 @@ async function main() {
   }
 
   console.log("\nDatabase");
-  if (!e.DATABASE_URL) info("embedded local database (.data/) — on Vercel, add the free Neon database (sets DATABASE_URL)");
+  if (!e.DATABASE_URL) info("embedded local database (.data/) - on Vercel, add the free Neon database (sets DATABASE_URL)");
   else if (e.DATABASE_URL.startsWith("pglite:")) info(`embedded database at ${e.DATABASE_URL.slice(7)}`);
   else ok("Postgres DATABASE_URL set");
 

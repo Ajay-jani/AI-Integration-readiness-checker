@@ -94,7 +94,7 @@ export function assertUrlShape(url: URL): void {
   } else if (!host.includes(".")) {
     throw new BlockedUrlError("Single-label hostnames are not allowed.", "hostname");
   } else if (/^\d+$/.test(host.split(".").pop() ?? "")) {
-    // Numeric TLD => some odd IP notation (e.g. 0x7f.1) — refuse rather than guess.
+    // Numeric TLD => some odd IP notation (e.g. 0x7f.1) - refuse rather than guess.
     throw new BlockedUrlError("Unusual numeric hostnames are not allowed.", "hostname");
   }
 }

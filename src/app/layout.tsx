@@ -10,7 +10,7 @@ const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["lati
 
 export const metadata: Metadata = {
   title: { default: "AI Integration Readiness Checker · Encircle", template: "%s · AI Readiness · Encircle" },
-  description: "Evidence-backed assessment of where AI can be added to an existing website or application — without rebuilding it.",
+  description: "Evidence-backed assessment of where AI can be added to an existing website or application - without rebuilding it.",
   robots: { index: false, follow: false },
 };
 

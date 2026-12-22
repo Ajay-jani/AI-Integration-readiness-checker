@@ -15,12 +15,13 @@ export function pageName(url: string): string {
 }
 
 /**
- * AI-written sentences sometimes carry their source codes: "…for a reply (E1, E5)." Readers get the sources another way,
- * so the codes are taken out of every text in a saved value. Lists of codes ("E5" on its own) are left alone.
+ * Makes saved report text ready to read. Takes out source codes the AI sometimes leaves in a sentence ("... (E1, E5).")
+ * and turns long dashes into " - ". Lists of codes ("E5" on its own) are left alone. Not for quotes from a website:
+ * those must stay exactly as the site wrote them.
  */
-export function withoutCodes<T>(value: T): T {
-  if (typeof value === "string") return value.replace(/\s*[([]E\d+(?:\s*(?:,|;|and|&|-|–)\s*E\d+)*[)\]]/g, "") as T;
-  if (Array.isArray(value)) return value.map(withoutCodes) as T;
-  if (value && Object.getPrototypeOf(value) === Object.prototype) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withoutCodes(v)])) as T;
+export function cleanText<T>(value: T): T {
+  if (typeof value === "string") return value.replace(/\s*[([]E\d+(?:\s*(?:,|;|and|&|-|–)\s*E\d+)*[)\]]/g, "").replace(/\s*\u2014\s*/g, " - ") as T;
+  if (Array.isArray(value)) return value.map(cleanText) as T;
+  if (value && Object.getPrototypeOf(value) === Object.prototype) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, cleanText(v)])) as T;
   return value; // numbers, dates, null
 }

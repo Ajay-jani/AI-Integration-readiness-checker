@@ -42,11 +42,11 @@ export default function LandingPage() {
         <Reveal as="p" dir="left" className="eyebrow-pill mb-6">
           Free AI Integration Readiness Check
         </Reveal>
-        <Reveal as="h1" r={1} className="h-display hero-title mx-auto max-w-[1000px]">
-          See which <span className="brand-gold brand-gold--mark">AI</span> upgrades your website can add <span className="brand-gold">— without a rebuild</span>
+        <Reveal as="h1" r={1} className="h-display hero-title mx-auto max-w-[1100px]">
+          <span className="inline-block whitespace-nowrap">See how <span className="brand-gold">AI-ready</span></span> <span className="inline-block whitespace-nowrap">your website is</span>
         </Reveal>
         <Reveal as="p" r={2} className="mx-auto mt-5 max-w-[620px] text-lead leading-relaxed text-secondary md:text-sub">
-          We check your public pages, see what your site is built with, and suggest practical AI features that work with what you already have.
+          We scan the site you already have, score it out of 100, and show you practical AI features our team can add without rebuilding it.
         </Reveal>
         <Reveal r={3} className="mx-auto mt-9 max-w-[720px] rounded-[var(--radius-lg)] border border-white/80 bg-white/85 p-5 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.35)] backdrop-blur md:p-7">
           <ScanForm />

@@ -1,4 +1,4 @@
-# Project status — 2026-12-22
+# Project status - 2026-12-22
 
 **Milestone:** the plan document ("Encircle AI Tool Plan") is implemented: a public lead-generation tool with a guided
 3-step flow, an Integration Readiness Score, 3–4 feature cards, lead capture with consent, audit PDF + email, walkthrough
@@ -7,7 +7,7 @@ requests and an admin panel. Requirement-by-requirement status: `docs/PLAN_COMPL
 **Team area (0.7.0, not deployed yet):** one page per scan with five tabs; code in `src/components/scan/`, wording and
 source grouping in `src/lib/report/brief.ts`, styling in `src/app/tool.css` (scoped to `.tool`, no hover movement).
 
-## Live on Vercel (staging) — verified 2026-12-21
+## Live on Vercel (staging) - verified 2026-12-21
 - https://ai-integration-readiness-checker.vercel.app · push to `main` on GitHub = automatic production deploy (~1–2 min).
 - Neon free database connected (`DATABASE_URL`). Fix shipped: `outputFileTracingIncludes` ships `drizzle/` migrations
   with every function (without it every DB call failed with "Can't find meta/_journal.json file").
@@ -40,7 +40,7 @@ npm run dev                      # http://localhost:3000 (public tool) · /admin
 Local admin sign-in: set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ chars) in `.env.local`, restart, sign in at `/admin`.
 Local PDF: `BROWSER_CHANNEL=chrome` uses your installed Chrome.
 
-## Production — all free (Vercel Hobby + Neon free + free AI chain; email paused)
+## Production - all free (Vercel Hobby + Neon free + free AI chain; email paused)
 1. Push the code to a private GitHub repository.
 2. vercel.com → Add New → Project → import the repository → Deploy.
 3. Project → Storage → Create Database → Neon (free) → connect to the project. This sets `DATABASE_URL`.
@@ -52,5 +52,5 @@ Local PDF: `BROWSER_CHANNEL=chrome` uses your installed Chrome.
 On Vercel free there is no Chromium: the PDF is built in pure JavaScript and JS-built sites are read without rendering.
 Vercel's Hobby plan is meant for non-commercial use; move to Pro (or Docker on any host) if Vercel asks.
 
-## Production — Docker (adds Chromium: browser-printed PDF + JS rendering)
+## Production - Docker (adds Chromium: browser-printed PDF + JS rendering)
 Fill `.env` from `.env.example` (+ `POSTGRES_PASSWORD`) → `docker compose up -d --build`, behind an HTTPS reverse proxy.

@@ -17,7 +17,7 @@ E2E_BASE_URL=http://localhost:3000 npx playwright test
 ## Rules
 - Every new detection rule ships with a fixture case (present + a misleading-absent case where relevant).
 - Every bug found in a real assessment becomes a regression test (e.g. "CMS assets on another host" test).
-- LLM code is tested with fake providers — never with live keys in CI.
+- LLM code is tested with fake providers - never with live keys in CI.
 
 ## Latest results (2026-12-21)
 typecheck ✓ · lint ✓ (0 warnings) · unit **63/63** ✓ · benchmark 100%/100% (6 synthetic cases) · e2e smoke 1/1 ✓ ·

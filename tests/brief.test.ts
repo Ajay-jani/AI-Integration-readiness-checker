@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { groupSources, ideaTicket, plainReasons, ratingWord, type SavedSource } from "@/lib/report/brief";
-import { withoutCodes } from "@/lib/report/public-names";
+import { cleanText } from "@/lib/report/public-names";
 
 const src = (n: number, kind: string, excerpt: string, path = `/p${n}`, confidential = false): SavedSource => ({ ref: `E${n}`, kind, excerpt, location: `https://shop.example${path}`, confidential });
 
@@ -25,9 +25,12 @@ describe("scan workspace: sources", () => {
 });
 
 describe("scan workspace: wording", () => {
+  it("turns long dashes into a normal hyphen", () => {
+    expect(cleanText({ a: "Replies fast \u2014 day and night", b: "wait\u2014now" })).toEqual({ a: "Replies fast - day and night", b: "wait - now" });
+  });
   it("takes source codes out of sentences and keeps lists of codes, dates and ordinary brackets", () => {
     const at = new Date();
-    const v = withoutCodes({ text: "Staff read every message (E1, E5 and E18). Ask (first) [E2].", evidence: ["E1"], at, n: null });
+    const v = cleanText({ text: "Staff read every message (E1, E5 and E18). Ask (first) [E2].", evidence: ["E1"], at, n: null });
     expect(v).toEqual({ text: "Staff read every message. Ask (first).", evidence: ["E1"], at, n: null });
   });
   it("says three technical reasons with one meaning only once", () => {

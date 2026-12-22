@@ -12,7 +12,7 @@ async function main() {
   if (!url) throw new Error("Usage: npm run assess -- <url> [maxPages]");
   const started = Date.now();
   const id = await createAssessment({ url, maxPages: pages ? Number(pages) : 10 }, { dispatch: false });
-  console.log(`assessment ${id} — running…`);
+  console.log(`assessment ${id} - running…`);
   await runPipelineInline(id);
   const v = (await getAssessmentView(id))!;
   console.log(`status: ${v.assessment.status} in ${((Date.now() - started) / 1000).toFixed(1)}s`);
@@ -23,13 +23,13 @@ async function main() {
   console.log("capabilities:", v.capabilities.map((c) => c.label).join("; ") || "none");
   const prof = v.profile?.data as { businessName?: string; summary?: { text: string }; industry?: { value: string }; businessModel?: { value: string; explanation: string }; offerings?: { name: string }[]; customerSegments?: { text: string }[] } | undefined;
   if (prof) {
-    console.log(`business: ${prof.businessName} · ${prof.industry?.value} · ${prof.businessModel?.value} — ${prof.businessModel?.explanation}`);
+    console.log(`business: ${prof.businessName} · ${prof.industry?.value} · ${prof.businessModel?.value} - ${prof.businessModel?.explanation}`);
     console.log(`summary: ${prof.summary?.text}`);
     console.log(`offerings: ${(prof.offerings ?? []).map((o) => o.name).join("; ")}`);
     console.log(`segments: ${(prof.customerSegments ?? []).map((s) => s.text).join(" | ")}`);
   }
   console.log("opportunities:");
-  for (const o of v.opportunities) console.log(`  ${o.rank}. ${o.title} — ${o.feasibility}, ${o.priorityScore} [${o.evidenceRefs.join(",")}]`);
+  for (const o of v.opportunities) console.log(`  ${o.rank}. ${o.title} - ${o.feasibility}, ${o.priorityScore} [${o.evidenceRefs.join(",")}]`);
   console.log("rejected:", v.notRecommended.map((n) => n.categoryId).join(", "));
   console.log(`open in admin: http://localhost:3000/admin/scans/${id}   (visitor view: /scan/${id})`);
   process.exit(0);

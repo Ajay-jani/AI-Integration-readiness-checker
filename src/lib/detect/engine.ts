@@ -33,7 +33,7 @@ const MAX_HTML_SCAN = 2_000_000;
 export function matchSignals(input: DetectionInput): Signal[] {
   const out: Signal[] = [];
   const html = input.html.length > MAX_HTML_SCAN ? input.html.slice(0, MAX_HTML_SCAN) : input.html;
-  // Inline script code only — used by "script"-scoped patterns so prose that merely mentions a global does not match.
+  // Inline script code only - used by "script"-scoped patterns so prose that merely mentions a global does not match.
   const inlineScripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join("\n");
   const headers = Object.fromEntries(Object.entries(input.headers).map(([k, v]) => [k.toLowerCase(), v]));
 
@@ -46,27 +46,27 @@ export function matchSignals(input: DetectionInput): Signal[] {
       switch (p.type) {
         case "header": {
           const v = headers[p.name.toLowerCase()];
-          if (v != null && (!p.value || p.value.test(v))) push(`${input.url} — response header "${p.name}"`, `${p.name}: ${v}`);
+          if (v != null && (!p.value || p.value.test(v))) push(`${input.url} - response header "${p.name}"`, `${p.name}: ${v}`);
           break;
         }
         case "cookie": {
           const c = input.cookieNames.find((n) => p.name.test(n));
-          if (c) push(`${input.url} — Set-Cookie`, `cookie name: ${c}`);
+          if (c) push(`${input.url} - Set-Cookie`, `cookie name: ${c}`);
           break;
         }
         case "script": {
           const s = input.scriptSrcs.find((src) => p.src.test(src));
-          if (s) push(`${input.url} — <script src>`, s);
+          if (s) push(`${input.url} - <script src>`, s);
           break;
         }
         case "url": {
           const u = input.urls.find((href) => p.href.test(href));
-          if (u) push(`${input.url} — linked resource`, u);
+          if (u) push(`${input.url} - linked resource`, u);
           break;
         }
         case "meta": {
           const v = input.meta[p.name.toLowerCase()];
-          if (v && p.content.test(v)) push(`${input.url} — <meta name="${p.name}">`, `${p.name}: ${v}`);
+          if (v && p.content.test(v)) push(`${input.url} - <meta name="${p.name}">`, `${p.name}: ${v}`);
           break;
         }
         case "html": {
@@ -79,7 +79,7 @@ export function matchSignals(input: DetectionInput): Signal[] {
             const urlHost = /https?:\/\/([a-z0-9.-]+)[^\s"'<>]*$/i.exec(source.slice(Math.max(0, m.index - 200), m.index))?.[1]?.toLowerCase();
             const pageHost = new URL(input.url).hostname.toLowerCase().replace(/^www\./, "");
             const external = urlHost && urlHost.replace(/^www\./, "") !== pageHost ? urlHost : undefined;
-            push(`${input.url} — page source (${p.label})${external ? ` on ${external}` : ""}`, snippet, external);
+            push(`${input.url} - page source (${p.label})${external ? ` on ${external}` : ""}`, snippet, external);
           }
           break;
         }

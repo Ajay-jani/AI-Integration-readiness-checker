@@ -48,7 +48,7 @@ export class OpenAICompatibleProvider implements LlmProvider {
     const models = this.o.modelResolver ? await this.o.modelResolver() : this.o.models;
     let last: unknown;
     // Free models are often rate-limited at their source: try each model in turn (one request each).
-    // An account-level quota (e.g. free requests per day) stops at once — the other models share it.
+    // An account-level quota (e.g. free requests per day) stops at once - the other models share it.
     for (const model of models) {
       if (signal.aborted) break;
       try {

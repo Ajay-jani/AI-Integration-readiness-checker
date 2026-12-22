@@ -17,7 +17,7 @@ export { runChain, cooldowns, type ChainEntry } from "./chain";
 
 /**
  * The AI providers to try, in order (LLM_CHAIN), keeping only those with a key. Free setup:
- * Gemini (best free model, then fallback models — each its own free quota, same key) → OpenRouter free models → Groq free
+ * Gemini (best free model, then fallback models - each its own free quota, same key) → OpenRouter free models → Groq free
  * → Claude (paid key, optional) → rule-based analyst.
  * Empty list = no AI: the business and opportunity stages use the built-in rule-based analyst (src/lib/intel/local).
  */

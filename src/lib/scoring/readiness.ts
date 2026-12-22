@@ -1,7 +1,7 @@
 /**
  * Integration Readiness Score (0–100): how easily AI features can connect to the EXISTING site through APIs,
  * webhooks or embeddable components, without rewriting core systems. Computed only from signals detected
- * by code (src/lib/detect) — never by an AI model — so the same site gives the same score.
+ * by code (src/lib/detect) - never by an AI model - so the same site gives the same score.
  *
  * Five components (max points): platform API access (30) · room for embeddable components (20) ·
  * webhook & automation hooks (15) · structured content AI can use (20) · existing touchpoints (15).

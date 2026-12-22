@@ -19,11 +19,11 @@ function clinic(): LocalInput {
     host: "smiles.example.com",
     pages,
     evidence: [
-      { ref: "E1", kind: "meta_tag", location: "https://smiles.example.com/ — <meta name=\"generator\">", excerpt: "generator: WordPress 6.6", pageId: "p1", confidential: false },
-      { ref: "E2", kind: "text_excerpt", location: "https://smiles.example.com/ — <title> / meta description", excerpt: "Bright Smiles Dental Clinic | Family Dentist — Gentle family dentist offering whitening, implants and orthodontics.", pageId: "p1", confidential: false },
-      { ref: "E3", kind: "form", location: "https://smiles.example.com/ — form #1", excerpt: "Form purpose: booking, contact. Fields: Name (text), Date (date), Message (textarea).", pageId: "p1", confidential: false },
-      { ref: "E4", kind: "text_excerpt", location: "https://smiles.example.com/faq — <title> / meta description", excerpt: "FAQ | Bright Smiles Dental Clinic — Answers about insurance, payment plans and treatments.", pageId: "p3", confidential: false },
-      { ref: "E5", kind: "text_excerpt", location: "https://smiles.example.com/services/teeth-whitening — <title> / meta description", excerpt: "Teeth Whitening | Bright Smiles Dental Clinic — Professional teeth whitening in one visit.", pageId: "p2", confidential: false },
+      { ref: "E1", kind: "meta_tag", location: "https://smiles.example.com/ - <meta name=\"generator\">", excerpt: "generator: WordPress 6.6", pageId: "p1", confidential: false },
+      { ref: "E2", kind: "text_excerpt", location: "https://smiles.example.com/ - <title> / meta description", excerpt: "Bright Smiles Dental Clinic | Family Dentist - Gentle family dentist offering whitening, implants and orthodontics.", pageId: "p1", confidential: false },
+      { ref: "E3", kind: "form", location: "https://smiles.example.com/ - form #1", excerpt: "Form purpose: booking, contact. Fields: Name (text), Date (date), Message (textarea).", pageId: "p1", confidential: false },
+      { ref: "E4", kind: "text_excerpt", location: "https://smiles.example.com/faq - <title> / meta description", excerpt: "FAQ | Bright Smiles Dental Clinic - Answers about insurance, payment plans and treatments.", pageId: "p3", confidential: false },
+      { ref: "E5", kind: "text_excerpt", location: "https://smiles.example.com/services/teeth-whitening - <title> / meta description", excerpt: "Teeth Whitening | Bright Smiles Dental Clinic - Professional teeth whitening in one visit.", pageId: "p2", confidential: false },
       { ref: "E6", kind: "document_excerpt", location: "Client documentation", excerpt: "CONFIDENTIAL patient list", pageId: null, confidential: true },
     ],
     technologies: [{ key: "wordpress", label: "WordPress", category: "cms", certainty: "confirmed", refs: ["E1"], integration: "WordPress REST API (/wp-json), custom plugins, webhooks via plugins" }],
@@ -35,7 +35,7 @@ function clinic(): LocalInput {
   };
 }
 
-describe("local analyst — business understanding", () => {
+describe("local analyst - business understanding", () => {
   const input = clinic();
   const citer = new Citer(input);
   const { profile, facts } = analyseBusiness(input, citer);
@@ -51,6 +51,14 @@ describe("local analyst — business understanding", () => {
   });
   it("finds offerings from service pages and headings", () => {
     expect(profile.offerings.map((o) => o.name)).toContain("Teeth Whitening");
+  });
+  it("keeps a title with a hyphen out of the description, in new and older scans", () => {
+    for (const dash of ["-", "\u2014"]) {
+      const input = clinic();
+      input.pages[0].title = "Home - Bright Smiles";
+      input.evidence[1].excerpt = `Home - Bright Smiles ${dash} Gentle dentist for families.`;
+      expect(analyseBusiness(input, new Citer(input)).profile.summary.text).toContain("“Gentle dentist for families”");
+    }
   });
   it("counts a form repeated on every page once", () => {
     const input = clinic();
@@ -82,7 +90,7 @@ describe("local analyst — business understanding", () => {
   });
 });
 
-describe("local analyst — opportunities", () => {
+describe("local analyst - opportunities", () => {
   const input = clinic();
   const citer = new Citer(input);
   const { profile, facts } = analyseBusiness(input, citer);

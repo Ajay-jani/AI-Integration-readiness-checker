@@ -12,7 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 /**
- * Domain model — see docs/DOMAIN_MODEL.md.
+ * Domain model - see docs/DOMAIN_MODEL.md.
  * Rule of thumb: raw evidence is immutable; every conclusion (finding, opportunity, score)
  * points back to evidence rows so the report is fully traceable.
  */
@@ -40,7 +40,7 @@ export const assessments = pgTable(
     status: text("status", { enum: ASSESSMENT_STATUS }).notNull().default("queued"),
     /** Crawl limits, provider, etc. frozen at creation so re-runs are reproducible. */
     config: jsonb("config").$type<AssessmentConfig>().notNull(),
-    /** Versions of prompts / rubric / rules used — recorded for reproducibility. */
+    /** Versions of prompts / rubric / rules used - recorded for reproducibility. */
     versions: jsonb("versions").$type<Record<string, string>>().notNull().default({}),
     /** Optional business context from the user (who they are, goals). Treated as user-provided evidence. */
     context: text("context"),

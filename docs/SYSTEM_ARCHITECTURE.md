@@ -21,14 +21,14 @@ Browser ──► Next.js 16 on Vercel Hobby (free) ─────────�
 | `config/env.ts` | Validated configuration, production guards | zod |
 | `security/` | URL policy, DNS-pinned fetch with size/time/redirect limits | undici, ipaddr.js |
 | `sources/website`, `sources/documents` | Turn a source into pages + **evidence** rows | security |
-| `detect/` | Deterministic fingerprints → technology + capability findings | — (pure) |
+| `detect/` | Deterministic fingerprints → technology + capability findings | - (pure) |
 | `llm/` | Provider interface, structured output, retries, policy block, call log | SDKs |
 | `intel/` | Catalogue, schemas, prompts, grounding (citation verification) | llm |
-| `intel/local/` | **Local analyst** (default): text utils, industry/segment taxonomy, citer, business + opportunity rules | — (pure) |
-| `scoring/` | Rubric → priority score + feasibility class | — (pure) |
+| `intel/local/` | **Local analyst** (default): text utils, industry/segment taxonomy, citer, business + opportunity rules | - (pure) |
+| `scoring/` | Rubric → priority score + feasibility class | - (pure) |
 | `pipeline/` | Stage orchestration, idempotent stage runs, Inngest + inline runners | all |
 | `report/` | Read models for UI | db |
-| `db/` | Drizzle schema + client (PGlite dev / postgres-js prod) | — |
+| `db/` | Drizzle schema + client (PGlite dev / postgres-js prod) | - |
 
 ## Key design decisions
 See `docs/DECISIONS/`. In short: free-tier stack (0001), Gemini free + confidential block (0002), no JS execution (0003),
@@ -39,9 +39,9 @@ recommendations (0008).
 ## Execution model
 - Each stage is a `step.run`, so Inngest retries a failed stage without redoing earlier ones and each step stays well
   under Vercel's function limit. `withStage` makes stages idempotent (unique `assessment_id + stage`).
-- Required stages: discover, detect. Optional: business, opportunities, score — failures/skips produce a **partial**
+- Required stages: discover, detect. Optional: business, opportunities, score - failures/skips produce a **partial**
   assessment with a deterministic report rather than a failure.
-- Locally, `PIPELINE_RUNNER=inline` runs the same code via `after()` — no Inngest needed.
+- Locally, `PIPELINE_RUNNER=inline` runs the same code via `after()` - no Inngest needed.
 
 ## Data flow invariants
 - Evidence is immutable once stored; refs (`E1…`) are per assessment and sequential.

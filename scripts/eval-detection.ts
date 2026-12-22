@@ -1,6 +1,6 @@
 /**
  * Technology-detection benchmark: precision / recall over labelled cases.
- * Run: npm run eval:detect     (exit code 1 if below thresholds — use in CI)
+ * Run: npm run eval:detect     (exit code 1 if below thresholds - use in CI)
  * Thresholds and benchmark versioning: docs/AI_EVALUATION.md
  */
 import * as cheerio from "cheerio";
