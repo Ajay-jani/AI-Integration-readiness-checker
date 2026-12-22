@@ -133,7 +133,9 @@
   /* A block with an open dropdown goes above the blocks after it, which would otherwise cover the list */
   .lifts-open:has([role="combobox"][aria-expanded="true"]) { position: relative; z-index: 20; }
 
-  /* ---------------- Buttons: pill + bubble fill from the pointer + comet orbiting the outline ---------------- */
+  /* ---------------- Buttons: pill + bubble fill from the pointer + comet orbiting the outline ----------------
+     Hover as on the Encircle website health checker: white buttons fill with gold from the pointer, gold buttons stay
+     gold; the text stays dark, the edge lines turn white, a second one joins and the edge glows. */
   .btn {
     --x: 50%;
     --y: 50%;
@@ -173,25 +175,23 @@
     transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
     pointer-events: none;
   }
-  .btn:hover::before,
+  .btn:hover:not(:disabled)::before,
   .btn:focus-visible::before { transform: translate(-50%, -50%) scale(1); }
   .btn:active { transform: scale(0.98); }
   .btn:disabled { cursor: not-allowed; opacity: 0.6; }
   .btn--sm { padding: 10px 20px; font-size: 14px; }
-  /* Gold: solid gold pill; bubble is ink */
   .btn--header { min-height: 48px; padding: 0 28px; font-size: 1rem; }
   @media (max-width: 639.98px) { .btn--header { min-height: 44px; padding: 0 18px; font-size: 0.9375rem; } }
-  .btn--gold { background: var(--brand-gold); color: var(--brand-ink); --bubble: var(--brand-ink); }
-  .btn--gold:hover, .btn--gold:focus-visible { color: #fff; }
+  .btn--gold { background: var(--brand-gold); color: var(--brand-ink); }
   /* Ink: solid dark pill; bubble is gold */
   .btn--ink { background: var(--brand-ink); color: #fff; }
   .btn--ink:hover, .btn--ink:focus-visible { color: var(--brand-ink); }
-  /* Outline (default): transparent pill with orbit ring; bubble is gold */
-  .btn--outline { background: rgba(255, 255, 255, 0.7); }
+  /* Outline (default): white pill with orbit ring; bubble is gold */
+  .btn--outline { background: #fff; }
   .btn--ghost { padding-inline: 14px; color: var(--text-secondary); --bubble: var(--brand-gold-wash); }
   .btn--ghost:hover { color: var(--text-heading); }
 
-  .btn-orbit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .btn-orbit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: filter 0.45s ease; }
   .btn-orbit path { fill: none; stroke-width: 2; stroke-linecap: round; }
   .btn-orbit__track { stroke: rgba(26, 26, 26, 0.16); transition: stroke 0.45s ease; }
   .btn-orbit__tail, .btn-orbit__body, .btn-orbit__head {
@@ -203,10 +203,11 @@
   .btn-orbit__body { --lag: 0.1; stroke: var(--brand-gold); stroke-dasharray: 16 84; opacity: 0.7; }
   .btn-orbit__head { --lag: 0.2; stroke: var(--brand-gold-hover); stroke-dasharray: 6 94; stroke-width: 2.5; }
   .btn-orbit__comet--twin { --phase: 0.5; opacity: 0; transition: opacity 0.45s ease; }
-  .btn:hover .btn-orbit__comet--twin, .btn:focus-visible .btn-orbit__comet--twin { opacity: 1; }
-  .btn:hover .btn-orbit__track, .btn:focus-visible .btn-orbit__track { stroke: rgba(255, 255, 255, 0.35); }
-  .btn:hover .btn-orbit path:not(.btn-orbit__track), .btn:focus-visible .btn-orbit path:not(.btn-orbit__track) { stroke: #fff; }
-  .btn--gold .btn-orbit__track, .btn--ink .btn-orbit__track { stroke: transparent; }
+  .btn:hover:not(:disabled) .btn-orbit__comet--twin, .btn:focus-visible .btn-orbit__comet--twin { opacity: 1; }
+  .btn:hover:not(:disabled) .btn-orbit path:not(.btn-orbit__track), .btn:focus-visible .btn-orbit path:not(.btn-orbit__track) { stroke: #fff; }
+  .btn--ink .btn-orbit__track { stroke: transparent; }
+  .btn:hover:not(:disabled) .btn-orbit__track, .btn:focus-visible .btn-orbit__track { stroke: rgba(255, 255, 255, 0.35); }
+  .btn:hover:not(:disabled) .btn-orbit, .btn:focus-visible .btn-orbit { filter: drop-shadow(0 0 4px rgba(237, 168, 0, 0.65)); }
   .btn--ink .btn-orbit__comet path { stroke: var(--brand-gold); }
 
   /* ---------------- Eyebrow pill with pinging dot ---------------- */
@@ -600,7 +601,8 @@ html.lenis, html.lenis body { height: auto; }
   .card-lift:hover, .soft-hover:hover, .card-lift:hover .ec-icon, .card-lift:hover .ec-arrow { transform: none !important; }
   .motion-js [data-reveal] { opacity: 1 !important; translate: none !important; filter: none !important; }
   .motion-js .bar-fill:not(.is-in) { width: var(--w); }
-  .btn-orbit, .hero-grid i, .hero-rings, .hero-rings *, .hero-chip, .aura span { animation: none !important; }
+  .btn::before, .t-btn::before, .t-pill::before { transition: none !important; }
+  .btn-orbit, .btn-orbit path, .hero-grid i, .hero-rings, .hero-rings *, .hero-chip, .aura span { animation: none !important; }
 }
 
 @media print {

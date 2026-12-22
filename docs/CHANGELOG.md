@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.4 - 2026-12-22 - button hover as on the health checker
+### Changed
+- Gold buttons stay gold on hover with dark text and white lines on the edge (they turned black before). White buttons
+  fill with gold from the pointer. Admin buttons use the same fill; "Delete forever" fills red.
+
 ## 0.8.3 - 2026-12-22 - admin signs in with a username
 ### Changed
 - The admin sign-in asks for a username (an email address also works). `ADMIN_USERNAME` replaces `ADMIN_EMAIL`.

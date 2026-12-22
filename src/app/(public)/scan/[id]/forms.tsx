@@ -97,10 +97,10 @@ export function WalkthroughButton({ id, alreadyRequested }: { id: string; alread
           {state.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className={`${buttonClass("gold")} group max-sm:w-full max-sm:whitespace-normal max-sm:px-5`}>
+      <button type="submit" disabled={pending} className={`${buttonClass("gold")} max-sm:w-full max-sm:whitespace-normal max-sm:px-5`}>
         <CalendarIcon className="shrink-0" />
         {pending ? "Sending…" : "Request a Live Prototype / Integration Walkthrough"}
-        <ArrowRightIcon className="shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+        <ArrowRightIcon className="shrink-0" />
         <OrbitRing />
       </button>
     </form>

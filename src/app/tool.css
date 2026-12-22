@@ -1,6 +1,7 @@
 /*
  * The team area (/admin) is a working tool, not a marketing page: flat, compact and still. Everything is scoped to .tool,
- * so the public pages keep the brand site's motion. Nothing here moves on hover; colour alone shows what is clickable.
+ * so the public pages keep the brand site's motion. Nothing here moves on hover, except the
+ * gold fill of buttons, which is the same everywhere.
  */
 .tool .card-lift:hover, .tool .card-lift:hover .ec-icon { transform: none; }
 .motion-js .tool [data-reveal] { opacity: 1; translate: none; filter: none; transition: none; }
@@ -17,11 +18,17 @@
   .t-card--lead { border-color: var(--brand-gold); background: linear-gradient(180deg, var(--surface-warm), #fff 60%); }
   .t-label { font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); }
 
-  .t-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; font-size: 0.875rem; font-weight: 600; color: var(--text-heading); white-space: nowrap; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; }
-  .t-btn:hover { background: var(--surface-warm); border-color: var(--brand-gold); }
+  .t-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; font-size: 0.875rem; font-weight: 600; color: var(--text-heading); white-space: nowrap; cursor: pointer; transition: border-color 0.3s; }
   .t-btn:disabled { opacity: 0.45; pointer-events: none; }
   .t-btn--gold { background: var(--brand-gold); border-color: var(--brand-gold); color: var(--brand-ink); }
-  .t-btn--gold:hover { background: var(--brand-gold-hover); border-color: var(--brand-gold-hover); }
+  /* Same hover as the public buttons, without the running line: gold fills from the pointer (bubble-origin.tsx), and a
+     button that is already gold gets a white edge. --bubble changes the fill, e.g. red for "Delete forever". */
+  .t-btn, .t-pill { --x: 50%; --y: 50%; --bubble: var(--brand-gold); position: relative; isolation: isolate; overflow: hidden; }
+  .t-btn::before, .t-pill::before { content: ""; position: absolute; left: var(--x); top: var(--y); z-index: -1; width: 300%; aspect-ratio: 1; border-radius: 50%; background: var(--bubble); transform: translate(-50%, -50%) scale(0); transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; }
+  .t-btn::after, .t-pill::after { content: ""; position: absolute; inset: 1px; border-radius: inherit; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.75); opacity: 0; transition: opacity 0.45s; pointer-events: none; }
+  :is(.t-btn, .t-pill):is(:hover:not(:disabled), :focus-visible)::before { transform: translate(-50%, -50%) scale(1); }
+  :is(.t-btn, .t-pill):is(:hover:not(:disabled), :focus-visible)::after { opacity: 1; }
+  .t-btn:is(:hover:not(:disabled), :focus-visible) { border-color: var(--brand-gold); color: var(--brand-ink); }
   .t-icon-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-sm); color: var(--text-secondary); cursor: pointer; }
   .t-icon-btn:hover { background: var(--surface-sunken); color: var(--text-heading); }
   .t-link { font-size: 0.875rem; font-weight: 600; color: var(--text-heading); text-decoration: underline; text-decoration-color: var(--brand-gold); text-underline-offset: 4px; text-decoration-thickness: 2px; }

@@ -61,7 +61,7 @@ export function PickBox({ bulk, scans, label, children }: { bulk: Bulk; scans: P
   );
 }
 
-const PILL = "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 py-2.5 sm:px-4 text-small font-semibold transition-colors duration-300 disabled:opacity-60";
+const PILL = "t-pill inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 py-2.5 sm:px-4 text-small font-semibold transition-colors duration-300 disabled:opacity-60";
 
 /** Floating bar while scans are ticked, plus the message with "Undo" afterwards. */
 export function BulkBar({ bulk, mode }: { bulk: Bulk; mode: "list" | "trash" }) {
@@ -82,18 +82,18 @@ export function BulkBar({ bulk, mode }: { bulk: Bulk; mode: "list" | "trash" }) 
           <div role="group" aria-label="Actions for the selected scans" className="bulk-bar pointer-events-auto flex flex-wrap items-center justify-center gap-x-1 gap-y-2 rounded-[var(--radius-lg)] bg-brand-ink p-2.5 sm:gap-2 text-white sm:rounded-full sm:pl-5">
             <span className="w-full text-center text-small font-semibold tabular-nums sm:mr-2 sm:w-auto">{plural(picked.length, "scan")} selected</span>
             {mode === "list" ? (
-              <button type="button" disabled={busy} onClick={() => bulk.run("trash", picked.map((s) => s.id))} className={`${PILL} bg-gold text-brand-ink hover:bg-gold-soft`}>
+              <button type="button" disabled={busy} onClick={() => bulk.run("trash", picked.map((s) => s.id))} className={`${PILL} bg-gold text-brand-ink`}>
                 <TrashIcon size={16} /> {busy ? "Working…" : "Move to trash"}
               </button>
             ) : (
-              <button type="button" disabled={busy} onClick={() => bulk.run("restore", picked.map((s) => s.id))} className={`${PILL} bg-gold text-brand-ink hover:bg-gold-soft`}>
+              <button type="button" disabled={busy} onClick={() => bulk.run("restore", picked.map((s) => s.id))} className={`${PILL} bg-gold text-brand-ink`}>
                 <RestoreIcon size={16} /> {busy ? "Working…" : "Restore"}
               </button>
             )}
-            <button type="button" disabled={busy} onClick={() => setAsk(true)} className={`${PILL} border border-white/25 text-inverse-error hover:bg-white/10`}>
+            <button type="button" disabled={busy} onClick={() => setAsk(true)} className={`${PILL} border border-white/25 text-inverse-error [--bubble:var(--error-fill)] enabled:hover:text-white focus-visible:text-white`}>
               Delete forever
             </button>
-            <button type="button" disabled={busy} onClick={bulk.clear} className={`${PILL} text-white hover:bg-white/10`}>
+            <button type="button" disabled={busy} onClick={bulk.clear} className={`${PILL} text-white enabled:hover:text-brand-ink focus-visible:text-brand-ink`}>
               Cancel
             </button>
           </div>
@@ -103,11 +103,11 @@ export function BulkBar({ bulk, mode }: { bulk: Bulk; mode: "list" | "trash" }) 
               {!note.error && <CheckIcon size={16} className="shrink-0 text-gold" />}
               <span className={note.error ? "text-inverse-error" : ""}>{note.text}</span>
               {note.undo && (
-                <button type="button" disabled={busy} onClick={() => bulk.run("restore", note.undo!)} className={`${PILL} bg-gold text-brand-ink hover:bg-gold-soft`}>
+                <button type="button" disabled={busy} onClick={() => bulk.run("restore", note.undo!)} className={`${PILL} bg-gold text-brand-ink`}>
                   Undo
                 </button>
               )}
-              <button type="button" onClick={dismiss} className={`${PILL} text-white hover:bg-white/10`}>
+              <button type="button" onClick={dismiss} className={`${PILL} text-white enabled:hover:text-brand-ink focus-visible:text-brand-ink`}>
                 Close
               </button>
             </div>
@@ -146,10 +146,10 @@ function DeleteDialog({ bulk, onClose }: { bulk: Bulk; onClose: () => void }) {
       </div>
       <div className="mt-6 flex flex-wrap justify-end gap-2">
         {/* First in the dialog, so it gets the focus: pressing Enter by accident deletes nothing */}
-        <button type="button" disabled={busy} onClick={() => ref.current?.close()} className={`${PILL} border border-line-strong text-heading hover:bg-surface-warm`}>
+        <button type="button" disabled={busy} onClick={() => ref.current?.close()} className={`${PILL} border border-line-strong text-heading`}>
           {picked.length === 1 ? "Keep it" : "Keep them"}
         </button>
-        <button type="button" disabled={busy} onClick={() => bulk.run("delete", picked.map((s) => s.id), () => ref.current?.close())} className={`${PILL} bg-error text-white hover:bg-error-fill`}>
+        <button type="button" disabled={busy} onClick={() => bulk.run("delete", picked.map((s) => s.id), () => ref.current?.close())} className={`${PILL} bg-error text-white [--bubble:var(--error-fill)]`}>
           <TrashIcon size={16} /> {busy ? "Deleting…" : "Delete forever"}
         </button>
       </div>
