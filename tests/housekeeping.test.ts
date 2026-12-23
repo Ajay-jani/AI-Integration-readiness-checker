@@ -24,7 +24,7 @@ describe("housekeeping (free-tier storage)", () => {
   }, 60_000);
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-  async function scan(o: { daysOld: number; origin: "public" | "admin"; status?: "completed" | "failed"; lead?: boolean }) {
+  async function scan(o: { daysOld: number; origin: "public" | "admin"; status?: "completed" | "failed"; lead?: boolean; score?: number | null }) {
     const [a] = await db
       .insert(schema.assessments)
       .values({
@@ -33,6 +33,7 @@ describe("housekeeping (free-tier storage)", () => {
         host: "example.com",
         origin: o.origin,
         status: o.status ?? "completed",
+        readinessScore: o.score === undefined ? 50 : o.score,
         config: { maxPages: 3, llmProvider: "none", llmModel: "none", respectRobots: true },
         createdAt: new Date(Date.now() - o.daysOld * DAY),
       })
@@ -88,6 +89,9 @@ describe("housekeeping (free-tier storage)", () => {
     await saveLead(id, { name: "[NAME]", email: "back@example.com" });
     const [a] = await db.select().from(schema.assessments).where(eq(schema.assessments.id, id));
     expect(a.trashedAt).toBeNull();
+    // Nothing could be read, so there is no score and no report to send
+    const unread = await scan({ daysOld: 0, origin: "public", score: null });
+    await expect(saveLead(unread, { name: "[NAME]", email: "back@example.com" })).rejects.toThrow(/no report/);
   });
 
   it("deleteScans removes the chosen scans with every attached row, and nothing else", async () => {

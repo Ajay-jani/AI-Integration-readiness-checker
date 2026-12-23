@@ -2,15 +2,15 @@ import { expect, test } from "@playwright/test";
 
 /**
  * End-to-end smoke of the public tool (plan §1–§2) and the admin panel:
- * landing → scan (real crawl of a public site) → lead step → report → walkthrough request → admin sees the lead.
+ * landing → scan (real crawl of a public site) → score during the wait → open report → details for PDF + demo → admin.
  * Target defaults to Encircle's own reference site (polite, we own it). Override with E2E_TARGET.
  * Admin login uses E2E_ADMIN_USERNAME / E2E_ADMIN_PASSWORD (the server's ADMIN_USERNAME / ADMIN_PASSWORD bootstrap).
  */
 const TARGET = process.env.E2E_TARGET ?? "https://encircle-ai.vercel.app/index.html";
 const SHOTS = process.env.E2E_SHOTS ?? "test-results/shots";
 
-test("visitor scans a site, unlocks the report and requests a walkthrough", async ({ page }) => {
-  test.setTimeout(260_000);
+test("visitor scans a site, reads the ideas without signing up, then gets the PDF and a demo", async ({ page }) => {
+  test.setTimeout(420_000); // a scan may take the full 5.5 minutes when the free AI services are busy
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("AI");
   await expect(page.getByRole("link", { name: "Start free scan" })).toBeVisible();
@@ -37,26 +37,17 @@ test("visitor scans a site, unlocks the report and requests a walkthrough", asyn
   await expect(page.locator('input[name="objective"]')).toHaveValue("customer_support");
   await page.getByRole("button", { name: "Scan my website" }).first().click();
   await page.waitForURL(/\/scan\/[0-9a-f-]{36}$/);
-  await expect(page.getByText("Your details")).toBeVisible();
+  // The score shows while the ideas are still being prepared (or the whole report, when the scan was very quick)
+  await expect(page.getByRole("img", { name: /AI readiness score: \d+ out of 100/ }).first()).toBeVisible({ timeout: 90_000 });
   await page.screenshot({ path: `${SHOTS}/scanning.png`, fullPage: true });
 
-  // Step 2: score preview + lead form
-  await expect(page.getByRole("heading", { name: /Where should we send your report\?|Unlock your full report/ })).toBeVisible({ timeout: 220_000 });
-  await expect(page.getByRole("img", { name: /AI readiness score: \d+ out of 100/ })).toBeVisible();
-  await page.screenshot({ path: `${SHOTS}/lead-step.png`, fullPage: true });
-  await page.getByRole("button", { name: "Show my report" }).click();
-  await expect(page.getByText(/Please tick the box/)).toBeVisible();
-  await page.getByLabel("Your name").fill("E2E Test");
-  await page.getByLabel("Work email").fill("e2e@example.com");
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Show my report" }).click();
-
-  // Step 3: the report
-  await expect(page.getByRole("heading", { name: "How we worked out your score" }).first()).toBeVisible({ timeout: 30_000 });
+  // The report is open: ideas first, no name or email needed
+  await expect(page.getByRole("heading", { name: "AI ideas that fit your website" })).toBeVisible({ timeout: 335_000 });
+  await expect(page.getByRole("heading", { name: "How we worked out your score" }).first()).toBeAttached();
+  await expect(page.getByText("Technical detail")).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5); // the report starts at its top, not in the middle
   await expect(page.getByRole("heading", { name: "What we found on your site" }).first()).toBeVisible();
   await expect(page.getByText("Checked by our software").first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Download PDF" })).toBeVisible();
   // Score parts: strongest first, and the switch turns the list round
   const strongest = await page.locator(".part-row").first().innerText();
   await page.getByRole("button", { name: "Needs work first" }).click();
@@ -65,16 +56,29 @@ test("visitor scans a site, unlocks the report and requests a walkthrough", asyn
   expect(await cards.count()).toBeLessThanOrEqual(4);
   await page.screenshot({ path: `${SHOTS}/report.png`, fullPage: true });
 
-  await page.getByRole("button", { name: "Request a Live Prototype / Integration Walkthrough" }).click();
+  // The PDF needs details: without them the address leads back to the report
+  const scanUrl = page.url().replace(/#.*$/, "");
+  expect((await page.request.get(`${scanUrl}/pdf`, { maxRedirects: 0 })).status()).toBe(303);
+  // The robot trap is gone for everybody: not visible, and not in what a screen reader gets
+  await expect(page.locator('#keep input[name="leave_empty"]')).toBeHidden();
+  expect(await page.locator("#keep").ariaSnapshot()).not.toMatch(/company website|leave_empty/i);
+  await page.getByRole("button", { name: "Get my PDF and a free demo" }).click();
+  await expect(page.getByText(/Please tick the box/)).toBeVisible();
+  await page.getByLabel("Your name").fill("E2E Test");
+  await page.getByLabel("Work email").fill("e2e@example.com");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Get my PDF and a free demo" }).click();
+  await expect(page.getByRole("heading", { name: "Your PDF is ready" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("link", { name: "Download PDF" }).first()).toBeVisible();
   await expect(page.getByText(/Request sent/)).toBeVisible();
 
-  // The audit PDF downloads after the lead step (built without a browser when BROWSER=off, as on Vercel free)
+  // The audit PDF downloads after the details (built without a browser when BROWSER=off, as on Vercel free)
   const pdf = await page.request.get(page.url().replace(/#.*$/, "") + "/pdf");
   expect(pdf.status()).toBe(200);
   expect(pdf.headers()["content-type"]).toBe("application/pdf");
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
 
-  // Printable audit is available after the lead step
+  // Printable audit is available after the details
   const audit = await page.request.get(page.url().replace(/#.*$/, "") + "/audit");
   expect(audit.status()).toBe(200);
   expect(await audit.text()).toContain("AI Integration Readiness Audit");

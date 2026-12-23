@@ -54,7 +54,7 @@ export function renderAuditHtml(r: PublicReport, opts: { logoSvg?: string; repor
 @page{size:A4;margin:16mm 14mm}
 *{box-sizing:border-box}body{font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1f1d26;font-size:10.5pt;line-height:1.5;margin:0}
 .logo{height:34px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #eda800;padding-bottom:10px;margin-bottom:18px}
-.eyebrow{font:700 8.5pt/1 Inter,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8d6500}
+.eyebrow{font:700 8.5pt/1 Inter,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#b87e00}
 h1{font-size:22pt;letter-spacing:-.03em;margin:6px 0 2px}h2{font-size:14pt;margin:22px 0 8px;letter-spacing:-.02em}h3{font-size:12pt;margin:0}h4{margin:0 0 6px;font-size:10pt}h5{margin:0 0 3px;font-size:8.5pt;text-transform:uppercase;letter-spacing:.06em;color:#6b6778}
 .muted{color:#6b6778;font-size:9pt}.hero{display:flex;gap:18px;align-items:center;background:#fffaf0;border:1px solid #f3dca0;border-radius:14px;padding:16px 18px}
 .score{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(${rd ? scoreColor(rd.score).stroke : "#eda800"} ${rd ? rd.score * 3.6 : 0}deg,#efe8d8 0);flex:none}
@@ -85,9 +85,9 @@ ${rd ? `<div class="hero"><div class="score"><div>${rd.score}</div></div><div><s
 <div class="sigs">${signals}</div>
 
 <h2>AI ideas that fit your website</h2>
-${cards || `<p>We didn&rsquo;t find an AI idea we could back up with what&rsquo;s on your public pages yet. That&rsquo;s an honest result: we only suggest what the evidence supports. Our team can look deeper with you.</p>`}
+${cards || (r.ideasUnfinished ? `<p>The AI ideas did not finish in time for this scan. Please scan the website again to get them.</p>` : `<p>We didn&rsquo;t find an AI idea we could back up with what&rsquo;s on your public pages yet. That&rsquo;s an honest result: we only suggest what the evidence supports. Our team can look deeper with you.</p>`)}
 
-<div class="cta"><strong>Want to see one of these working on your site?</strong><br>Ask the Encircle team for a free live demo or walkthrough${opts.reportUrl ? `: <a href="${e(opts.reportUrl)}">${e(opts.reportUrl)}</a>` : "."}</div>
+<div class="cta"><strong>Want to see one of these working on your site?</strong><br>Ask the Encircle team for a free live demo${opts.reportUrl ? `: <a href="${e(opts.reportUrl)}">${e(opts.reportUrl)}</a>` : "."}</div>
 
 <p class="note">These ideas are based only on your public pages, so think of them as a strong starting point, not a full audit. We never log in or change anything on your site. Every idea is tied to something we actually found; anything we couldn&rsquo;t back up was left out.</p>
 ${opts.autoPrint ? `<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},300)})</script>` : ""}

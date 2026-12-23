@@ -1,6 +1,7 @@
-import { ApiError, GoogleGenAI } from "@google/genai";
+import { ApiError, GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { clipToSchema } from "./clip";
+import { slimSchema } from "./slim-schema";
 import { stripFences } from "./openai-compatible";
 import { InvalidModelOutputError, QuotaExceededError, TransientProviderError, type LlmProvider, type StructuredRequest, type StructuredResult } from "./types";
 
@@ -21,7 +22,7 @@ export class GeminiProvider implements LlmProvider {
   private static plainJson = new Set<string>();
 
   async generateStructured<T>(req: StructuredRequest<T>, signal: AbortSignal): Promise<StructuredResult<T>> {
-    const jsonSchema = toGeminiSchema(z.toJSONSchema(req.schema));
+    const jsonSchema = toGeminiSchema(slimSchema(z.toJSONSchema(req.schema)));
     let res;
     try {
       res = await this.call(req, signal, jsonSchema, GeminiProvider.plainJson.has(this.model));
@@ -45,7 +46,8 @@ export class GeminiProvider implements LlmProvider {
           : req.system,
         responseMimeType: "application/json",
         ...(plain ? {} : { responseJsonSchema: jsonSchema }),
-        temperature: 0,
+        // These models think at "high" by default: over a minute per answer. "low" gave equally well-cited ideas in 10-35 s.
+        ...(/^gemini-(3|4|helium)/.test(this.model) ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
         maxOutputTokens: req.maxOutputTokens ?? 16_000,
         abortSignal: signal,
       },
@@ -54,11 +56,13 @@ export class GeminiProvider implements LlmProvider {
 
   private mapError(err: unknown): unknown {
     // Free tier: RESOURCE_EXHAUSTED with a per-day quota means "come back tomorrow" -> skip, don't wait.
-    if (err instanceof ApiError && err.status === 429 && /per ?day|PerDay|daily|quota/i.test(err.message)) {
-      return new QuotaExceededError(`Gemini ${this.model} daily quota: ${err.message.slice(0, 200)}`);
+    // The word "quota" is in every 429, also for the per-minute limit, so look for the daily quota id.
+    const wait = err instanceof ApiError ? Number(/"?retryDelay"?\s*:\s*"?(\d+)/.exec(err.message)?.[1]) * 1000 || undefined : undefined;
+    if (err instanceof ApiError && err.status === 429 && /per ?day|daily/i.test(err.message)) {
+      return new QuotaExceededError(`Gemini ${this.model}: free requests for today are used up`, wait);
     }
     if (err instanceof ApiError && (err.status === 429 || err.status >= 500)) {
-      return new TransientProviderError(`Gemini ${err.status}: ${err.message.slice(0, 200)}`, err.status === 429 ? 20_000 : 5_000);
+      return new TransientProviderError(`Gemini ${err.status}: ${err.message.slice(0, 200)}`, err.status === 429 ? (wait ?? 60_000) : 5_000);
     }
     return err;
   }

@@ -10,7 +10,7 @@ export const maxDuration = 300;
 /* Below the hero: two compact sections in the health checker's card style, with encircle-ai's card hover. */
 const STEPS = [
   { icon: <GlobeIcon size={19} />, title: "Enter your website", body: "Type your web address. Business type and goal are optional. No sign-up." },
-  { icon: <SearchIcon size={19} />, title: "We check your public pages", body: "We see what your site is built with and how visitors use it, in 1 to 4 minutes." },
+  { icon: <SearchIcon size={19} />, title: "We check your public pages", body: "We see what your site is built with and how visitors use it. It takes up to 5 minutes." },
   { icon: <FileIcon size={19} />, title: "Get your score and ideas", body: "Your score and 3–4 practical AI ideas on screen, plus a PDF to keep or share." },
 ];
 

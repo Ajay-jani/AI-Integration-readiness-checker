@@ -5,7 +5,7 @@ import { OrbitRing } from "@/components/orbit-ring";
 import { buttonClass } from "@/components/ui";
 import { signIn, type LoginState } from "./actions";
 
-const field = "mt-1.5 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3.5 py-2.5 text-lead focus:border-gold-text focus:outline-none focus:ring-2 focus:ring-gold-soft";
+const field = "mt-1.5 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3.5 py-2.5 text-lead focus:border-gold-line focus:outline-none focus:ring-2 focus:ring-gold-soft";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(signIn, {});

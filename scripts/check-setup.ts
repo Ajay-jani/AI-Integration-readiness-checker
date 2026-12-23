@@ -34,9 +34,10 @@ async function main() {
   if (e.ADMIN_USERNAME && e.ADMIN_PASSWORD) ok(`main admin: ${e.ADMIN_USERNAME} (sign in at /admin/login)`);
   else fail("ADMIN_USERNAME / ADMIN_PASSWORD missing (password needs 12+ characters)");
 
-  console.log(`\nAI chain (optional, tried in order; steps using AI: ${e.AI_STAGES || "none"}; last resort = rule-based analyst)`);
+  console.log(`\nAI models (optional; order for the ideas step, Claude first when it has a key; steps using AI: ${e.AI_STAGES || "none"}; last resort = rule-based analyst)`);
   const chain = getProviderChain();
   if (!chain.length) info("no AI key: the rule-based analyst writes the recommendations");
+  if (!e.ANTHROPIC_API_KEY) info("Claude: no key yet, skipped. Add ANTHROPIC_API_KEY to switch it on");
   let working = 0;
   for (const { key, provider } of chain) {
     try {

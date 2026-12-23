@@ -1,4 +1,4 @@
-# Project status - 2026-12-22
+# Project status - 2026-12-23
 
 **Milestone:** the plan document ("Encircle AI Tool Plan") is implemented: a public lead-generation tool with a guided
 3-step flow, an Integration Readiness Score, 3–4 feature cards, lead capture with consent, audit PDF + email, walkthrough
@@ -6,6 +6,11 @@ requests and an admin panel. Requirement-by-requirement status: `docs/PLAN_COMPL
 
 **Team area (0.7.0, not deployed yet):** one page per scan with five tabs; code in `src/components/scan/`, wording and
 source grouping in `src/lib/report/brief.ts`, styling in `src/app/tool.css` (scoped to `.tool`, no hover movement).
+
+**0.10.0 (local, not committed or deployed):** free AI keys share the work, Claude slot ready (ADR 0008). To check when the
+Hydrogen quota is back: idea quality and time with the best free model in a full scan. Claude is tested only with simulated replies.
+
+**0.9.0 (local, not committed or deployed):** management feedback of 23 Dec 2026, see the changelog. Gold on light backgrounds is now `#b87e00`.
 
 ## Live on Vercel (staging) - verified 2026-12-21
 - https://ai-integration-readiness-checker.vercel.app · push to `main` on GitHub = automatic production deploy (~1–2 min).

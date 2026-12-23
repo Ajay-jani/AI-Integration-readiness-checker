@@ -9,7 +9,14 @@
  */
 import { BOOKING_TOOLS } from "@/lib/detect/rules";
 
-export const READINESS_VERSION = "readiness@1.0.1";
+export const READINESS_VERSION = "readiness@1.1.0";
+
+/**
+ * Below this much readable text on all pages together (about two sentences) the site was not really read, for example
+ * because its text only appears after scripts run. "No forms, no search" would then be a guess, so there is no score.
+ */
+export const MIN_READABLE_CHARS = 200;
+export const enoughToScore = (textChars: number) => textChars >= MIN_READABLE_CHARS;
 
 export interface ReadinessTech {
   key: string;

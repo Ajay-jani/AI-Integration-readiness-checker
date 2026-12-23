@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { clipToSchema } from "./clip";
+import { slimSchema } from "./slim-schema";
 import { InvalidModelOutputError, QuotaExceededError, TransientProviderError, type LlmProvider, type StructuredRequest, type StructuredResult } from "./types";
 
 /**
@@ -92,7 +93,7 @@ export class OpenAICompatibleProvider implements LlmProvider {
       ],
       response_format:
         mode === "json_schema"
-          ? { type: "json_schema", json_schema: { name: req.promptId.replace(/[^a-zA-Z0-9_-]/g, "_"), strict: true, schema } }
+          ? { type: "json_schema", json_schema: { name: req.promptId.replace(/[^a-zA-Z0-9_-]/g, "_"), strict: true, schema: slimSchema(schema) } }
           : { type: "json_object" },
     };
     Object.assign(body, this.o.extraBody);
@@ -110,10 +111,12 @@ export class OpenAICompatibleProvider implements LlmProvider {
         // Daily/monthly quota vs short burst limit: the caller skips this provider for longer on quota.
         if (/per[- ]day|daily|requests per day|RPD|exceeded your|quota/i.test(text) && !/upstream/i.test(text)) throw new QuotaExceededError(`${label}: ${text}`);
         const after = Number(res.headers.get("retry-after"));
-        throw new TransientProviderError(`${label}: ${text}`, Number.isFinite(after) && after > 0 ? after * 1000 : 20_000);
+        throw new TransientProviderError(`${label}: ${text}`, Number.isFinite(after) && after > 0 ? after * 1000 : undefined);
       }
       if (res.status === 402) throw new QuotaExceededError(`${label}: ${text}`);
       if (res.status >= 500) throw new TransientProviderError(`${label}: ${text}`, 5_000);
+      // Groq checks the answer itself: the model wrote something outside the schema, so ask again with the reason.
+      if (res.status === 400 && /does not match the expected schema|json_validate_failed|failed to (generate|validate) json/i.test(text)) throw new InvalidModelOutputError(`${label}: ${text}`);
       if (mode === "json_schema" && (res.status === 400 || res.status === 404 || res.status === 422) && /response_format|json_schema|structured|require_parameters|no endpoints|not supported/i.test(text)) {
         throw new UnsupportedFormatError(`${label}: ${text}`);
       }

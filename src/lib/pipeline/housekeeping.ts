@@ -1,13 +1,13 @@
 import "server-only";
 import { and, eq, inArray, isNotNull, isNull, lt, notExists, notInArray, or, sql } from "drizzle-orm";
+import { env } from "@/lib/config/env";
 import { getDb } from "@/lib/db/client";
 import { assessments, leads } from "@/lib/db/schema";
 
 /**
  * Keeps the free-tier database small (Neon free = 0.5 GB; one scan stores ~0.4 MB of pages and evidence).
  * Deletes, together with all their rows (every table cascades from `assessments`):
- *  - public scans whose visitor never left their details, after UNCLAIMED_DAYS (nobody can open them any more:
- *    the full report needs a lead, and the team only follows up on leads);
+ *  - public scans whose visitor never left their details, after UNCLAIMED_DAYS (the team only follows up on leads);
  *  - failed scans without a lead, after FAILED_DAYS.
  * Leads and admin (team) scans are never deleted here; the team deletes those by hand in /admin.
  * The privacy page states these periods: keep them in step.
@@ -40,11 +40,14 @@ export async function pruneOldScans(now = Date.now()): Promise<number> {
   return deleted.length;
 }
 
-/** A run older than this has been stopped by the server's time limit (see getProgress). */
-export const STALE_RUN_MS = 7 * 60_000;
+/**
+ * A run older than this has been stopped by the server's time limit (see getProgress). Inline runs live at most 300 s
+ * (maxDuration), so nobody waits longer than 5.5 minutes; Inngest runs in steps and may take longer.
+ */
+export const staleRunMs = () => (env().PIPELINE_RUNNER === "inline" ? 5.5 : 12) * 60_000;
 
 /** Only finished (or stalled) scans may be moved or deleted: a running analysis is still writing rows for its scan. */
-const settled = () => or(notInArray(assessments.status, ["queued", "running"]), lt(assessments.createdAt, new Date(Date.now() - STALE_RUN_MS)));
+const settled = () => or(notInArray(assessments.status, ["queued", "running"]), lt(assessments.createdAt, new Date(Date.now() - staleRunMs())));
 
 /** Admin: hides scans from the list. Nothing is deleted. Returns the ids that were really moved. */
 export async function trashScans(ids: string[]): Promise<string[]> {

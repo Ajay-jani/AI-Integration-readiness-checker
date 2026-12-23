@@ -1,10 +1,10 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { BoltIcon, ChevronIcon, CogIcon, SparkIcon } from "./icons";
+import { BoltIcon, CogIcon, SparkIcon } from "./icons";
 import { BarFill } from "./motion";
 
-export type ScorePart = { key: string; label: string; word: string; points: number; max: number; pct: number; bar: string; ink: string; sentence: string; detail: string };
+export type ScorePart = { key: string; label: string; word: string; points: number; max: number; pct: number; bar: string; ink: string; sentence: string };
 
 /** From this share of its points a part counts as "working" (the same line as "Partly there" in plain.ts). */
 const WORKING_FROM = 50;
@@ -104,20 +104,7 @@ function Part({ p }: { p: ScorePart }) {
         <BarFill value={p.pct} className="h-full rounded-full" color={p.bar} />
       </div>
       <p className="mt-2.5 text-body leading-relaxed text-ink">{p.sentence}</p>
-      <div className="mt-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        {p.detail ? (
-          <details className="fold min-w-0 flex-1 basis-[240px]">
-            <summary className="-my-2.5 inline-flex min-h-11 items-center gap-1.5 text-small font-semibold text-heading">
-              <ChevronIcon size={15} className="chev text-gold-hover" />
-              Technical detail
-            </summary>
-            <p className="mt-1.5 text-small leading-relaxed text-secondary">{p.detail}</p>
-          </details>
-        ) : (
-          <span />
-        )}
-        <span className="whitespace-nowrap text-small font-semibold text-secondary">{left > 0 ? `+${left} points to gain` : "Full points"}</span>
-      </div>
+      <p className="mt-2 text-right text-small font-semibold text-secondary">{left > 0 ? `+${left} points to gain` : "Full points"}</p>
     </li>
   );
 }

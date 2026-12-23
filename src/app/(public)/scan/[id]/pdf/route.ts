@@ -10,9 +10,9 @@ export const maxDuration = 60;
 export async function GET(_req: Request, ctx: RouteContext<"/scan/[id]/pdf">) {
   await connection();
   const { id } = await ctx.params;
-  const report = await getPublicReport(id, { forceUnlock: await isAdmin() });
+  const report = await getPublicReport(id, { team: await isAdmin() });
   if (!report || !report.readiness) return new Response("Not found", { status: 404 });
-  if (!report.unlocked) return Response.redirect(new URL(`/scan/${id}`, _req.url), 303);
+  if (!report.pdfReady) return Response.redirect(new URL(`/scan/${id}`, _req.url), 303);
   const pdf = await renderAuditPdf(report, reportUrl(id));
   return new Response(new Uint8Array(pdf), {
     headers: {

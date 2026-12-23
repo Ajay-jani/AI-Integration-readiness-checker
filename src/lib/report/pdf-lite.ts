@@ -16,7 +16,7 @@ const C = {
   body: rgb(0.29, 0.28, 0.34),
   muted: rgb(0.42, 0.4, 0.47),
   gold: rgb(0.93, 0.66, 0),
-  goldText: rgb(0.55, 0.4, 0),
+  goldText: rgb(0.72, 0.49, 0),
   wash: rgb(1, 0.98, 0.94),
   line: rgb(0.91, 0.89, 0.85),
   track: rgb(0.94, 0.91, 0.85),
@@ -195,7 +195,7 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
   const source = r.cards.some((c) => c.source === "ai") ? "Suggested by AI, checked against your site" : "Suggested by our rules, checked against your site";
   w.heading("AI ideas that fit your website", source);
   if (!r.cards.length) {
-    w.text("We didn't find an AI idea we could back up with what's on your public pages yet. That's an honest result: we only suggest what the evidence supports. Our team can look deeper with you.");
+    w.text(r.ideasUnfinished ? "The AI ideas did not finish in time for this scan. Please scan the website again to get them." : "We didn't find an AI idea we could back up with what's on your public pages yet. That's an honest result: we only suggest what the evidence supports. Our team can look deeper with you.");
   }
   r.cards.forEach((c, i) => {
     w.ensure(120);
@@ -220,7 +220,7 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
   });
 
   // Call to action
-  const ctaLines = w.wrap(`Ask the Encircle team for a free live demo or walkthrough${opts.reportUrl ? `: ${opts.reportUrl}` : ", or reply to the email this report came with."}`, 9.5, w.font, W - 32);
+  const ctaLines = w.wrap(`Ask the Encircle team for a free live demo${opts.reportUrl ? `: ${opts.reportUrl}` : ", or reply to the email this report came with."}`, 9.5, w.font, W - 32);
   const ctaH = 34 + ctaLines.length * 14;
   w.ensure(ctaH + 24);
   w.y -= 16;

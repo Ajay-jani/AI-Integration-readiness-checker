@@ -10,7 +10,8 @@
   /* Brand */
   --brand-gold: #eda800;          /* logo gold - fills, bars, accents (not for text on white) */
   --brand-gold-hover: #d49600;
-  --brand-gold-text: #8d6500;     /* gold for text/links: 5.3:1 on white (AA) */
+  --brand-gold-text: #b87e00;     /* gold words on light backgrounds: 3.5:1 on white (AA for large text) */
+  --brand-gold-line: #8d6500;     /* gold icons and input outlines */
   --brand-gold-soft: #fde7a6;
   --brand-gold-wash: #fff6dc;
   --brand-ink: #1f1d26;           /* the reference's --ink: button text, dark fills */
@@ -58,6 +59,7 @@
   --color-gold: var(--brand-gold);
   --color-gold-hover: var(--brand-gold-hover);
   --color-gold-text: var(--brand-gold-text);
+  --color-gold-line: var(--brand-gold-line);
   --color-gold-soft: var(--brand-gold-soft);
   --color-gold-wash: var(--brand-gold-wash);
   --color-brand-ink: var(--brand-ink);
@@ -151,6 +153,17 @@
     letter-spacing: -0.04em;
     line-height: 1.04;
     color: var(--text-heading);
+  }
+  /* A website address in a title: as big as fits on one line, from its length (--em) and the wrapper's width (cqi). */
+  .fit-address { --max: var(--text-card); display: block; container-type: inline-size; }
+  @media (min-width: 768px) { .fit-address { --max: var(--text-section); } }
+  .fit-address.fit-address--large { --max: var(--text-title); }
+  .fit-address > span {
+    display: block;
+    font-size: clamp(var(--text-small), 100cqi / var(--em), var(--max));
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
   }
   .h-section {
     font-weight: 800;

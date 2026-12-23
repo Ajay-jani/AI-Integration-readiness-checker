@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 import { BrandSelect } from "@/components/brand-select";
+import { Honeypot } from "@/components/honeypot";
 import { OrbitRing } from "@/components/orbit-ring";
 import { buttonClass } from "@/components/ui";
 import { BUSINESS_TYPES, OBJECTIVES, OBJECTIVE_IDS } from "@/lib/intel/objectives";
@@ -53,7 +54,7 @@ export function ScanForm() {
           defaultValue={v.url}
           aria-invalid={Boolean(err.url)}
           aria-describedby={err.url ? "url-error" : "url-hint"}
-          className="min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-5 py-3.5 text-lead text-ink placeholder:text-muted focus:border-gold-text focus:outline-none focus:ring-4 focus:ring-gold-soft"
+          className="min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-5 py-3.5 text-lead text-ink placeholder:text-muted focus:border-gold-line focus:outline-none focus:ring-4 focus:ring-gold-soft"
         />
         <button type="submit" disabled={pending} className={`${buttonClass("gold")} sm:px-8`}>
           {pending ? "Starting…" : "Scan my website"}
@@ -66,7 +67,7 @@ export function ScanForm() {
         </p>
       ) : (
         <p id="url-hint" className="mt-2 text-caption text-muted">
-          Free · 1 to 4 minutes · we read public pages only and never log in or change anything.
+          Free, no sign-up. Score usually within a minute, AI ideas in up to 5 minutes. We only read public pages.
         </p>
       )}
 
@@ -84,11 +85,7 @@ export function ScanForm() {
           <BrandSelect id="objective" name="objective" options={GOALS} defaultValue={v.objective} className="mt-1.5" />
         </div>
       </div>
-      {/* Honeypot for bots - hidden from people and assistive tech */}
-      <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <label htmlFor="company_website">Company website</label>
-        <input id="company_website" name="company_website" type="text" tabIndex={-1} autoComplete="off" />
-      </div>
+      <Honeypot />
     </form>
   );
 }

@@ -10,8 +10,8 @@ import { pageName, cleanText } from "./public-names";
 export { pageName };
 
 /**
- * Everything the visitor sees, built from verified data only. Feature cards are included only once the lead
- * step is complete (the report is "held" until then); the score and signals are shown as a preview before.
+ * Everything the visitor sees, built from verified data only. The score and the ideas are open to everyone with the
+ * link; name and email are asked for afterwards, for the PDF and the follow-up.
  */
 export interface PublicReport {
   id: string;
@@ -26,13 +26,15 @@ export interface PublicReport {
   businessType: string | null;
   pagesAnalysed: number;
   readiness: Readiness | null;
-  cardCount: number;
-  cards: FeatureCard[]; // empty until unlocked
-  unlocked: boolean;
+  cards: FeatureCard[];
+  /** The scan was stopped before the ideas were ready: say so, instead of "we found none". */
+  ideasUnfinished: boolean;
+  /** The PDF may be downloaded: details were left, or a team member is signed in. */
+  pdfReady: boolean;
   lead: { name: string; email: string; emailStatus: string; walkthroughRequested: boolean } | null;
 }
 
-export async function getPublicReport(id: string, opts: { forceUnlock?: boolean } = {}): Promise<PublicReport | null> {
+export async function getPublicReport(id: string, opts: { team?: boolean } = {}): Promise<PublicReport | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const db = await getDb();
   const [a] = await db.select().from(assessments).where(eq(assessments.id, id));
@@ -43,9 +45,7 @@ export async function getPublicReport(id: string, opts: { forceUnlock?: boolean 
     db.select().from(opportunities).where(eq(opportunities.assessmentId, id)),
     db.select({ id: pages.id, url: pages.finalUrl }).from(pages).where(eq(pages.assessmentId, id)),
   ]);
-  const unlocked = Boolean(lead) || Boolean(opts.forceUnlock);
   let cards: FeatureCard[] = [];
-  let cardCount = 0;
   if (opRows.length) {
     const ev = await db
       .select({ id: evidence.id, ref: evidence.ref, kind: evidence.kind, pageId: evidence.pageId, confidential: evidence.confidential })
@@ -59,9 +59,7 @@ export async function getPublicReport(id: string, opts: { forceUnlock?: boolean 
           .where(inArray(findingEvidence.evidenceId, ev.map((e) => e.id)))
       : [];
     const evText = friendlyEvidence(ev, links, new Map(pageRows.map((p) => [p.id, p.url])));
-    const all = selectFeatureCards(cleanText(opRows), evText, a.objective);
-    cardCount = all.length;
-    cards = unlocked ? all : [];
+    cards = selectFeatureCards(cleanText(opRows), evText, a.objective);
   }
   return {
     id: a.id,
@@ -76,9 +74,9 @@ export async function getPublicReport(id: string, opts: { forceUnlock?: boolean 
     businessType: a.businessType,
     pagesAnalysed: pageRows.length,
     readiness: (a.readiness as unknown as Readiness | null) ?? null,
-    cardCount,
     cards,
-    unlocked,
+    ideasUnfinished: a.status === "failed" && !cards.length,
+    pdfReady: Boolean(lead) || Boolean(opts.team),
     lead: lead ? { name: lead.name, email: lead.email, emailStatus: lead.emailStatus, walkthroughRequested: Boolean(lead.walkthroughRequestedAt) } : null,
   };
 }

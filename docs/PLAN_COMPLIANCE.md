@@ -9,7 +9,7 @@ Status: ✅ done and tested · 🟡 done, not testable here (needs an external s
 | Step 1: website address | Landing hero form `src/app/(public)/scan-form.tsx` → `startScan` action | ✅ e2e |
 | Optional business type | Select, `BUSINESS_TYPES` in `src/lib/intel/objectives.ts`; stored on the assessment and as `user_context` evidence | ✅ e2e |
 | Optional main objective (product discovery, customer support, smarter search, internal & operations efficiency) | `OBJECTIVES`; boosts matching catalogue categories in the local analyst and orders feature cards ("Matches your goal") | ✅ unit + e2e |
-| Step 2 after the scan: name, email, consent to contact + store | `/scan/[id]` lead step, `LeadForm`; exact consent text stored with timestamp (`leads.consent_text`, `consent_at`) | ✅ unit + e2e |
+| Step 2 after the scan: name, email, consent to contact + store | ⚪ Below the open report since 0.9.0 (management feedback, 23 Dec 2026): `LeadForm`, for the PDF and a demo; exact consent text stored with timestamp (`leads.consent_text`, `consent_at`) | ✅ unit + e2e |
 | Details saved for follow-up, full audit sent by email | `leads` table; `deliverAudit` in `after()` → Nodemailer with PDF attached | ✅ saving · ⏸ email paused by choice (logic ready; fill 3 SMTP lines to switch on); visitors download the PDF |
 
 ## §2 Result
@@ -31,7 +31,7 @@ Status: ✅ done and tested · 🟡 done, not testable here (needs an external s
 | Docker Compose, any host | `Dockerfile` (Playwright base image, Chromium included), `docker-compose.yml` (Postgres 17 + app) | 🟡 written, not run (Docker daemon was off on this machine) |
 | Cheerio + optional Playwright Chromium for JS-built sites | `src/lib/sources/website/render.ts`: only for client-rendered shells, max 5 pages, all requests fetched through `safeFetch`, dead proxy, no websockets/service workers | ✅ typecheck/build; ⚪ live JS-site run not in e2e |
 | Own rules for signals | `detect-rules@2026.12.1` + readiness rules | ✅ eval 100%/100% (synthetic) |
-| AI: Claude default, Gemini or OpenRouter (Haiku) | Free chain `LLM_CHAIN`: Gemini 4 Hydrogen → Gemini fallbacks (4 Helium, 3.5 Flash, Flash-Lite ×2) → OpenRouter free → Groq free → Claude (if paid key) → built-in analyst. Quota/error/slow → next provider in the same scan. AI only drafts the recommendations (`AI_STAGES`); the rest is code | ✅ chain unit-tested; live free keys verified (Gemini, OpenRouter, Groq); real scans: Shopify store 80/100 with 4 AI ideas |
+| AI: Claude default, Gemini or OpenRouter (Haiku) | Claude first when a paid key is set; otherwise free models divided per step (Gemini Lite for the business, Gemini 4 Hydrogen and backups, Groq, OpenRouter for the ideas) → built-in analyst. Quota/error/slow → next provider in the same scan. AI only drafts the recommendations (`AI_STAGES`); the rest is code | ✅ chain unit-tested; live free keys verified (Gemini, OpenRouter, Groq); real scans: Shopify store 80/100 with 4 AI ideas |
 | Verification drops AI features not tied to a signal or page | `grounding.ts` + feature cards require evidence refs and a connection method | ✅ unit |
 | Postgres: leads, held reports, admin accounts | `leads`, `admins`, `assessments.readiness`; migration `drizzle/0001_public_tool.sql` | ✅ e2e on PGlite |
 | Nodemailer + SMTP; Playwright for the PDF | `src/lib/notify/email.ts`; `src/lib/report/pdf.ts` (Chromium) → `pdf-lite.ts` (no browser) | ✅ PDF · 🟡 SMTP (free Gmail app password; `npm run check:setup`) |
@@ -56,5 +56,5 @@ Status: ✅ done and tested · 🟡 done, not testable here (needs an external s
   Technology, scores and report wording are code, so they never depend on a model.
 - **Free setup (Vercel Hobby + Neon free + Gemini free + Gmail):** everything works except JS rendering, which needs
   Chromium (plan: "optional"). The PDF is built in pure JavaScript there. Docker adds Chromium.
-- **Score shown before the lead step.** The visitor sees the score and platform first; the feature cards unlock after the
-  details step.
+- **Report before the details.** The plan holds the report until name and email are given. Management asked on 23 Dec 2026 to
+  show the result first, so score and ideas are open and only the PDF and the demo need details.

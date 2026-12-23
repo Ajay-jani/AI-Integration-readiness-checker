@@ -13,34 +13,58 @@ import {
 } from "./types";
 
 export * from "./types";
-export { runChain, cooldowns, type ChainEntry } from "./chain";
+export { runChain, cooldowns, type Attempt, type ChainEntry } from "./chain";
+
+export type AiStage = "business" | "opportunities" | "narrative";
+
+const list = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
+const isLite = (model: string) => /lite|haiku|nano/i.test(model);
 
 /**
- * The AI providers to try, in order (LLM_CHAIN), keeping only those with a key. Free setup:
- * Gemini (best free model, then fallback models - each its own free quota, same key) → OpenRouter free models → Groq free
- * → Claude (paid key, optional) → rule-based analyst.
- * Empty list = no AI: the business and opportunity stages use the built-in rule-based analyst (src/lib/intel/local).
+ * The models for one step, in order, keeping only providers with a key. LLM_CHAIN=auto divides the free quotas:
+ *  - Claude first in every step as soon as ANTHROPIC_API_KEY is set. Without a key it is simply left out.
+ *  - Reading the business is easy work: Gemini Lite models (large free quota, seconds per answer) do it.
+ *  - Writing the ideas is the hard part: the best Gemini model (only about 20 free requests a day) is kept for it, then
+ *    another strong Gemini model (each has its own quota). Groq joins early as a safety net because it answers in seconds; the
+ *    remaining Gemini models and OpenRouter's free models follow.
+ * A custom LLM_CHAIN (e.g. "groq,gemini") is used exactly in the given order for every step.
+ * Empty list = no AI: the built-in rule-based analyst (src/lib/intel/local) does the step.
  */
-export function getProviderChain(): ChainEntry[] {
+export function getProviderChain(stage: AiStage = "opportunities"): ChainEntry[] {
   const e = env();
   if (e.LLM_PROVIDER === "none") return [];
+  const free = e.GEMINI_TIER === "free";
+  const gemini = (models: string[]) => (e.GEMINI_API_KEY ? models.map((m) => entry(new GeminiProvider(e.GEMINI_API_KEY!, m, free))) : []);
+  const others = list(e.GEMINI_FALLBACK_MODELS).filter((m) => m !== e.GEMINI_MODEL);
+  const strong = others.filter((m) => !isLite(m));
+  const groups: Record<string, () => ChainEntry[]> = {
+    anthropic: () => (e.ANTHROPIC_API_KEY ? [entry(new AnthropicProvider(e.ANTHROPIC_API_KEY, e.ANTHROPIC_MODEL))] : []),
+    // The best model usually needs 20-35 s, so the next one starts later than usual beside it.
+    gemini: () => gemini([e.GEMINI_MODEL]).map((c) => ({ ...c, hedgeMs: 28_000 })),
+    "gemini-fallbacks": () => gemini(others),
+    "gemini-strong": () => gemini(strong),
+    "gemini-strong-1": () => gemini(strong.slice(0, 1)),
+    "gemini-strong-2": () => gemini(strong.slice(1)),
+    "gemini-lite": () => gemini(others.filter(isLite)),
+    openrouter: () => (e.OPENROUTER_API_KEY ? [entry(new OpenRouterProvider(e.OPENROUTER_API_KEY, e.OPENROUTER_MODEL))] : []),
+    groq: () => (e.GROQ_API_KEY ? [entry(new GroqProvider(e.GROQ_API_KEY, e.GROQ_MODEL))] : []),
+  };
+  const auto = stage === "opportunities" ? "anthropic,gemini,gemini-strong-1,groq,gemini-strong-2,gemini-lite,openrouter" : "anthropic,gemini-lite,gemini-strong,groq,openrouter,gemini";
+  const chain = list(e.LLM_CHAIN === "auto" ? auto : e.LLM_CHAIN).flatMap((name) => groups[name]?.() ?? []);
   const only = e.LLM_PROVIDER === "auto" ? null : e.LLM_PROVIDER;
-  const out: ChainEntry[] = [];
-  for (const name of e.LLM_CHAIN.split(",").map((x) => x.trim()).filter(Boolean)) {
-    const family = name === "gemini-fallbacks" || name === "gemini-lite" ? "gemini" : name;
-    if (only && family !== only) continue;
-    if (name === "gemini" && e.GEMINI_API_KEY) out.push(entry(new GeminiProvider(e.GEMINI_API_KEY, e.GEMINI_MODEL, e.GEMINI_TIER === "free")));
-    if ((name === "gemini-fallbacks" || name === "gemini-lite") && e.GEMINI_API_KEY)
-      for (const m of e.GEMINI_FALLBACK_MODELS.split(",").map((x) => x.trim()).filter((x) => x && x !== e.GEMINI_MODEL))
-        out.push(entry(new GeminiProvider(e.GEMINI_API_KEY, m, e.GEMINI_TIER === "free")));
-    if (name === "openrouter" && e.OPENROUTER_API_KEY) out.push(entry(new OpenRouterProvider(e.OPENROUTER_API_KEY, e.OPENROUTER_MODEL)));
-    if (name === "groq" && e.GROQ_API_KEY) out.push(entry(new GroqProvider(e.GROQ_API_KEY, e.GROQ_MODEL)));
-    if (name === "anthropic" && e.ANTHROPIC_API_KEY) out.push(entry(new AnthropicProvider(e.ANTHROPIC_API_KEY, e.ANTHROPIC_MODEL)));
-  }
-  return out;
+  return chain
+    .filter((c, i) => (!only || c.provider.id === only) && chain.findIndex((x) => x.key === c.key) === i)
+    // Every Gemini model reads a business well, so for that step the first Gemini answer is final.
+    .map((c) => (stage !== "opportunities" && c.provider.id === "gemini" ? { ...c, strong: true } : c));
 }
 
-const entry = (provider: LlmProvider): ChainEntry => ({ key: `${provider.id}:${provider.model}`, provider, strong: ["gemini", "anthropic"].includes(provider.id) && !/lite|haiku/i.test(provider.model) });
+const entry = (provider: LlmProvider): ChainEntry => ({
+  key: `${provider.id}:${provider.model}`,
+  provider,
+  strong: ["gemini", "anthropic"].includes(provider.id) && !isLite(provider.model),
+  // Paid Claude gives the best answer: give it time before spending the free quotas as well.
+  ...(provider.id === "anthropic" ? { hedgeMs: 70_000 } : {}),
+});
 
 /** First provider in the chain, or null (kept for callers that only need to know whether AI is configured). */
 export function getProvider(): LlmProvider | null {
@@ -48,7 +72,7 @@ export function getProvider(): LlmProvider | null {
 }
 
 /** Whether a pipeline step may use AI (AI_STAGES). Everything else is done by code. */
-export function aiAllowedFor(stage: "business" | "opportunities" | "narrative"): boolean {
+export function aiAllowedFor(stage: AiStage): boolean {
   return env().AI_STAGES.split(",").map((x) => x.trim()).includes(stage);
 }
 
@@ -73,6 +97,8 @@ export interface CallOptions {
   sleep?: (ms: number) => Promise<void>;
   /** false = on a rate limit/overload, fail at once so the chain can try the next provider (default true). */
   retryTransient?: boolean;
+  /** Cancels the call, e.g. because another model has already answered. */
+  signal?: AbortSignal;
 }
 
 /**
@@ -100,13 +126,17 @@ export async function callStructured<T>(provider: LlmProvider, req: StructuredRe
     try {
       const result = await provider.generateStructured(
         feedback ? { ...req, user: `${req.user}\n\n<previous_attempt_error>\nYour previous output was rejected: ${feedback}\nReturn corrected JSON that satisfies the schema.\n</previous_attempt_error>` } : req,
-        AbortSignal.timeout(opts.timeoutMs),
+        opts.signal ? AbortSignal.any([opts.signal, AbortSignal.timeout(opts.timeoutMs)]) : AbortSignal.timeout(opts.timeoutMs),
       );
       await opts.log({ ...base, inputTokens: result.inputTokens, outputTokens: result.outputTokens, latencyMs: Date.now() - started, status: "ok" });
       return result;
     } catch (err) {
       lastError = err;
       const latencyMs = Date.now() - started;
+      if (opts.signal?.aborted) {
+        await opts.log({ ...base, latencyMs, status: "error", error: "cancelled: another model answered first" });
+        throw err;
+      }
       if (err instanceof InvalidModelOutputError) {
         await opts.log({ ...base, latencyMs, status: "invalid_output", error: err.message.slice(0, 500) });
         feedback = err.message.slice(0, 800);

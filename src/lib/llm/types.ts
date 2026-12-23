@@ -50,7 +50,7 @@ export class PolicyBlockedError extends Error {
 
 /** Daily/monthly free quota used up (or no credit): skip this provider for a while instead of retrying. */
 export class QuotaExceededError extends Error {
-  constructor(message: string) {
+  constructor(message: string, public readonly retryAfterMs?: number) {
     super(message);
     this.name = "QuotaExceededError";
   }

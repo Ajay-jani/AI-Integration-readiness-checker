@@ -20,7 +20,10 @@ import {
 import { aggregateSignals, type SignalWithEvidence } from "@/lib/detect/engine";
 import { deriveCapabilities } from "@/lib/detect/capabilities";
 import { CATEGORY_LABELS, RULES_BY_ID, RULESET_VERSION, type TechCategory } from "@/lib/detect/rules";
-import { aiAllowedFor, callStructured, getProviderChain, PolicyBlockedError, runChain, type CallLog } from "@/lib/llm";
+import { aiAllowedFor, callStructured, getProviderChain, InvalidModelOutputError, PolicyBlockedError, runChain, type AiStage, type CallLog } from "@/lib/llm";
+import { mergeIdeas } from "@/lib/intel/merge";
+import { plainIdea } from "@/lib/intel/plain-words";
+import { pickWithinBudget } from "@/lib/intel/evidence-budget";
 import type { LlmProvider } from "@/lib/llm/types";
 import { discoverOpportunities } from "@/lib/intel/local/opportunities";
 import { LOCAL_ANALYST_VERSION } from "@/lib/intel/local/taxonomy";
@@ -30,7 +33,7 @@ import { emptyStats, groundClaim, unsupportedRate, type GroundingStats } from "@
 import { businessSystemPrompt, escapeEvidence, narrativeSystemPrompt, opportunitiesSystemPrompt, PROMPT_VERSIONS } from "@/lib/intel/prompts";
 import { BusinessProfileSchema, NarrativeSchema, OpportunitiesSchema, type BusinessProfile, type Narrative, type OpportunityDraft } from "@/lib/intel/schemas";
 import { rankOpportunities, RUBRIC_VERSION, scoreOpportunity } from "@/lib/scoring/rubric";
-import { computeReadiness, READINESS_VERSION, type Readiness } from "@/lib/scoring/readiness";
+import { computeReadiness, enoughToScore, READINESS_VERSION, type Readiness } from "@/lib/scoring/readiness";
 import { OBJECTIVES, type ObjectiveId } from "@/lib/intel/objectives";
 import { renderPage } from "@/lib/sources/website/render";
 import { crawlSite } from "@/lib/sources/website/crawler";
@@ -41,12 +44,14 @@ import { createHash } from "node:crypto";
 export class StageSkip extends Error {}
 
 // ---------------------------------------------------------------------------------------------
-// AI only where it is needed (AI_STAGES, default: understanding the business + recommendations), through the free-tier provider chain
-// (Gemini → Gemini Lite → OpenRouter free → Groq …). Busy strong models are asked again before a weaker one, inside Vercel's 300 s budget;
-// rate-limited or out-of-quota providers are skipped for a while; if all fail, the rule-based analyst (code) answers.
+// AI only where it is needed (AI_STAGES, default: understanding the business + recommendations). Which models do which step is
+// decided in getProviderChain; how they back each other up inside Vercel's 300 s budget is in runChain. If none answers, the
+// rule-based analyst (code) does.
 // ---------------------------------------------------------------------------------------------
 const RUN_BUDGET_MS = 270_000; // inline runs: whole pipeline must finish inside Vercel's 300 s limit
-const MIN_AI_WINDOW_MS = 45_000;
+const END_RESERVE_MS = 20_000; // scoring, report and the rule-based fallback
+const BUSINESS_AI_MS = 80_000; // leaves most of the run for the ideas
+const COMPACT_CHARS = 20_000;
 
 async function timeLeft(db: Db, assessmentId: string): Promise<() => number> {
   if (env().PIPELINE_RUNNER !== "inline") return () => Number.POSITIVE_INFINITY;
@@ -55,21 +60,27 @@ async function timeLeft(db: Db, assessmentId: string): Promise<() => number> {
   return () => started + RUN_BUDGET_MS - Date.now();
 }
 
-type AiCall = { timeoutMs: number; maxAttempts: number; retryTransient: false };
-type AiOutcome<R> = { ok: true; value: R; used: string; note?: string } | { ok: false; note?: string };
+type AiCall = { timeoutMs: number; maxAttempts: number; retryTransient: false; signal: AbortSignal };
+type AiOutcome<R> = { ok: true; answers: { value: R; used: string }[]; note?: string } | { ok: false; note?: string };
 
-async function withAiChain<R>(db: Db, assessmentId: string, stage: "business" | "opportunities" | "narrative", fn: (p: LlmProvider, call: AiCall) => Promise<R>): Promise<AiOutcome<R>> {
+async function withAiChain<R>(db: Db, assessmentId: string, stage: AiStage, fn: (p: LlmProvider, call: AiCall, maxChars: number) => Promise<R>): Promise<AiOutcome<R>> {
   if (!aiAllowedFor(stage)) return { ok: false };
-  const chain = getProviderChain();
+  const chain = getProviderChain(stage);
   if (!chain.length) return { ok: false };
-  const left = await timeLeft(db, assessmentId);
-  const res = await runChain(chain, (p) => fn(p, { timeoutMs: Math.max(15_000, Math.min(env().LLM_TIMEOUT_MS, left() - 30_000)), maxAttempts: 2, retryTransient: false }), {
-    timeLeftMs: left,
-    minWindowMs: MIN_AI_WINDOW_MS,
-    // Business comes first, so it leaves time for the ideas
-    retry: { whileLeftMs: stage === "business" ? 170_000 : 110_000 },
-  });
-  if (res.ok) return { ok: true, value: res.value, used: res.entry.key, note: res.notes.length ? `(${res.notes.join("; ")})` : undefined };
+  const left = Math.min((await timeLeft(db, assessmentId))() - END_RESERVE_MS, 240_000);
+  const ideas = stage === "opportunities";
+  // With a paid model first, the business step may use the longer time that model needs.
+  const budgetMs = ideas ? left : Math.min(left, chain[0].provider.id === "anthropic" ? 130_000 : BUSINESS_AI_MS);
+  const res = await runChain(
+    chain,
+    (p, { compact, signal }) => {
+      const timeoutMs = p.id === "anthropic" ? Math.max(120_000, env().LLM_TIMEOUT_MS) : env().LLM_TIMEOUT_MS;
+      const maxChars = Math.min(p.promptBudgetChars ?? Infinity, compact ? COMPACT_CHARS : Infinity);
+      return fn(p, { timeoutMs, maxAttempts: 2, retryTransient: false, signal }, maxChars);
+    },
+    { budgetMs, maxParallel: 4, hedgeMs: ideas ? 15_000 : 12_000, enough: ideas ? 2 : 1, graceMs: ideas ? 30_000 : 8_000, settleMs: ideas ? 50_000 : 8_000 },
+  );
+  if (res.ok) return { ok: true, answers: res.answers.map((a) => ({ value: a.value, used: a.entry.key })), note: res.notes.length ? `(${res.notes.join("; ")})` : undefined };
   return { ok: false, note: `AI providers unavailable (${res.notes.join("; ") || "none answered"}); the rule-based analyst was used instead.` };
 }
 
@@ -404,6 +415,8 @@ export async function runDetect(assessmentId: string) {
           )
           .onConflictDoNothing();
     }
+    // The score needs only what is known now. Saving it here lets the visitor see it while the AI ideas are prepared.
+    await saveReadiness(db, assessmentId);
     return {
       message: `${tech.filter((t) => t.certainty === "confirmed").length} confirmed technologies, ${caps.length} observed capabilities.`,
       stats: {
@@ -449,6 +462,7 @@ async function buildEvidencePack(db: Db, assessmentId: string, maxChars = 60_000
       excerpt: evidence.excerpt,
       confidential: evidence.confidential,
       pageType: pages.pageType,
+      pageId: evidence.pageId,
     })
     .from(evidence)
     .leftJoin(pages, eq(evidence.pageId, pages.id))
@@ -460,18 +474,12 @@ async function buildEvidencePack(db: Db, assessmentId: string, maxChars = 60_000
       const pb = b.kind === "user_context" || b.kind === "document_excerpt" ? -1 : (PAGE_PRIORITY[b.pageType ?? "other"] ?? 12);
       return pa - pb || Number(a.ref.slice(1)) - Number(b.ref.slice(1));
     });
-  const lines: string[] = [];
-  const included = new Map<string, string>();
-  let size = 0;
-  let confidential = false;
-  for (const r of eligible) {
-    const line = `[${r.ref}] (${r.kind}; ${r.location}) ${escapeEvidence(r.excerpt)}`;
-    if (size + line.length > maxChars) break;
-    lines.push(line);
-    included.set(r.ref, r.excerpt);
-    if (r.confidential) confidential = true;
-    size += line.length;
-  }
+  const toLine = (r: (typeof eligible)[number]) => `[${r.ref}] (${r.kind}; ${r.location}) ${escapeEvidence(r.excerpt)}`;
+  const chosen = new Set(pickWithinBudget(eligible.map((r) => ({ item: r, group: r.pageId ?? r.kind, size: toLine(r).length })), maxChars));
+  const kept = eligible.filter((r) => chosen.has(r)); // keeps the page order
+  const lines = kept.map(toLine);
+  const included = new Map(kept.map((r) => [r.ref, r.excerpt]));
+  const confidential = kept.some((r) => r.confidential);
   return {
     text: `<evidence>\n${lines.join("\n")}\n</evidence>`,
     included,
@@ -520,24 +528,25 @@ async function verifiedFindingsText(db: Db, assessmentId: string) {
 export async function runBusiness(assessmentId: string) {
   return withStage(assessmentId, "business", async (db) => {
     // Keyword rules cannot tell a project tool with building examples from a builder, so AI reads the business; the rules are the fallback.
-    const pack = await buildEvidencePack(db, assessmentId);
     const tech = await verifiedFindingsText(db, assessmentId);
-    const ai = await withAiChain(db, assessmentId, "business", async (provider, call) => {
+    const ai = await withAiChain(db, assessmentId, "business", async (provider, call, maxChars) => {
+      const pack = await buildEvidencePack(db, assessmentId, Math.min(60_000, maxChars));
       const { data } = await callStructured(
         provider,
         {
           promptId: "business",
           promptVersion: PROMPT_VERSIONS.business,
           system: businessSystemPrompt(),
-          user: `Verified technology and capability findings (deterministic):\n${tech.text}\n\nEvidence from the website${pack.confidential ? " and client documents" : ""}:\n${pack.text.slice(0, provider.promptBudgetChars ?? pack.text.length)}\n\nProduce the business profile.`,
+          user: `Verified technology and capability findings (deterministic):\n${tech.text}\n\nEvidence from the website${pack.confidential ? " and client documents" : ""}:\n${pack.text}\n\nProduce the business profile.`,
           schema: BusinessProfileSchema,
         },
         { containsConfidential: pack.confidential, ...call, log: llmLogger(db, assessmentId, "business") },
       );
-      return data;
+      return { data, pack };
     });
     if (!ai.ok) return localBusiness(db, assessmentId, ai.note);
-    const data = ai.value;
+    const { value, used } = ai.answers[0];
+    const { data, pack } = value;
     {
       const ev = pack.included;
       const stats = emptyStats();
@@ -560,8 +569,8 @@ export async function runBusiness(assessmentId: string) {
           })),
         );
       return {
-        message: `Business understanding (${ai.used}): ${data.sufficiency}. ${stats.droppedUncited} uncited claim(s) removed. ${ai.note ?? ""}`.trim(),
-        stats: { ...stats, packItems: ev.size, packTotal: pack.total, provider: ai.used },
+        message: `Business understanding (${used}): ${data.sufficiency}. ${stats.droppedUncited} uncited claim(s) removed. ${ai.note ?? ""}`.trim(),
+        stats: { ...stats, packItems: ev.size, packTotal: pack.total, provider: used },
       };
     }
   });
@@ -653,8 +662,8 @@ export async function runOpportunities(assessmentId: string) {
     const verified = await verifiedFindingsText(db, assessmentId);
     const catalogueText = CATALOGUE.map((c) => `  - ${c.id}: ${c.name} - ${c.description} Good fit: ${c.goodFitWhen} Poor fit: ${c.poorFitWhen}`).join("\n");
     // The only AI step by default: recommend features from the verified signals. Smaller prompts for tight free tiers.
-    const ai = await withAiChain(db, assessmentId, "opportunities", async (provider, call) => {
-      const budget = Math.min(45_000, provider.promptBudgetChars ?? 45_000);
+    const ai = await withAiChain(db, assessmentId, "opportunities", async (provider, call, maxChars) => {
+      const budget = Math.min(45_000, maxChars);
       const pack = await buildEvidencePack(db, assessmentId, budget);
       const { data } = await callStructured(
         provider,
@@ -667,57 +676,65 @@ export async function runOpportunities(assessmentId: string) {
         },
         { containsConfidential: pack.confidential, ...call, log: llmLogger(db, assessmentId, "opportunities") },
       );
-      return { data, pack };
-    });
-    if (!ai.ok) return localOpportunities(db, assessmentId, profile.sufficiency, ai.note);
-    const { data, pack } = ai.value;
-    {
       // Evidence the model may cite: the pack plus refs attached to verified findings.
       const citable = new Map(pack.included);
       verified.refs.forEach((label, ref) => citable.set(ref, citable.get(ref) ?? label));
       const stats = emptyStats();
-      await db.delete(opportunities).where(eq(opportunities.assessmentId, assessmentId));
-      let kept = 0;
-      for (const op of data.opportunities) {
+      const ideas = data.opportunities.flatMap((op) => {
         const g = groundClaim(op, `${op.businessProblem} ${op.currentProcess} ${op.expectedBenefit}`, op.evidence, citable, stats);
-        if (!g) continue;
-        kept++;
+        return g ? [{ op: plainIdea(op), validRefs: g.validRefs, support: g.support, weak: g.weak }] : [];
+      });
+      // No usable idea is not an answer, unless the model says why AI does not fit: let another model try.
+      if (!ideas.length && data.aiIntegrationAdvisable) throw new InvalidModelOutputError(data.opportunities.length ? "none of the ideas cited real evidence" : "no ideas were returned");
+      return { by: `${provider.id}:${provider.model}`, ideas, output: data, stats };
+    });
+    if (!ai.ok) return localOpportunities(db, assessmentId, profile.sufficiency, ai.note);
+    {
+      const checked = ai.answers.map((a) => a.value);
+      // One strong answer is used as it is; two lighter ones are combined in code.
+      const { picked, notRecommended: rejected } = checked.length > 1 ? mergeIdeas(checked) : { picked: checked[0].ideas.map((i) => ({ ...i, by: checked[0].by })), notRecommended: checked[0].output.notRecommended };
+      const used = [...new Set(picked.length ? picked.map((p) => p.by) : checked.map((c) => c.by))].join(" + ");
+      const data = (checked.find((c) => c.by === picked[0]?.by) ?? checked[0]).output;
+      const proposed = checked.reduce((n, c) => n + c.output.opportunities.length, 0);
+      const stats = checked.reduce((sum, c) => ({ claims: sum.claims + c.stats.claims, kept: sum.kept + c.stats.kept, droppedUncited: sum.droppedUncited + c.stats.droppedUncited, invalidRefs: sum.invalidRefs + c.stats.invalidRefs, weak: sum.weak + c.stats.weak }), emptyStats());
+      await db.delete(opportunities).where(eq(opportunities.assessmentId, assessmentId));
+      for (const i of picked)
         await db.insert(opportunities).values({
           assessmentId,
-          categoryId: op.categoryId,
-          title: op.title,
-          data: { ...op, evidence: g.validRefs } as unknown as Record<string, unknown>,
-          evidenceRefs: g.validRefs,
-          grounding: { support: g.support, weak: g.weak, method: `ai:${ai.used}` },
+          categoryId: i.op.categoryId,
+          title: i.op.title,
+          data: { ...i.op, evidence: i.validRefs } as unknown as Record<string, unknown>,
+          evidenceRefs: i.validRefs,
+          grounding: { support: i.support, weak: i.weak, method: `ai:${i.by}` },
         });
-      }
+      const kept = picked.length;
       // Plan §5: AI ideas not tied to evidence are dropped. If none survive, use the rule-based analyst instead of showing nothing.
       if (kept === 0) {
         return localOpportunities(
           db,
           assessmentId,
           profile.sufficiency,
-          data.opportunities.length
-            ? `All ${data.opportunities.length} AI idea(s) failed evidence verification and were dropped; the rule-based analyst was used instead.`
-            : `${ai.used} proposed no opportunities; the rule-based analyst was used instead.`,
+          proposed
+            ? `All ${proposed} AI idea(s) failed evidence verification and were dropped; the rule-based analyst was used instead.`
+            : `${used} proposed no opportunities; the rule-based analyst was used instead.`,
         );
       }
       // Plan §2: 3–4 feature cards. Fewer verified AI ideas → add rule-based ideas for other categories (labelled as such).
       let added = "";
-      let notRecommended = data.notRecommended;
+      let notRecommended = rejected;
       if (kept < 3) {
-        const exclude = new Set(data.opportunities.map((o) => o.categoryId));
+        const exclude = new Set(checked.flatMap((c) => c.output.opportunities.map((o) => o.categoryId)));
         const top = await localOpportunities(db, assessmentId, profile.sufficiency, undefined, { exclude, max: 4 - kept });
         added = ` Added ${top.stats.kept} rule-based idea(s) for other categories to reach the 3–4 cards.`;
         // A category the rule-based analyst found evidence for is no longer listed as "not recommended".
         notRecommended = notRecommended.filter((n) => !top.stats.addedCategories.includes(n.categoryId));
       }
       return {
-        message: `${kept} evidence-backed opportunit${kept === 1 ? "y" : "ies"} from ${ai.used}; ${data.opportunities.length - kept} dropped for missing evidence.${added} ${ai.note ?? ""}`.trim(),
+        message: `${kept} evidence-backed opportunit${kept === 1 ? "y" : "ies"} from ${used}; ${stats.droppedUncited} dropped for missing evidence.${added} ${ai.note ?? ""}`.trim(),
         stats: {
           ...stats,
-          provider: ai.used,
-          proposed: data.opportunities.length,
+          provider: used,
+          proposed,
           kept,
           notRecommended,
           aiIntegrationAdvisable: data.aiIntegrationAdvisable,
@@ -788,19 +805,13 @@ export async function runScore(assessmentId: string) {
   return withStage(assessmentId, "score", async (db) => {
     // Integration Readiness Score first: it depends only on detected signals, so it exists even when no
     // opportunity was proposed.
-    const readiness = await computeAssessmentReadiness(db, assessmentId);
-    await db
-      .update(assessments)
-      .set({
-        readinessScore: readiness.score,
-        readiness: readiness as unknown as Record<string, unknown>,
-      })
-      .where(eq(assessments.id, assessmentId));
+    const readiness = await saveReadiness(db, assessmentId);
+    const scoreNote = readiness ? `Integration Readiness Score ${readiness.score}/100 (${READINESS_VERSION}).` : "No readiness score: the pages had almost no readable text.";
     const ops = await db.select().from(opportunities).where(eq(opportunities.assessmentId, assessmentId));
     if (!ops.length)
       return {
-        message: `Integration Readiness Score ${readiness.score}/100 (${READINESS_VERSION}). No opportunities to score.`,
-        stats: { readiness: readiness.score },
+        message: `${scoreNote} No opportunities to score.`,
+        stats: { readiness: readiness?.score ?? null },
       };
     const tech = await db.select().from(findings).where(eq(findings.assessmentId, assessmentId));
     const pageRows = await db.select({ pageType: pages.pageType, extracted: pages.extracted }).from(pages).where(eq(pages.assessmentId, assessmentId));
@@ -842,9 +853,9 @@ export async function runScore(assessmentId: string) {
         .where(eq(opportunities.id, s.id));
     }
     return {
-      message: `Integration Readiness Score ${readiness.score}/100. Scored ${ranked.length} opportunities with ${RUBRIC_VERSION}.`,
+      message: `${scoreNote} Scored ${ranked.length} opportunities with ${RUBRIC_VERSION}.`,
       stats: {
-        readiness: readiness.score,
+        readiness: readiness?.score ?? null,
         hasKnownIntegrationSurface,
         contentPages,
         hasSupportContent,
@@ -854,8 +865,20 @@ export async function runScore(assessmentId: string) {
   });
 }
 
-/** Gathers detected signals from the database and applies the readiness rules (src/lib/scoring/readiness.ts). */
-export async function computeAssessmentReadiness(db: Db, assessmentId: string): Promise<Readiness> {
+async function saveReadiness(db: Db, assessmentId: string): Promise<Readiness | null> {
+  const readiness = await computeAssessmentReadiness(db, assessmentId);
+  await db
+    .update(assessments)
+    .set({ readinessScore: readiness?.score ?? null, readiness: readiness as unknown as Record<string, unknown> | null })
+    .where(eq(assessments.id, assessmentId));
+  return readiness;
+}
+
+/**
+ * Gathers detected signals from the database and applies the readiness rules (src/lib/scoring/readiness.ts).
+ * Null when the pages had almost no readable text: then there is nothing to base a score on.
+ */
+export async function computeAssessmentReadiness(db: Db, assessmentId: string): Promise<Readiness | null> {
   const input = await loadLocalInput(db, assessmentId);
   const pageRows = await db
     .select({
@@ -865,6 +888,8 @@ export async function computeAssessmentReadiness(db: Db, assessmentId: string): 
     })
     .from(pages)
     .where(eq(pages.assessmentId, assessmentId));
+  const textChars = pageRows.reduce((n, p) => n + p.text.trim().length, 0);
+  if (!enoughToScore(textChars)) return null;
   const [site] = await db
     .select({ metadata: sources.metadata })
     .from(sources)
@@ -891,7 +916,7 @@ export async function computeAssessmentReadiness(db: Db, assessmentId: string): 
       clientRenderedShell: Boolean((p.extracted?.signals as { clientRenderedShell?: boolean } | undefined)?.clientRenderedShell),
     })),
     sitemap: { ...sitemapMeta, ref: sitemapRef },
-    textChars: pageRows.reduce((n, p) => n + p.text.length, 0),
+    textChars,
   });
 }
 
@@ -916,14 +941,14 @@ export async function runReport(assessmentId: string) {
         return data;
       });
       if (ai.ok) {
-        const data = ai.value;
+        const data = ai.answers[0].value;
         const bad = unknownNumbers(`${data.executiveSummary} ${data.keyMessage} ${data.nextSteps.join(" ")}`, JSON.stringify(facts));
         narrative = bad.length ? { ...narrative, rejectedReason: `Model narrative mentioned numbers not in the data (${bad.slice(0, 5).join(", ")}).` } : { ...data, source: "model" };
       } else if (ai.note) {
         narrative = { ...narrative, rejectedReason: ai.note };
       }
     }
-    const chain = getProviderChain().map((c) => c.key);
+    const chain = getProviderChain("opportunities").map((c) => c.key);
     const versions = {
       rules: RULESET_VERSION,
       catalogue: CATALOGUE_VERSION,

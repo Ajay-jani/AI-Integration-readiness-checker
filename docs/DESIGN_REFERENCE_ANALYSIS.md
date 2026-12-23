@@ -18,8 +18,8 @@ type, radii, tone - not layouts. The checker is a data-dense work tool; the refe
 | Mood | confident, black hero blocks with gold eyebrow | summary "Recommendation" panel |
 
 ## Deliberate departures
-- **Gold text for small type is darkened to `#8D6500`** (`--brand-gold-text`): `#EDA800` on white fails WCAG AA for text.
-  Bright gold is kept for fills, bars and decorative accents only.
+- **Gold text on light backgrounds is `#B87E00`** (`--brand-gold-text`, user decision 2026-12-23): 3.5:1 on white, WCAG AA for
+  large text, not for small text (4.5:1). Bright `#EDA800` is for fills, lines, dark panels and the logo.
 - Semantic colours (success/warning/error/info) added - the reference has none; tuned warm to sit with the palette.
   No blue as a brand colour (the reference has none); info uses a muted teal-slate.
 - Denser spacing and 13–15 px body text in tables: reports need scanning, not scrolling.

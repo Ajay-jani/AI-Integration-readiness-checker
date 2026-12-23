@@ -21,4 +21,4 @@ not prove real-world coverage. The AI stages have not yet been run against a liv
 
 ## Guardrails that make AI output trustworthy
 Catalogue-bounded opportunities · mandatory citations verified in code · scores computed in code · number check on
-narrative · temperature 0 (Gemini) · versioned prompts · every attempt logged.
+narrative · low thinking (Gemini) · versioned prompts · every attempt logged.

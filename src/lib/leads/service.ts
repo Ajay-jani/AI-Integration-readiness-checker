@@ -12,7 +12,6 @@ import { CONSENT_TEXT } from "./validation";
 
 export class LeadError extends Error {}
 
-const FINISHED = new Set(["completed", "partial"]);
 const statusOf = (r: SendResult) => r.status;
 
 export function reportUrl(id: string): string | undefined {
@@ -25,9 +24,10 @@ export function reportUrl(id: string): string | undefined {
 /** Saves the visitor's details for a finished scan. Idempotent: a second submit for the same scan keeps the first lead. */
 export async function saveLead(assessmentId: string, input: { name: string; email: string }): Promise<{ created: boolean }> {
   const db = await getDb();
-  const [a] = await db.select({ status: assessments.status }).from(assessments).where(eq(assessments.id, assessmentId));
+  const [a] = await db.select({ status: assessments.status, readinessScore: assessments.readinessScore }).from(assessments).where(eq(assessments.id, assessmentId));
   if (!a) throw new LeadError("This scan no longer exists.");
-  if (!FINISHED.has(a.status)) throw new LeadError("The scan has not finished yet.");
+  if (a.status === "queued" || a.status === "running") throw new LeadError("The scan has not finished yet.");
+  if (a.readinessScore === null) throw new LeadError("There is no report for this scan yet. Please scan the website again.");
   const rows = await db
     .insert(leads)
     .values({ assessmentId, name: input.name, email: input.email, consent: true, consentText: CONSENT_TEXT, consentAt: new Date() })
@@ -105,7 +105,7 @@ function visitorBody(r: PublicReport, name: string, link: string | undefined, ha
   return `<p>Hi ${esc(name)},</p><p>Thanks for scanning <strong>${esc(r.host)}</strong>. ${hasPdf ? "Your full audit is attached as a PDF." : "Your full audit is ready to view and save as a PDF from the link below."}</p>
 ${score}${r.cards.length ? `<p><strong>Recommended AI upgrades</strong></p><ul style="padding-left:18px">${cardsList(r)}</ul>` : ""}
 ${link ? `<p><a href="${esc(link)}" style="display:inline-block;background:#eda800;color:#1f1d26;padding:10px 18px;border-radius:99px;text-decoration:none;font-weight:600">View your report</a></p>` : ""}
-<p>Want to see one working on your site? Reply to this email or use “Request a live prototype” on the report page.</p>
+<p>Want to see one working on your site? Reply to this email or use “Ask for a free demo” on the report page.</p>
 <p style="color:#6b6778;font-size:12px">These are likely opportunities based on public pages, not a full audit.</p>`;
 }
 

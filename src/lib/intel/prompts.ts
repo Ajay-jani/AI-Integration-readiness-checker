@@ -5,7 +5,7 @@
 
 export const PROMPT_VERSIONS = {
   business: "business@1.0.1",
-  opportunities: "opportunities@1.3.1",
+  opportunities: "opportunities@1.4.0",
   narrative: "narrative@1.0.0",
 } as const;
 
@@ -43,6 +43,8 @@ that are genuinely justified for THIS business. The report shows 3-4 feature car
 surface) first: aim for 3-4 well-grounded opportunities in DIFFERENT catalogue categories. Propose fewer only when the evidence
 truly does not support more; zero is acceptable when AI is not advisable (set aiIntegrationAdvisable=false and explain).
 Never pad: every opportunity still needs its own evidence.
+Return at most 4 opportunities, best first. Keep every field short and specific (one or two sentences), each rating reason to
+one short sentence, and list at most 6 notRecommended categories.
 
 Rules:
 - Use only these catalogue categories:
@@ -56,7 +58,7 @@ ${catalogueText}
 - Ratings must be honest and explained. Unknown data availability => dataReadiness "low" and add an open question.
 - "title", "proposedCapability" and "expectedBenefit" are shown to the business owner, who is NOT technical. Write them in
   plain, everyday business English: short sentences, no jargon (no "API", "webhook", "endpoint", "schema", "LLM", "RAG",
-  "embedding", "triage", "pipeline", plugin hook names or code). Say what the visitor or the staff will experience.
+  "embedding", "triage", "pipeline", "conversion", "leads", "automation", "SKU", "KB", "CRM", "chatbot", plugin hook names or code). Say what the visitor or the staff will experience.
   Example: "Answers visitors' questions at any hour, using only your own pages" - not "RAG chatbot over site content".
   Technical detail belongs in "howItWorks", "integrationPoint", "requiredIntegrations" and "dependencies" (team only).
 - Do not estimate prices or timelines in currency/weeks; effort is small/medium/large only.

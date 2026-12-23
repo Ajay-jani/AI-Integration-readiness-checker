@@ -23,7 +23,11 @@ describe("brand style", () => {
   // layout.tsx: the browser theme colour cannot be a CSS variable
   it("uses colour tokens, not raw hex", () => expect(find(/#[0-9a-fA-F]{6}\b/g, ["app/layout.tsx"])).toEqual([]));
   it("keeps text readable (AA) on every light surface", () => {
-    for (const text of ["text", "text-heading", "text-secondary", "text-muted", "brand-gold-text"])
+    for (const text of ["text", "text-heading", "text-secondary", "text-muted", "brand-gold-line"])
       for (const bg of ["bg", "surface", "surface-warm", "surface-sunken"]) expect(contrast(token(text), token(bg)), `${text} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+  });
+  // User decision (2026-12-23): gold words are #b87e00 at every size. That meets AA for large text only (3:1), so do not go lighter.
+  it("keeps gold words at the large-text contrast or better", () => {
+    for (const bg of ["bg", "surface", "surface-warm"]) expect(contrast(token("brand-gold-text"), token(bg)), `gold on ${bg}`).toBeGreaterThanOrEqual(3);
   });
 });

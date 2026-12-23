@@ -8,6 +8,12 @@ model, OpenRouter about 50/day without credit, Groq about 100/day per model. The
 from code, and that AI is used only to suggest features.
 
 ## Decision
+**Update 2026-12-23 (0.10.0), replaces the strict order below:** the work is divided per step and models overlap instead of
+waiting for each other (`getProviderChain`, `runChain`). Reasons, measured on real prompts: Lite models described four
+businesses correctly in 3-17 s; Hydrogen wrote the best-cited ideas but has 20 free requests a day; Groq answers in about
+4 s but takes 8,000 tokens a minute; OpenRouter's free models answered 0 of 10 calls, so they are last. Claude goes first
+when a key is set. Trade-off: a slow scan can use requests from several free quotas, and page text can reach more than one service.
+
 **Update 2026-12-22 (0.8.0):** AI also drafts the business understanding (`AI_STAGES=business,opportunities`): on real sites
 the keyword rules named the wrong industry for 2 of 7. Busy strong models are retried before weaker ones.
 

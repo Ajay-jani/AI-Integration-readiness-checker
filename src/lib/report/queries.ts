@@ -18,7 +18,7 @@ import {
   STAGES,
   type Feasibility,
 } from "@/lib/db/schema";
-import { STALE_RUN_MS } from "@/lib/pipeline/housekeeping";
+import { staleRunMs } from "@/lib/pipeline/housekeeping";
 import { defaultWorkspaceId } from "@/lib/pipeline/service";
 import { cleanText } from "./public-names";
 
@@ -51,7 +51,7 @@ export async function listAssessmentSummaries({ trashed = false } = {}) {
   const leadRows = await db.select().from(leads).where(inArray(leads.assessmentId, ids));
   return rows.map((r) => {
     const ops = opCounts.filter((o) => o.assessmentId === r.id);
-    const stalled = (r.status === "queued" || r.status === "running") && Date.now() - r.createdAt.getTime() > STALE_RUN_MS;
+    const stalled = (r.status === "queued" || r.status === "running") && Date.now() - r.createdAt.getTime() > staleRunMs();
     return {
       ...r,
       status: stalled ? ("failed" as const) : r.status, // as getProgress does when the scan is opened
@@ -88,7 +88,7 @@ export async function getProgress(id: string) {
   const [a] = await db.select({ status: assessments.status, error: assessments.error, host: assessments.host, createdAt: assessments.createdAt }).from(assessments).where(eq(assessments.id, id));
   if (!a) return null;
   // A serverless function can be stopped at its time limit; never leave a run "running" forever.
-  if ((a.status === "queued" || a.status === "running") && Date.now() - a.createdAt.getTime() > STALE_RUN_MS) {
+  if ((a.status === "queued" || a.status === "running") && Date.now() - a.createdAt.getTime() > staleRunMs()) {
     const message = "The analysis stopped before finishing (server time limit). Please start it again, or choose fewer pages.";
     await db.update(assessments).set({ status: "failed", error: message }).where(eq(assessments.id, id));
     a.status = "failed";
@@ -105,6 +105,11 @@ export async function getProgress(id: string) {
       .map((r) => ({ stage: r.stage, status: r.status, message: r.message, startedAt: r.startedAt?.toISOString() ?? null, finishedAt: r.finishedAt?.toISOString() ?? null })),
   };
 }
+
+export type ScanProgress = NonNullable<Awaited<ReturnType<typeof getProgress>>>;
+
+/** What a visitor's browser may receive: which step is running, never the technical messages (provider names, limits, errors). */
+export const publicProgress = (p: ScanProgress): ScanProgress => ({ ...p, error: null, stages: p.stages.map((s) => ({ ...s, message: null })) });
 
 export type EvidenceItem = { id: string; ref: string; kind: string; location: string; excerpt: string; confidential: boolean };
 

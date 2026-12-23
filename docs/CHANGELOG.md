@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.10.0 - 2026-12-23 - free AI keys share the work, Claude slot ready
+### Changed
+- The AI work is divided (`getProviderChain(stage)`, `LLM_CHAIN=auto`): Gemini Lite models read the business; Gemini 4
+  Hydrogen (about 20 free requests a day) is kept for the ideas, backed up by other Gemini models, Groq and OpenRouter.
+- Models back each other up (`runChain`): when one is slow the next starts beside it; a busy strong model is asked again
+  with a smaller request; two lighter answers are combined in code (`src/lib/intel/merge.ts`), shared ideas first.
+- Claude goes first in every step as soon as `ANTHROPIC_API_KEY` is set (`claude-opus-5-6`); without a key it is left out.
+- Gold words on light backgrounds are `#b87e00` (site, emails, PDF). Buttons, circles, lines and dark panels keep `#eda800`.
+- A long website address in a page title gets smaller to stay on one line inside its wrapper (`fit-address.tsx`).
+- `opportunities@1.4.0`: at most 4 ideas, shorter fields. A small request now samples every page (`evidence-budget.ts`).
+- Words such as "triage" and "chatbot" are replaced in the text visitors read (`plain-words.ts`).
+### Fixed
+- Gemini 4 thinks at "high" by default, which often ran past our 60 s limit; it now uses "low".
+- Every Gemini model refused our answer format at first ("too many states") and Groq rejected answers a few characters too
+  long. Models now get the structure without length limits (`slim-schema.ts`); our code still applies the limits.
+- Gemini's per-minute limit was treated as "daily quota used up", which paused a model for an hour.
+- `gemini-4-helium` is now listed by Google as `gemini-helium`.
+### Measured (same day, Hydrogen quota used up, Google overloaded)
+- Same site: 193-241 s before (1 of 4 scans had AI ideas), 75 s after (1 scan, AI ideas). Two other sites: about 90 s, AI ideas.
+
+## 0.9.0 - 2026-12-23 - management feedback: result first
+### Changed
+- The whole report, ideas included, is open without a name or email. Details are asked for below the ideas, for the PDF
+  and a free demo (one form, two buttons). Steps are now Your website → Scan → Your report.
+- The score shows during the scan, as soon as the pages are read; the AI ideas follow. `runDetect` saves it.
+- Waiting time: "score usually within a minute, AI ideas in up to 5 minutes", with a note after 3 minutes. A stopped scan is
+  recognised after 5.5 minutes (was 7) and shows the score with "the ideas did not finish".
+- `readiness@1.1.0`: no score when all pages together have under 200 characters of readable text (it was about 12 out of 100).
+- "Technical detail" is gone from the visitor's score; simpler words on the scan steps and buttons.
+  `opportunities@1.3.2`: more words the AI must avoid in text for visitors (SKU, KB, CRM, chatbot, conversion...).
+### Fixed
+- `/api/assessments/:id/progress` and the scan page sent internal step messages (AI provider names and limits) to the
+  browser, although they were not shown. Only a signed-in team member receives them now.
+- Unexpected errors show "Something went wrong on our side. Please try again in a few minutes."
+- The robot trap field is `display: none`, without a label (`src/components/honeypot.tsx`), so no screen reader meets it.
+
 ## 0.8.4 - 2026-12-22 - button hover as on the health checker
 ### Changed
 - Gold buttons stay gold on hover with dark text and white lines on the edge (they turned black before). White buttons

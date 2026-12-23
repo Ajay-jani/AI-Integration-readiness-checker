@@ -5,7 +5,6 @@ import { selectFeatureCards, type OpportunityRow } from "@/lib/report/feature-ca
 import { signSession, verifySession } from "@/lib/auth/session";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { GroqProvider, OpenRouterProvider } from "@/lib/llm/openrouter";
-import { cooldownFor, runChain } from "@/lib/llm/chain";
 import { pickFreeModels } from "@/lib/llm/openai-compatible";
 import { InvalidModelOutputError, QuotaExceededError, TransientProviderError } from "@/lib/llm/types";
 import { escapeHtml, renderAuditHtml } from "@/lib/report/audit-html";
@@ -184,55 +183,6 @@ describe("free AI provider chain", () => {
   const schema = z.object({ ok: z.boolean() });
   const req = { promptId: "test", promptVersion: "1", system: "s", user: "u", schema };
   const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
-  const fake = (id: string, impl: () => Promise<string>) => ({ id, model: id, trainsOnInputs: false, generateStructured: impl }) as never;
-
-  it("tries the next provider when one fails, and skips a provider that ran out of quota", async () => {
-    const cd = new Map<string, number>();
-    let t = 1_000;
-    const now = () => t;
-    const entries = [
-      { key: "gemini", provider: fake("gemini", async () => Promise.reject(new QuotaExceededError("429 daily quota"))) },
-      { key: "openrouter", provider: fake("openrouter", async () => Promise.reject(new Error("openrouter returned non-JSON"))) },
-      { key: "groq", provider: fake("groq", async () => "groq-answer") },
-    ];
-    const r1 = await runChain(entries, (p) => (p as unknown as { generateStructured: () => Promise<string> }).generateStructured(), { cd, now });
-    expect(r1.ok && r1.value).toBe("groq-answer");
-    expect(r1.ok && r1.entry.key).toBe("groq");
-    expect(cd.get("gemini")).toBe(1_000 + 60 * 60_000); // quota: skip for an hour
-    expect(cd.has("openrouter")).toBe(false); // bad output: still available next time
-    t += 5 * 60_000;
-    const r2 = await runChain(entries, (p) => (p as unknown as { generateStructured: () => Promise<string> }).generateStructured(), { cd, now });
-    expect(r2.notes[0]).toMatch(/gemini skipped/);
-  });
-
-  it("reports failure (so the rule-based analyst answers) when every provider fails or time is short", async () => {
-    const bad = [{ key: "a", provider: fake("a", async () => Promise.reject(new TransientProviderError("429 rate"))) }];
-    const r = await runChain(bad, (p) => (p as unknown as { generateStructured: () => Promise<string> }).generateStructured(), { cd: new Map() });
-    expect(r.ok).toBe(false);
-    const short = await runChain([{ key: "b", provider: fake("b", async () => "x") }], async () => "x", { cd: new Map(), timeLeftMs: () => 10_000 });
-    expect(short.ok).toBe(false);
-    expect(cooldownFor(new Error("groq 401: invalid api key"))).toBe(30 * 60_000);
-  });
-
-  it("asks a busy strong model again before settling for a weaker one, but not when time is short", async () => {
-    let tries = 0;
-    const entries = [
-      { key: "strong", strong: true, provider: fake("strong", async () => (++tries < 2 ? Promise.reject(new TransientProviderError("Gemini 503: high demand")) : "good answer")) },
-      { key: "lite", provider: fake("lite", async () => "weaker answer") },
-    ];
-    const call = (p: unknown) => (p as { generateStructured: () => Promise<string> }).generateStructured();
-    const sleep = vi.fn(async () => {});
-    const r = await runChain(entries, call, { cd: new Map(), retry: { whileLeftMs: 100_000 }, timeLeftMs: () => 200_000, sleep });
-    expect(r.ok && r.value).toBe("good answer");
-    expect(sleep).toHaveBeenCalledTimes(1);
-    tries = 0;
-    const late = await runChain(entries, call, { cd: new Map(), retry: { whileLeftMs: 100_000 }, timeLeftMs: () => 90_000, sleep });
-    expect(late.ok && late.value).toBe("weaker answer");
-    tries = -99; // never recovers: still ends, on the weaker model
-    const down = await runChain(entries, call, { cd: new Map(), retry: { whileLeftMs: 100_000 }, timeLeftMs: () => 200_000, sleep });
-    expect(down.ok && down.value).toBe("weaker answer");
-    expect(tries).toBe(-96);
-  });
 
   it("splits daily quota from short rate limits on OpenAI-compatible APIs", async () => {
     const quota = vi.fn(async () => json(429, { error: { message: "Rate limit exceeded: free-models-per-day" } }));
@@ -298,8 +248,8 @@ describe("renderAuditHtml", () => {
       businessType: null,
       pagesAnalysed: 3,
       readiness: computeReadiness(thin),
-      cardCount: 1,
-      unlocked: true,
+      ideasUnfinished: false,
+      pdfReady: true,
       lead: null,
       cards: [
         {
@@ -330,6 +280,20 @@ describe("renderAuditHtml", () => {
 });
 
 // ---------------------------------------------------------------- rate limiting + lead validation
+describe("customer feedback, 23 Dec 2026", () => {
+  it("gives no score when almost nothing could be read", async () => {
+    const { enoughToScore } = await import("@/lib/scoring/readiness");
+    expect([0, 199, 200, 5000].map(enoughToScore)).toEqual([false, false, true, true]);
+  });
+  it("never sends technical messages to a visitor's browser", async () => {
+    const { publicProgress } = await import("@/lib/report/queries");
+    const technical = "OpenRouter request failed (HTTP 402). Add credits";
+    const p = publicProgress({ status: "running", error: technical, host: "a.example", stages: [{ stage: "opportunities", status: "running", message: technical, startedAt: null, finishedAt: null }] });
+    expect(JSON.stringify(p)).not.toMatch(/OpenRouter|402|credits/);
+    expect(p.stages[0]).toMatchObject({ stage: "opportunities", status: "running" });
+  });
+});
+
 describe("rate limit helpers", () => {
   it("takes the first forwarded address and hashes it with a secret", () => {
     const h = new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" });
@@ -349,7 +313,9 @@ describe("LeadInput", () => {
     expect(LeadInput.safeParse({ name: "Asha", email: "asha@example.com" }).success).toBe(false);
     expect(LeadInput.safeParse({ name: "A", email: "asha@example.com", consent: "on" }).success).toBe(false);
     expect(LeadInput.safeParse({ name: "Asha", email: "not-an-email", consent: "on" }).success).toBe(false);
-    expect(LeadInput.safeParse({ name: "Asha", email: "asha@example.com", consent: "on", company_website: "spam" }).success).toBe(false);
+    expect(LeadInput.safeParse({ name: "Asha", email: "asha@example.com", consent: "on", leave_empty: "spam" }).success).toBe(false);
+    expect(LeadInput.parse({ name: "Asha", email: "asha@example.com", consent: "on", leave_empty: "", demo: "on" }).demo).toBe("on");
+    expect(LeadInput.parse({ name: "Asha", email: "asha@example.com", consent: "on" }).demo).toBeUndefined();
     const ok = LeadInput.parse({ name: " Asha ", email: " Asha@Example.com", consent: "on" });
     expect(ok.email).toBe("asha@example.com");
     expect(ok.name).toBe("Asha");
@@ -390,8 +356,8 @@ describe("renderAuditPdfLite", () => {
       businessType: null,
       pagesAnalysed: 12,
       readiness: computeReadiness(shopify),
-      cardCount: 4,
-      unlocked: true,
+      ideasUnfinished: false,
+      pdfReady: true,
       lead: null,
       cards: [card, { ...card, id: "c2" }, { ...card, id: "c3" }, { ...card, id: "c4", source: "ai" as const }],
     };

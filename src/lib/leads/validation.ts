@@ -7,8 +7,10 @@ export const CONSENT_TEXT =
 export const LeadInput = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(100, "Please keep your name under 100 characters"),
   email: z.string().trim().toLowerCase().max(200).pipe(z.email("Please enter a valid email address")),
-  consent: z.literal("on", { error: "Please tick the box so we can store your details and send the audit" }),
+  consent: z.literal("on", { error: "Please tick the box so we can store your details" }),
+  /** Optional: "show me one working on my site" - the walkthrough request in the same step. */
+  demo: z.literal("on").optional(),
   // Honeypot: real visitors never see or fill this field.
-  company_website: z.string().max(0).optional().or(z.literal("")),
+  leave_empty: z.string().max(0).optional().or(z.literal("")),
 });
 export type LeadInputT = z.infer<typeof LeadInput>;

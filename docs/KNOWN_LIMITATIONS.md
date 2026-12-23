@@ -16,7 +16,7 @@
 ## Platform / cost
 7. **Vercel Hobby is free but non-commercial** under Vercel's terms, and limits a function to 300 s. The inline runner
    fits (crawl budget 200 s; analysis a few seconds). Very slow sites may hit the limit; the run is then marked failed
-   with a clear message after 7 minutes.
+   after 5.5 minutes and shows the score if it was ready.
 8. **Gemini free tier may use inputs for training.** Only public website content is sent; confidential documents are
    blocked automatically. For client-confidential work use `GEMINI_TIER=paid` or Claude.
 9. Free-tier rate limits (Gemini, Inngest 50k executions/month, Supabase pausing) can slow or delay assessments.
@@ -30,7 +30,9 @@
 10d. The built-in PDF writer (used on Vercel) uses standard PDF fonts: characters outside Western European scripts
      (e.g. Hindi, Japanese, emoji) from a scanned site are replaced with "?". The on-screen report shows them correctly.
 10e. Free AI tiers have daily limits that change without notice. As of Dec 2026: Gemini (per model, per day), OpenRouter
-     about 50 free requests/day without credit, Groq about 100 requests/day per model. A scan uses about one AI request.
+     about 50 free requests/day without credit, Groq about 100 requests/day per model. A scan uses one request per step
+     when the first model answers, more when models are busy. Gemini 4 Hydrogen allows 20 a day: after about 20 scans the ideas
+     come from lighter models and are less specific, until the quota resets (midnight Pacific time).
      When all are used up, scans continue with the rule-based analyst (labelled "Rule-based suggestion").
 10f. OpenRouter's free model list changes often; `OPENROUTER_MODEL=auto` re-reads it hourly. If OpenRouter returns
      "No endpoints found matching your data policy", allow free models in https://openrouter.ai/settings/privacy .

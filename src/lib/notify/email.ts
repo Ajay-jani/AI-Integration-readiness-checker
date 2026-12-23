@@ -40,7 +40,7 @@ export async function sendMail(mail: Mail): Promise<SendResult> {
 export function emailLayout(title: string, bodyHtml: string): string {
   return `<!DOCTYPE html><html><body style="margin:0;background:#fbf9f4;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#141414">
 <div style="max-width:560px;margin:0 auto;padding:28px 22px">
-<div style="font-weight:800;font-size:18px;letter-spacing:-.02em">Encircle <span style="color:#d49600">Technologies</span></div>
+<div style="font-weight:800;font-size:18px;letter-spacing:-.02em">Encircle <span style="color:#b87e00">Technologies</span></div>
 <div style="background:#fff;border:1px solid #e6dfcf;border-radius:14px;padding:22px;margin-top:16px">
 <h1 style="font-size:20px;margin:0 0 10px;letter-spacing:-.02em">${title}</h1>
 ${bodyHtml}

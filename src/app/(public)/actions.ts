@@ -20,7 +20,7 @@ const Input = z.object({
   businessType: z.union([z.enum(BUSINESS_TYPES), z.literal("")]).optional(),
   objective: z.union([z.enum(OBJECTIVE_IDS as [string, ...string[]]), z.literal("")]).optional(),
   // Honeypot: hidden from people; bots that fill every field are ignored.
-  company_website: z.string().max(0).optional().or(z.literal("")),
+  leave_empty: z.string().max(0).optional().or(z.literal("")),
 });
 
 /** Step 1 of the public tool: validate, rate-limit per visitor, start the scan, go to the scan page. */
@@ -28,7 +28,7 @@ export async function startScan(_prev: ScanState, form: FormData): Promise<ScanS
   const raw = Object.fromEntries([...form.entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]));
   const parsed = Input.safeParse(raw);
   if (!parsed.success) {
-    if (raw.company_website) return { error: "Something went wrong. Please try again.", values: raw };
+    if (raw.leave_empty) return { error: "Something went wrong. Please try again.", values: raw };
     return { fieldErrors: Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])), values: raw };
   }
   const h = await headers();

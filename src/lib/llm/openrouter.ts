@@ -34,7 +34,7 @@ export class GroqProvider extends OpenAICompatibleProvider {
       models: [model],
       trainsOnInputs: false,
       maxOutputTokens: 3_000,
-      promptBudgetChars: 7_000,
+      promptBudgetChars: 8_000,
       // gpt-oss models think before answering; thinking tokens count against the output cap and the free TPM limit.
       extraBody: /gpt-oss/.test(model) ? { reasoning_effort: "low" } : undefined,
       fetchImpl,

@@ -27,11 +27,12 @@ business, and recommend only the AI integrations the evidence supports. Read `do
 - Optional Chromium (`src/lib/browser/chromium.ts`): PDF + rendering of JS shells; every browser request must go through `safeFetch`.
 - Drizzle ORM: PGlite locally (no setup), Supabase Postgres in production.
 - Jobs: inline `after()` everywhere by default, including Vercel Hobby (`maxDuration = 300` on `/` and `/admin/new`).
-  Inngest is optional (`PIPELINE_RUNNER=inngest`). Stalled runs are marked failed after 7 min (`getProgress`).
+  Inngest is optional (`PIPELINE_RUNNER=inngest`). Stalled runs are marked failed after 5.5 min (`staleRunMs`).
 - No AI key is required: `src/lib/intel/local/*` (local analyst, `LOCAL_ANALYST_VERSION`) produces the business profile
   and opportunities deterministically; an LLM provider is an optional upgrade. Changing the analyst = bump its version.
-- AI only where needed: `AI_STAGES` (default `business,opportunities`: rules misread businesses, see CHANGELOG 0.8.0). Free provider chain `LLM_CHAIN` (`src/lib/llm/chain.ts`):
-  Gemini (4 Hydrogen, then fallback models) → OpenRouter free → Groq → Claude → local analyst. Don't add AI to a step code can do.
+- AI only where needed: `AI_STAGES` (default `business,opportunities`: rules misread businesses, see CHANGELOG 0.8.0). Models are chosen per step
+  in `getProviderChain` (`LLM_CHAIN=auto`: Claude first if `ANTHROPIC_API_KEY` is set, Gemini Lite for the business, Gemini 4 Hydrogen
+  + backups for the ideas) and overlap in `runChain` (`src/lib/llm/chain.ts`); last resort = local analyst. Don't add AI to a step code can do.
 
 ## Commands
 `npm run dev` · `npm test` · `npm run typecheck` · `npm run lint` · `npm run eval:detect` · `npm run assess -- <url> [pages]` · `npm run admin:create -- <username>`

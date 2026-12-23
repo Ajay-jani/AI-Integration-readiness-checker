@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useActionState, useEffect } from "react";
 import { ArrowRightIcon, CalendarIcon, CheckIcon } from "@/components/icons";
+import { Honeypot } from "@/components/honeypot";
 import { OrbitRing } from "@/components/orbit-ring";
 import { buttonClass } from "@/components/ui";
 import { CONSENT_TEXT } from "@/lib/leads/validation";
 import { requestWalkthroughAction, submitLead, type LeadState, type WalkthroughState } from "./actions";
 
-const field = "mt-1.5 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3.5 py-2.5 text-lead text-ink placeholder:text-muted focus:border-gold-text focus:outline-none focus:ring-2 focus:ring-gold-soft";
+const field = "mt-1.5 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3.5 py-2.5 text-lead text-ink placeholder:text-muted focus:border-gold-line focus:outline-none focus:ring-2 focus:ring-gold-soft";
 
-/** Step 2 - name, email and explicit consent. Unlocks the report (and emails the full audit when email is set up). */
+/** Name, email and explicit consent, below the ideas: for the PDF (also emailed when email is set up) and a demo. */
 export function LeadForm({ id, emailOn }: { id: string; emailOn: boolean }) {
   const [state, action, pending] = useActionState<LeadState, FormData>(submitLead.bind(null, id), {});
   const v = state.values ?? {};
@@ -49,7 +50,7 @@ export function LeadForm({ id, emailOn }: { id: string; emailOn: boolean }) {
           </p>
         ) : (
           <p id="email-hint" className="mt-1 text-caption text-muted">
-            {emailOn ? "We email the full audit PDF here." : "So the Encircle team can follow up on your results."}
+            {emailOn ? "We send the PDF here." : "So the Encircle team can follow up on your results."}
           </p>
         )}
       </div>
@@ -65,14 +66,18 @@ export function LeadForm({ id, emailOn }: { id: string; emailOn: boolean }) {
         </label>
         {err.consent && <p className="mt-1 text-caption font-medium text-error">{err.consent}</p>}
       </div>
-      <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <label htmlFor="company_website_lead">Company website</label>
-        <input id="company_website_lead" name="company_website" type="text" tabIndex={-1} autoComplete="off" />
+      <Honeypot />
+      {/* Two ways to send the same form; the pressed button's name tells the server whether a demo is wanted */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <button type="submit" disabled={pending} className={buttonClass("gold")}>
+          {pending ? "One moment…" : "Get my PDF"}
+          <OrbitRing />
+        </button>
+        <button type="submit" name="demo" value="on" disabled={pending} className={buttonClass("secondary")}>
+          Get my PDF and a free demo
+          <OrbitRing />
+        </button>
       </div>
-      <button type="submit" disabled={pending} className={`${buttonClass("gold")} w-full`}>
-        {pending ? "Unlocking…" : "Show my report"}
-        <OrbitRing />
-      </button>
     </form>
   );
 }
@@ -99,7 +104,7 @@ export function WalkthroughButton({ id, alreadyRequested }: { id: string; alread
       )}
       <button type="submit" disabled={pending} className={`${buttonClass("gold")} max-sm:w-full max-sm:whitespace-normal max-sm:px-5`}>
         <CalendarIcon className="shrink-0" />
-        {pending ? "Sending…" : "Request a Live Prototype / Integration Walkthrough"}
+        {pending ? "Sending…" : "Ask for a free demo"}
         <ArrowRightIcon className="shrink-0" />
         <OrbitRing />
       </button>

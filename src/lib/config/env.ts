@@ -22,16 +22,16 @@ const EnvSchema = z.object({
   PIPELINE_RUNNER: z.enum(["inline", "inngest"]).default("inline"),
 
   // ---- LLM providers (all optional - with none configured the built-in local analyst is used) ----
-  // auto = first configured of: Claude (plan default) → OpenRouter → Gemini → none
+  // auto = every provider that has a key; a name = only that provider; none = no AI
   LLM_PROVIDER: z.enum(["auto", "anthropic", "openrouter", "gemini", "groq", "none"]).default("auto"),
-  /** Order of AI providers to try (only those with a key are used). On failure/quota the next one runs; last resort = rule-based analyst. */
-  LLM_CHAIN: z.string().default("gemini,gemini-fallbacks,openrouter,groq,anthropic"),
+  /** auto = the work is divided per step (getProviderChain in src/lib/llm); or a fixed order, e.g. "gemini,groq". Last resort = rule-based analyst. */
+  LLM_CHAIN: z.string().default("auto"),
   /** Pipeline steps that may use AI. Default: only the recommendations; business understanding and report text are code. */
   AI_STAGES: z.string().default("business,opportunities"),
   GROQ_API_KEY: z.string().optional(),
   GROQ_MODEL: z.string().default("openai/gpt-oss-120b"),
-  /** Comma-separated fallback Gemini models, tried in order; each has its own free daily quota on the same key. */
-  GEMINI_FALLBACK_MODELS: z.string().default("gemini-4-helium,gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite"),
+  /** More Gemini models, each with its own free daily quota on the same key. "lite" models read the business, the others back up the ideas. */
+  GEMINI_FALLBACK_MODELS: z.string().default("gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash,gemini-helium,gemini-3.5-flash-lite,gemini-3.1-flash-lite"),
   OPENROUTER_API_KEY: z.string().optional(),
   // Verify the exact model slug on openrouter.ai/models before deploying.
   OPENROUTER_MODEL: z.string().default("auto"), // auto = current free models; or a model id
@@ -40,8 +40,8 @@ const EnvSchema = z.object({
   // "free" tier: Google may use prompts to improve its products. Confidential sources are blocked.
   GEMINI_TIER: z.enum(["free", "paid"]).default("free"),
   ANTHROPIC_API_KEY: z.string().optional(),
-  ANTHROPIC_MODEL: z.string().default("claude-opus-5-5"),
-  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000), // per AI provider; the chain then moves on
+  ANTHROPIC_MODEL: z.string().default("claude-opus-5-6"),
+  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000), // per free AI call (Claude gets longer)
 
   // ---- Crawl limits (defaults sized for free-tier function limits) ----
   CRAWL_MAX_PAGES: z.coerce.number().int().min(1).max(200).default(25),

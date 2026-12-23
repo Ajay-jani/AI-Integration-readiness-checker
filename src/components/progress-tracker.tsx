@@ -2,12 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface StageView {
   stage: string;
   status: string;
   message: string | null;
+  startedAt?: string | null;
 }
 interface Progress {
   status: string;
@@ -27,11 +28,11 @@ const LABELS: Record<string, { title: string; detail: string }> = {
 
 // Plain-language labels for website visitors (no internal stage names or version strings).
 const VISITOR_LABELS: Record<string, { title: string; detail: string }> = {
-  discover: { title: "Reading your public pages", detail: "Robots.txt, sitemap and key pages such as home, products, services and help." },
-  detect: { title: "Detecting your platform and site signals", detail: "Platform or framework, chat and support widgets, search and forms, structured data." },
+  discover: { title: "Reading your public pages", detail: "Key pages such as home, products, services and help." },
+  detect: { title: "Checking what your site is built with", detail: "Your website platform, chat, search and forms." },
   business: { title: "Understanding what your business does", detail: "What you sell, who you serve and how people buy. This can take a minute." },
-  opportunities: { title: "Matching practical AI upgrades", detail: "The longest step, often a minute or more. Every idea is checked against your own pages." },
-  score: { title: "Calculating your AI readiness score", detail: "Fixed rules, so the same site always gets the same score." },
+  opportunities: { title: "Finding AI ideas that fit", detail: "The longest step: often 1 to 4 minutes. Every idea is checked against your own pages." },
+  score: { title: "Putting the ideas in order", detail: "Quickest wins first." },
   report: { title: "Preparing your report", detail: "Almost there." },
 };
 
@@ -41,6 +42,9 @@ const ICON: Record<string, string> = { succeeded: "✓", failed: "!", skipped: "
 export function ProgressTracker({ id, initial, visitor }: { id: string; initial: Progress; visitor?: boolean }) {
   const router = useRouter();
   const [p, setP] = useState<Progress>(initial);
+
+  // The score is saved with the "detect" step: reload the page data once at that moment, so it shows during the wait
+  const scoreShown = useRef(isDone(initial, "detect"));
 
   useEffect(() => {
     if (!["queued", "running"].includes(p.status)) return;
@@ -55,6 +59,9 @@ export function ProgressTracker({ id, initial, visitor }: { id: string; initial:
         if (!["queued", "running"].includes(next.status)) {
           clearInterval(t);
           router.refresh();
+        } else if (visitor && !scoreShown.current && isDone(next, "detect")) {
+          scoreShown.current = true;
+          router.refresh();
         }
       } catch {
         /* transient network error: keep polling */
@@ -64,7 +71,7 @@ export function ProgressTracker({ id, initial, visitor }: { id: string; initial:
       alive = false;
       clearInterval(t);
     };
-  }, [id, p.status, router]);
+  }, [id, p.status, router, visitor]);
 
   const done = p.stages.filter((s) => s.status === "succeeded" || s.status === "skipped").length;
   const pct = p.stages.length ? Math.round((done / p.stages.length) * 100) : 0;
@@ -102,7 +109,27 @@ export function ProgressTracker({ id, initial, visitor }: { id: string; initial:
           );
         })}
       </ol>
+      {visitor && <SlowNote startedAt={p.stages.find((s) => s.stage === "discover")?.startedAt} />}
     </div>
+  );
+}
+
+const isDone = (p: Progress, stage: string) => p.stages.some((s) => s.stage === stage && s.status === "succeeded");
+
+const SLOW_AFTER_MS = 3 * 60_000;
+
+/** After three minutes: say that it is slow, when it ends at the latest, and that nothing is lost. */
+function SlowNote({ startedAt }: { startedAt?: string | null }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!startedAt) return;
+    const t = setTimeout(() => setSlow(true), Math.max(0, new Date(startedAt).getTime() + SLOW_AFTER_MS - Date.now()));
+    return () => clearTimeout(t);
+  }, [startedAt]);
+  return (
+    <p role="status" className="mt-4 text-center text-small text-secondary">
+      {slow ? "This one takes longer than most. We stop after about 5 minutes at the latest and show you everything that is ready." : ""}
+    </p>
   );
 }
 
