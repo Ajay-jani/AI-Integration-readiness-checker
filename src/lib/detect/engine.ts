@@ -115,7 +115,9 @@ export interface TechFinding {
  *  - weak only                                    -> possible  (0.45, 0.55 if >= 2 distinct)
  *  - implied by a confirmed/inferred technology   -> inferred  (0.7) unless already higher
  */
-export function aggregateSignals(signals: SignalWithEvidence[]): TechFinding[] {
+/** `site` (final page addresses) lets the rules tell the site's own platform from a system that runs only one section. */
+export function aggregateSignals(signals: SignalWithEvidence[], site?: { home: string; pages: string[] }): TechFinding[] {
+  const sectionOnly = new Set<string>();
   const byRule = new Map<string, SignalWithEvidence[]>();
   for (const s of signals) byRule.set(s.ruleId, [...(byRule.get(s.ruleId) ?? []), s]);
 
@@ -140,6 +142,14 @@ export function aggregateSignals(signals: SignalWithEvidence[]): TechFinding[] {
     const allExternal = list.every((s) => s.externalHost);
     // Seen only on another host (e.g. images served by a separate CMS): says nothing certain about THIS site's platform.
     if (allExternal) [certainty, confidence] = ["possible", Math.min(confidence, 0.4)];
+    // E.g. a WordPress store finder under /locations on a site built with something else: true there, not for the whole site.
+    const onPage = (url: string) => list.some((s) => !s.externalHost && s.location.startsWith(`${url} - `));
+    const seenOn = site && (rule.category === "cms" || rule.category === "headless_cms") && !allExternal && !onPage(site.home) ? site.pages.filter(onPage) : null;
+    const partOfSite = seenOn && seenOn.length < site!.pages.length / 2 ? seenOn : null;
+    if (partOfSite) {
+      [certainty, confidence] = ["possible", Math.min(confidence, 0.5)];
+      sectionOnly.add(ruleId);
+    }
     results.set(ruleId, {
       ruleId,
       name: rule.name,
@@ -152,6 +162,7 @@ export function aggregateSignals(signals: SignalWithEvidence[]): TechFinding[] {
         "Detected from public responses only; it does not reveal internal systems.",
         spoofable ? "All signals are headers/meta tags, which site owners can change or spoof." : "",
         allExternal ? `Observed only on a different host (${externalHosts.join(", ")}): likely a separate system (e.g. a headless CMS or asset server), not necessarily this site's own platform.` : "",
+        partOfSite ? `Seen on ${partOfSite.length} of ${site!.pages.length} pages read and not on the home page: it probably runs only part of the site${partOfSite[0] ? ` (e.g. ${new URL(partOfSite[0]).pathname})` : ""}.` : "",
         rule.category === "framework" ? "Frontend framework says little about the backend that holds business data." : "",
       ]
         .filter(Boolean)
@@ -169,7 +180,7 @@ export function aggregateSignals(signals: SignalWithEvidence[]): TechFinding[] {
       const implied = RULES_BY_ID.get(impliedId);
       if (!implied) continue;
       const existing = results.get(impliedId);
-      if (existing && existing.confidence >= 0.7) continue;
+      if (sectionOnly.has(impliedId) || (existing && existing.confidence >= 0.7)) continue;
       results.set(impliedId, {
         ruleId: impliedId,
         name: implied.name,

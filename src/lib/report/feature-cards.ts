@@ -26,6 +26,8 @@ export interface FeatureCard {
   howItPlugsIn: string;
   connection: "api" | "webhook" | "embed";
   connectionLabel: string;
+  /** "How we'd add it" in plain words. */
+  howWeAddIt: string;
   businessValue: string;
   effort: "small" | "medium" | "large";
   effortLabel: string;
@@ -42,7 +44,7 @@ export const CONNECTION_LABEL = { api: "Connects to your platform", webhook: "Wo
 export const EFFORT_LABEL = { small: "Quick win", medium: "Some setup", large: "Bigger project" } as const;
 
 /** "How we'd add it", in words a business owner understands. Still says how it connects, without a rebuild (plan §2). */
-export const HOW_WE_ADD_IT = {
+const HOW_WE_ADD_IT = {
   embed: "We add it as a small widget on your existing pages. Nothing on your current site has to be rebuilt.",
   api: "We connect it to your website platform behind the scenes. Your site, and the way you manage it, stay the same.",
   webhook: "We link it to the forms or tools you already use, so it works in the background. Your visitors see no change.",
@@ -57,6 +59,7 @@ export function selectFeatureCards(rows: OpportunityRow[], evidenceText: Map<str
     if (!o.feasibility || o.feasibility === "not_recommended") continue;
     const d = o.data as unknown as OpportunityDraft;
     if (!d.connection || !o.evidenceRefs.length) continue; // plan §5: must say how it connects and cite evidence
+    const buildsOn = (d as { buildsOn?: string }).buildsOn;
     const effort = (d.assessment?.implementationEffort?.rating ?? "medium") as FeatureCard["effort"];
     cards.push({
       id: o.id,
@@ -65,7 +68,8 @@ export function selectFeatureCards(rows: OpportunityRow[], evidenceText: Map<str
       whatItDoes: d.proposedCapability,
       howItPlugsIn: d.integrationPoint,
       connection: d.connection,
-      connectionLabel: CONNECTION_LABEL[d.connection],
+      connectionLabel: buildsOn ? `Works with your ${buildsOn}` : CONNECTION_LABEL[d.connection],
+      howWeAddIt: buildsOn ? `We connect it to the ${buildsOn} chat you already use. Nothing on your current site has to be rebuilt.` : HOW_WE_ADD_IT[d.connection],
       businessValue: d.expectedBenefit,
       effort,
       effortLabel: EFFORT_LABEL[effort],

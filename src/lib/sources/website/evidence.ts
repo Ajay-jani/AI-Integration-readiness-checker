@@ -96,7 +96,7 @@ export function siteEvidence(report: CrawlReport): EvidenceDraft[] {
   out.push({
     kind: "sitemap",
     location: `${origin} - sitemap`,
-    excerpt: report.sitemap.found ? `Sitemap lists ${report.sitemap.urlCount} URL(s).` : "No XML sitemap found.",
+    excerpt: report.sitemap.found ? `Sitemap lists ${report.sitemap.complete ? "" : "at least "}${report.sitemap.urlCount} URL(s).` : "No XML sitemap found.",
   });
   if (report.broken.length) {
     out.push({

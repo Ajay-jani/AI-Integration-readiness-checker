@@ -5,7 +5,7 @@
 |---|---|
 | Website URL (default) | ✅ built |
 | Pasted client documentation (text, ≤200k chars, treated as confidential) | ✅ built |
-| Crawl depth 5 / 10 / 25 pages | ✅ built |
+| Crawl depth 10 / 25 / 50 pages, a few of every kind | ✅ built |
 | File upload (PDF/DOCX), app-store listings, API specs, repo access | ⏳ later - source adapter interface is ready (`src/lib/sources/`) |
 
 ## Functional requirements
@@ -30,7 +30,7 @@
 13 Cost considerations · 14 Roadmap · 15 Unknowns & information gaps · 16 Evidence & sources.
 
 ## Non-functional
-- Assessment of 25 pages completes in < 5 min (crawl ≈ 10–40 s; AI stages ≈ 1–3 min on Gemini free tier).
+- Assessment of up to 50 pages completes in < 5 min (crawl ≈ 10–40 s; AI stages ≈ 1–3 min on Gemini free tier).
 - No secret or confidential text in logs; LLM call log stores tokens/latency/status only.
 - WCAG 2.2 AA colour contrast, keyboard navigation, visible focus, reduced motion.
 - Every report reproducible: rule/rubric/prompt/catalogue versions stored per assessment.

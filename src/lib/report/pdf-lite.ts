@@ -1,5 +1,4 @@
-import { HOW_WE_ADD_IT } from "./feature-cards";
-import { GROUP_PLAIN, plainCertainty, plainDetail, plainItem, SCORE_PLAIN, scoreColor, scoreLevel, scoreScale, scoreSentence, strongestFirst } from "./plain";
+import { missingText, pagesReadText, GROUP_PLAIN, plainCertainty, plainDetail, plainItem, SCORE_PLAIN, scoreColor, scoreLevel, scoreScale, scoreSentence, strongestFirst } from "./plain";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 import type { PublicReport } from "./public";
 
@@ -36,6 +35,8 @@ class Writer {
     readonly doc: PDFDocument,
     readonly font: PDFFont,
     readonly bold: PDFFont,
+    /** 1 = normal line spacing; slightly less when that saves an almost empty last page */
+    readonly k = 1,
   ) {
     this.charset = new Set(font.getCharacterSet());
     this.newPage();
@@ -83,20 +84,20 @@ class Writer {
   text(text: string, o: { size?: number; font?: PDFFont; color?: RGB; x?: number; width?: number; gap?: number; lineHeight?: number } = {}) {
     const size = o.size ?? 10;
     const font = o.font ?? this.font;
-    const lh = o.lineHeight ?? size * 1.45;
+    const lh = (o.lineHeight ?? size * 1.45) * this.k;
     for (const line of this.wrap(text, size, font, o.width ?? W)) {
       this.ensure(lh);
       this.page.drawText(line, { x: o.x ?? M, y: this.y - size, size, font, color: o.color ?? C.body });
       this.y -= lh;
     }
-    this.y -= o.gap ?? 0;
+    this.y -= (o.gap ?? 0) * this.k;
   }
   rule(color = C.line, thickness = 0.8) {
     this.page.drawLine({ start: { x: M, y: this.y }, end: { x: M + W, y: this.y }, thickness, color });
   }
   heading(text: string, eyebrow?: string) {
     this.ensure(60);
-    this.y -= 14;
+    this.y -= 14 * this.k;
     if (eyebrow) this.text(eyebrow.toUpperCase(), { size: 7.5, font: this.bold, color: C.goldText, gap: 2 });
     this.text(text, { size: 15, font: this.bold, color: C.ink, gap: 6 });
   }
@@ -125,12 +126,24 @@ function scoreRing(w: Writer, cx: number, cy: number, r: number, score: number) 
   w.page.drawText("/ 100", { x: cx - w.font.widthOfTextAtSize("/ 100", 8) / 2, y: cy - 19, size: 8, font: w.font, color: C.muted });
 }
 
+/**
+ * The closing box must not sit alone on an almost empty page: first try slightly tighter lines; if that is not enough,
+ * the last idea moves to the last page with it.
+ */
 export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: string } = {}): Promise<Buffer> {
+  for (const k of [1, 0.95, 0.9, 0.86]) {
+    const { pdf, closingAlone } = await draw(r, opts, k, false);
+    if (!closingAlone) return pdf;
+  }
+  return (await draw(r, opts, 1, true)).pdf;
+}
+
+async function draw(r: PublicReport, opts: { reportUrl?: string }, k: number, moveLastCard: boolean): Promise<{ pdf: Buffer; closingAlone: boolean }> {
   const doc = await PDFDocument.create();
   doc.setTitle(`AI Integration Readiness Audit - ${r.host}`);
   doc.setAuthor("Encircle Technologies");
   doc.setCreator("Encircle AI Integration Readiness Checker");
-  const w = new Writer(doc, await doc.embedFont(StandardFonts.Helvetica), await doc.embedFont(StandardFonts.HelveticaBold));
+  const w = new Writer(doc, await doc.embedFont(StandardFonts.Helvetica), await doc.embedFont(StandardFonts.HelveticaBold), k);
   const rd = r.readiness;
   const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(r.completedAt ?? r.createdAt));
 
@@ -143,7 +156,7 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
   w.y -= 18;
   w.text("YOUR AI READINESS REPORT", { size: 8, font: w.bold, color: C.goldText, gap: 2 });
   w.text(r.businessName ?? r.host, { size: 22, font: w.bold, color: C.ink, lineHeight: 26, gap: 2 });
-  w.text(`${r.host} · We read ${r.pagesAnalysed} page${r.pagesAnalysed === 1 ? "" : "s"} of your public website${r.objectiveLabel ? ` · Your goal: ${r.objectiveLabel.toLowerCase()}` : ""}`, { size: 9, color: C.muted, gap: 4 });
+  w.text(`${r.host} · ${pagesReadText(r.pagesAnalysed, r.sitemap)}${r.objectiveLabel ? ` · Your goal: ${r.objectiveLabel.toLowerCase()}` : ""}`, { size: 9, color: C.muted, gap: 4 });
 
   // Score
   w.heading("Your AI readiness score", "Checked by our software");
@@ -179,14 +192,14 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
   // Signals
   w.heading("What we found on your site", "Checked by our software · public pages only");
   for (const g of rd?.signals ?? []) {
-    w.ensure(30);
+    w.ensure(16 + g.items.length * 15); // a group is not split over two pages
     w.text((GROUP_PLAIN[g.key] ?? g.label).toUpperCase(), { size: 8, font: w.bold, color: C.muted, gap: 1 });
     for (const it of g.items) {
       w.ensure(14);
       const found = it.status === "found";
       w.page.drawCircle({ x: M + 4, y: w.y - 6, size: 2.6, color: found ? C.green : C.grey });
       const cert = found && it.certainty && it.certainty !== "confirmed" ? ` (${plainCertainty(it.certainty)})` : "";
-      w.text(`${plainItem(it.label)}${it.detail ? ` · ${plainDetail(it.detail)}` : ""}${cert}${found || /^(No |Platform not)/.test(it.label) ? "" : " - not found"}`, { x: M + 14, width: W - 14, size: 9.5, color: found ? C.ink : C.muted });
+      w.text(`${plainItem(it.label)}${it.detail ? ` · ${plainDetail(it.detail)}` : ""}${cert}${found ? "" : ` ${missingText(it.label)}`}`, { x: M + 14, width: W - 14, size: 9.5, color: found ? C.ink : C.muted });
     }
     w.y -= 6;
   }
@@ -198,6 +211,7 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
     w.text(r.ideasUnfinished ? "The AI ideas did not finish in time for this scan. Please scan the website again to get them." : "We didn't find an AI idea we could back up with what's on your public pages yet. That's an honest result: we only suggest what the evidence supports. Our team can look deeper with you.");
   }
   r.cards.forEach((c, i) => {
+    if (moveLastCard && i > 0 && i === r.cards.length - 1) w.newPage();
     w.ensure(120);
     w.y -= 4;
     w.rule();
@@ -210,7 +224,7 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
     const sections: [string, string][] = [
       ["What it does", c.whatItDoes],
       ["What you gain", c.businessValue],
-      ["How we'd add it", HOW_WE_ADD_IT[c.connection]],
+      ["How we'd add it", c.howWeAddIt],
     ];
     for (const [h, body] of sections) {
       w.text(h.toUpperCase(), { x: M + 28, width: W - 28, size: 7.5, font: w.bold, color: C.muted });
@@ -222,7 +236,10 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
   // Call to action
   const ctaLines = w.wrap(`Ask the Encircle team for a free live demo${opts.reportUrl ? `: ${opts.reportUrl}` : ", or reply to the email this report came with."}`, 9.5, w.font, W - 32);
   const ctaH = 34 + ctaLines.length * 14;
-  w.ensure(ctaH + 24);
+  const pagesBefore = doc.getPageCount();
+  w.ensure(ctaH + 70); // the box and the note below it stay together
+  // "Alone" also covers a line or two of the last idea spilling over above the box.
+  const closingAlone = doc.getPageCount() > pagesBefore || (pagesBefore > 1 && w.y > A4[1] - M - 90);
   w.y -= 16;
   w.page.drawRectangle({ x: M, y: w.y - ctaH, width: W, height: ctaH, color: C.dark });
   w.page.drawText(w.clean("Want to see one of these working on your site?"), { x: M + 16, y: w.y - 22, size: 12, font: w.bold, color: rgb(1, 1, 1) });
@@ -240,5 +257,5 @@ export async function renderAuditPdfLite(r: PublicReport, opts: { reportUrl?: st
     const f = `Encircle Technologies · AI Integration Readiness Audit · ${w.clean(r.host)} · page ${i + 1} of ${pages.length}`;
     p.drawText(f, { x: M, y: 24, size: 7.5, font: w.font, color: C.muted });
   });
-  return Buffer.from(await doc.save());
+  return { pdf: Buffer.from(await doc.save()), closingAlone };
 }

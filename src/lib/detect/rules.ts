@@ -12,7 +12,7 @@
 /** Tools that take bookings: finding one proves the site takes bookings. */
 export const BOOKING_TOOLS = new Set(["calendly", "fareharbor", "peek", "rezdy", "bokun", "checkfront", "xola", "acuity", "opentable", "sevenrooms", "mindbody"]);
 
-export const RULESET_VERSION = "detect-rules@2026.12.2";
+export const RULESET_VERSION = "detect-rules@2026.12.3";
 
 export type Strength = "decisive" | "strong" | "weak";
 

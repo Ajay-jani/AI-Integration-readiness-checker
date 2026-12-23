@@ -14,6 +14,8 @@ const WORDS: [RegExp, string][] = [
   [/\bknowledge base\b/gi, "help pages"],
   [/\bsemantic search\b/gi, "smart search"],
   [/\bnatural[- ]language (queries|questions)\b/gi, "everyday questions"],
+  [/\bnatural-language\b/gi, "everyday-language"],
+  [/\bnatural language\b/gi, "everyday language"],
 ];
 
 export function plainWords(s: string): string {

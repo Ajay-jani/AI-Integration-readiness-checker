@@ -1,5 +1,4 @@
-import { HOW_WE_ADD_IT } from "./feature-cards";
-import { GROUP_PLAIN, scoreColor, scoreScale, plainCertainty, plainDetail, plainItem, SCORE_PLAIN, scoreSentence, strongestFirst } from "./plain";
+import { missingText, pagesReadText, GROUP_PLAIN, scoreColor, scoreScale, plainCertainty, plainDetail, plainItem, SCORE_PLAIN, scoreSentence, strongestFirst } from "./plain";
 import type { PublicReport } from "./public";
 
 /**
@@ -31,7 +30,7 @@ export function renderAuditHtml(r: PublicReport, opts: { logoSvg?: string; repor
     .map(
       (g) =>
         `<div class="sig"><h4>${e(GROUP_PLAIN[g.key] ?? g.label)}</h4><ul>${g.items
-          .map((i) => `<li class="${i.status}"><span class="dot"></span>${e(plainItem(i.label))}${i.detail ? ` <span class="muted">(${e(plainDetail(i.detail))})</span>` : ""}${i.certainty && i.certainty !== "confirmed" && i.status === "found" ? ` <span class="muted">· ${e(plainCertainty(i.certainty))}</span>` : ""}</li>`)
+          .map((i) => `<li class="${i.status}"><span class="dot"></span>${e(plainItem(i.label))}${i.detail ? ` <span class="muted">(${e(plainDetail(i.detail))})</span>` : ""}${i.certainty && i.certainty !== "confirmed" && i.status === "found" ? ` <span class="muted">· ${e(plainCertainty(i.certainty))}</span>` : ""}${i.status === "not_found" ? ` <span class="muted">${e(missingText(i.label))}</span>` : ""}</li>`)
           .join("")}</ul></div>`,
     )
     .join("");
@@ -42,7 +41,7 @@ export function renderAuditHtml(r: PublicReport, opts: { logoSvg?: string; repor
   <div class="cols">
     <div><h5>What it does</h5><p>${e(c.whatItDoes)}</p></div>
     <div><h5>What you gain</h5><p>${e(c.businessValue)}</p></div>
-    <div><h5>How we&rsquo;d add it</h5><p>${e(HOW_WE_ADD_IT[c.connection])}</p></div>
+    <div><h5>How we&rsquo;d add it</h5><p>${e(c.howWeAddIt)}</p></div>
   </div>
   ${c.basedOn.length ? `<p class="based"><strong>Why we suggest this:</strong> ${c.basedOn.map((b) => e(b.text)).join(" · ")}</p>` : ""}
 </section>`,
@@ -74,7 +73,7 @@ table{width:100%;border-collapse:collapse}td{padding:7px 6px;border-bottom:1px s
 <div class="top">${logo}<div class="muted">${e(fmt(r.completedAt ?? r.createdAt))}</div></div>
 <div class="eyebrow">AI Integration Readiness Audit</div>
 <h1>${e(r.businessName ?? r.host)}</h1>
-<div class="muted">${e(r.host)} · We read ${r.pagesAnalysed} page${r.pagesAnalysed === 1 ? "" : "s"} of your public website${r.objectiveLabel ? ` · Your goal: ${e(r.objectiveLabel.toLowerCase())}` : ""}</div>
+<div class="muted">${e(r.host)} · ${e(pagesReadText(r.pagesAnalysed, r.sitemap))}${r.objectiveLabel ? ` · Your goal: ${e(r.objectiveLabel.toLowerCase())}` : ""}</div>
 
 <h2>Your AI readiness score</h2>
 ${rd ? `<div class="hero"><div class="score"><div>${rd.score}</div></div><div><strong style="font-size:14pt;color:${scoreColor(rd.score).stroke}">${e(scoreScale(rd.score).heading)} · ${rd.score}/100</strong><p style="margin:4px 0 0">${e(scoreScale(rd.score).summary)}</p><p class="muted" style="margin:6px 0 0">How easily AI features can be added to the website you already have, without a rebuild. Worked out by our software from what we found on your site, never guessed by AI.</p></div></div>

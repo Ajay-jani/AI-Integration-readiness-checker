@@ -9,7 +9,7 @@
  */
 import { BOOKING_TOOLS } from "@/lib/detect/rules";
 
-export const READINESS_VERSION = "readiness@1.1.0";
+export const READINESS_VERSION = "readiness@1.1.1";
 
 /**
  * Below this much readable text on all pages together (about two sentences) the site was not really read, for example
@@ -37,7 +37,8 @@ export interface ReadinessInput {
   technologies: ReadinessTech[];
   capabilities: ReadinessCap[];
   pages: { pageType: string; clientRenderedShell: boolean }[];
-  sitemap: { found: boolean; urlCount: number; ref?: string };
+  /** complete !== true: the site has at least this many pages */
+  sitemap: { found: boolean; urlCount: number; complete?: boolean; ref?: string };
   textChars: number;
 }
 
@@ -78,6 +79,9 @@ const CUSTOM_STACK_CATEGORIES = ["framework", "backend_service", "language"];
 /** Platforms with an app/plugin marketplace: AI features can usually be added as an installable app or plugin. */
 const APP_ECOSYSTEM = new Set(["shopify", "wordpress", "woocommerce", "bigcommerce", "wix", "squarespace", "webflow", "magento", "hubspot-cms", "prestashop", "drupal", "joomla", "ghost", "framer"]);
 const HELPDESKS = new Set(["zendesk", "freshdesk", "intercom", "gorgias"]);
+
+/** "2,642", or "at least 20,000" when only part of a very large sitemap was read. */
+export const sitemapCount = (s: { urlCount: number; complete?: boolean }) => `${s.complete ? "" : "at least "}${s.urlCount.toLocaleString("en-US")}`;
 
 const uniq = (xs: string[]) => [...new Set(xs)];
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
@@ -194,7 +198,7 @@ export function computeReadiness(input: ReadinessInput): Readiness {
   }
   if (input.sitemap.found) {
     c4.points += 4;
-    c4.reasons.push(`An XML sitemap lists ${input.sitemap.urlCount} page(s), so content can be indexed reliably.`);
+    c4.reasons.push(`An XML sitemap lists ${sitemapCount(input.sitemap)} page(s), so content can be indexed reliably.`);
     if (input.sitemap.ref) c4.refs.push(input.sitemap.ref);
   }
   const found = contentCaps.filter(([k]) => cap(k));
@@ -273,7 +277,7 @@ function buildSignals(input: ReadinessInput): SignalGroup[] {
     {
       key: "structured_data",
       label: "Structured data & sitemaps",
-      items: [capItem("structured_data", "Structured data (schema.org)"), { label: "XML sitemap", status: input.sitemap.found ? "found" : "not_found", detail: input.sitemap.found ? `${input.sitemap.urlCount} URLs` : undefined, refs: input.sitemap.ref ? [input.sitemap.ref] : [] }],
+      items: [capItem("structured_data", "Structured data (schema.org)"), { label: "XML sitemap", status: input.sitemap.found ? "found" : "not_found", detail: input.sitemap.found ? `${sitemapCount(input.sitemap)} URLs` : undefined, refs: input.sitemap.ref ? [input.sitemap.ref] : [] }],
     },
   ];
 }

@@ -1,7 +1,7 @@
 import "server-only";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { assessments, businessProfiles, evidence, findingEvidence, findings, leads, opportunities, pages } from "@/lib/db/schema";
+import { assessments, businessProfiles, evidence, findingEvidence, findings, leads, opportunities, pages, sources } from "@/lib/db/schema";
 import { OBJECTIVES, type ObjectiveId } from "@/lib/intel/objectives";
 import type { Readiness } from "@/lib/scoring/readiness";
 import { selectFeatureCards, type FeatureCard } from "./feature-cards";
@@ -25,6 +25,8 @@ export interface PublicReport {
   objectiveLabel: string | null;
   businessType: string | null;
   pagesAnalysed: number;
+  /** Size of the site according to its own sitemap; a minimum when complete is false. Null without a sitemap. */
+  sitemap: { urlCount: number; complete: boolean } | null;
   readiness: Readiness | null;
   cards: FeatureCard[];
   /** The scan was stopped before the ideas were ready: say so, instead of "we found none". */
@@ -39,12 +41,14 @@ export async function getPublicReport(id: string, opts: { team?: boolean } = {})
   const db = await getDb();
   const [a] = await db.select().from(assessments).where(eq(assessments.id, id));
   if (!a) return null;
-  const [[lead], [profile], opRows, pageRows] = await Promise.all([
+  const [[lead], [profile], opRows, pageRows, [site]] = await Promise.all([
     db.select().from(leads).where(eq(leads.assessmentId, id)),
     db.select({ data: businessProfiles.data }).from(businessProfiles).where(eq(businessProfiles.assessmentId, id)),
     db.select().from(opportunities).where(eq(opportunities.assessmentId, id)),
     db.select({ id: pages.id, url: pages.finalUrl }).from(pages).where(eq(pages.assessmentId, id)),
+    db.select({ metadata: sources.metadata }).from(sources).where(and(eq(sources.assessmentId, id), eq(sources.kind, "website"))),
   ]);
+  const map = (site?.metadata as { sitemap?: { found: boolean; urlCount: number; complete?: boolean } } | undefined)?.sitemap;
   let cards: FeatureCard[] = [];
   if (opRows.length) {
     const ev = await db
@@ -56,7 +60,8 @@ export async function getPublicReport(id: string, opts: { team?: boolean } = {})
           .select({ evidenceId: findingEvidence.evidenceId, label: findings.label })
           .from(findingEvidence)
           .innerJoin(findings, eq(findings.id, findingEvidence.findingId))
-          .where(inArray(findingEvidence.evidenceId, ev.map((e) => e.id)))
+          // "Text built by JavaScript" is a limit of our reading, not a reason for an idea
+          .where(and(inArray(findingEvidence.evidenceId, ev.map((e) => e.id)), ne(findings.category, "limitation")))
       : [];
     const evText = friendlyEvidence(ev, links, new Map(pageRows.map((p) => [p.id, p.url])));
     cards = selectFeatureCards(cleanText(opRows), evText, a.objective);
@@ -73,6 +78,8 @@ export async function getPublicReport(id: string, opts: { team?: boolean } = {})
     objectiveLabel: a.objective ? (OBJECTIVES[a.objective as ObjectiveId]?.label ?? null) : null,
     businessType: a.businessType,
     pagesAnalysed: pageRows.length,
+    // Older scans have no "complete": their count was cut off, so it is a minimum.
+    sitemap: map?.found ? { urlCount: map.urlCount, complete: map.complete === true } : null,
     readiness: (a.readiness as unknown as Readiness | null) ?? null,
     cards,
     ideasUnfinished: a.status === "failed" && !cards.length,

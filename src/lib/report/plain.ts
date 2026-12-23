@@ -45,7 +45,7 @@ export const SCORE_PLAIN: Record<string, { label: string; strong: string; partia
 export function scoreLevel(points: number, max: number) {
   const pct = max ? Math.round((points / max) * 100) : 0;
   const scale = scoreScale(pct).key;
-  const word = pct === 0 ? "Not found" : scale === "very_good" ? "Strong" : scale === "good" ? "Good" : scale === "moderate" ? "Partly there" : "Low";
+  const word = pct === 0 ? "Not seen" : scale === "very_good" ? "Strong" : scale === "good" ? "Good" : scale === "moderate" ? "Partly there" : "Low";
   const tone = scale === "low" ? ("error" as const) : scale === "moderate" ? ("warning" as const) : ("success" as const);
   const key = pct >= 80 ? ("strong" as const) : pct >= 35 ? ("partial" as const) : ("none" as const);
   return { word, tone, key };
@@ -82,6 +82,20 @@ const ITEM_PLAIN: Record<string, string> = {
 };
 export const plainItem = (label: string) => ITEM_PLAIN[label] ?? label;
 export const plainDetail = (detail: string) => detail.replace(/\bURLs\b/, "pages").replace(/\b1 pages\b/, "1 page");
+
+/** Shown after something we did not find. We read a selection of pages, so "not found" would claim too much. */
+export const missingText = (label: string) => (/^(No |Platform not)/.test(label) ? "" : label === "XML sitemap" ? "- not found" : "- not seen on the pages we read");
+
+/** "We read 50 key pages out of about 2,600". The total comes from the site's own page list; without one we don't guess. */
+export function pagesReadText(read: number, sitemap: { urlCount: number; complete: boolean } | null): string {
+  const plain = `We read ${read} page${read === 1 ? "" : "s"} of your public website`;
+  if (!sitemap || sitemap.urlCount <= read) return plain;
+  const step = sitemap.urlCount >= 1000 ? 100 : sitemap.urlCount >= 100 ? 10 : 1;
+  // A minimum is rounded down, so "at least" stays true.
+  const n = (sitemap.complete ? Math.round(sitemap.urlCount / step) : Math.floor(sitemap.urlCount / step)) * step;
+  if (n <= read) return plain;
+  return `We read ${read} key page${read === 1 ? "" : "s"} out of ${sitemap.complete ? (step === 1 ? "" : "about ") : "at least "}${n.toLocaleString("en-US")}`;
+}
 
 export const plainCertainty = (c: string | undefined) => (c === "inferred" ? "likely" : c === "possible" ? "possibly" : "");
 

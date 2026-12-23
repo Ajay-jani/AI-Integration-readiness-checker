@@ -247,6 +247,7 @@ describe("renderAuditHtml", () => {
       objectiveLabel: null,
       businessType: null,
       pagesAnalysed: 3,
+      sitemap: null,
       readiness: computeReadiness(thin),
       ideasUnfinished: false,
       pdfReady: true,
@@ -260,6 +261,7 @@ describe("renderAuditHtml", () => {
           howItPlugsIn: evil,
           connection: "embed",
           connectionLabel: "Embeddable component",
+          howWeAddIt: "We add it as a small widget.",
           businessValue: evil,
           effort: "small",
           effortLabel: "Quick plug-in",
@@ -335,6 +337,7 @@ describe("renderAuditPdfLite", () => {
       howItPlugsIn: "Embeddable widget on the Shopify theme; reads products through the Storefront API.",
       connection: "embed" as const,
       connectionLabel: "Embeddable component",
+      howWeAddIt: "We add it as a small widget.",
       businessValue: "Higher conversion and fewer returns.",
       effort: "small" as const,
       effortLabel: "Quick plug-in",
@@ -355,6 +358,7 @@ describe("renderAuditPdfLite", () => {
       objectiveLabel: "Better product discovery",
       businessType: null,
       pagesAnalysed: 12,
+      sitemap: null,
       readiness: computeReadiness(shopify),
       ideasUnfinished: false,
       pdfReady: true,
@@ -413,7 +417,7 @@ describe("friendlyEvidence / pageName", () => {
       expect(s).not.toMatch(/\b(API|webhook|REST|wp-json|schema\.org)\b/i);
     }
     expect(scoreLevel(30, 30).word).toBe("Strong");
-    expect(scoreLevel(0, 20).word).toBe("Not found");
+    expect(scoreLevel(0, 20).word).toBe("Not seen");
   });
 });
 

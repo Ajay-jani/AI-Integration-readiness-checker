@@ -5,7 +5,7 @@
 
 export const PROMPT_VERSIONS = {
   business: "business@1.0.1",
-  opportunities: "opportunities@1.4.0",
+  opportunities: "opportunities@1.5.0",
   narrative: "narrative@1.0.0",
 } as const;
 
@@ -55,10 +55,14 @@ ${catalogueText}
   one of these ways must not be proposed.
 - "integrationPoint" must name a concrete surface of the EXISTING system (a detected platform's API/app framework, an existing
   widget, a specific form or page). If the platform is unknown, say what must be confirmed.
+- Build on what the site already has. If the findings include a live chat or AI assistant tool, an idea that answers visitors'
+  questions must improve THAT tool, name it, and must not add a second chat window. The same goes for an existing site search,
+  form or booking tool: improve it, don't duplicate it.
+- A finding in the category "limitation" is something we could not see. Never use it as a reason for an idea.
 - Ratings must be honest and explained. Unknown data availability => dataReadiness "low" and add an open question.
 - "title", "proposedCapability" and "expectedBenefit" are shown to the business owner, who is NOT technical. Write them in
   plain, everyday business English: short sentences, no jargon (no "API", "webhook", "endpoint", "schema", "LLM", "RAG",
-  "embedding", "triage", "pipeline", "conversion", "leads", "automation", "SKU", "KB", "CRM", "chatbot", plugin hook names or code). Say what the visitor or the staff will experience.
+  "embedding", "triage", "pipeline", "conversion", "leads", "automation", "SKU", "KB", "CRM", "chatbot", "natural language", plugin hook names or code). Say what the visitor or the staff will experience.
   Example: "Answers visitors' questions at any hour, using only your own pages" - not "RAG chatbot over site content".
   Technical detail belongs in "howItWorks", "integrationPoint", "requiredIntegrations" and "dependencies" (team only).
 - Do not estimate prices or timelines in currency/weeks; effort is small/medium/large only.

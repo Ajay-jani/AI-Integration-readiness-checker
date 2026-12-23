@@ -44,3 +44,9 @@
 ## Security
 14. Accepted npm audit advisories in indirect/dev dependencies (see SECURITY_MODEL).
 15. CSP allows inline scripts (Next.js without nonces).
+
+## Large websites
+- At most 50 pages are read, whatever the size of the site. "Not seen" therefore never means "does not exist".
+- The site size comes from the site's own sitemap, which can be out of date. Compressed sitemaps (.xml.gz) are not read.
+- Some sites limit or block automated visits (HTTP 403/429). We stop and say so; we never try to get around it. The same site can
+  answer one server and refuse another, so a local test can differ from the live tool.

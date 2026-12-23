@@ -11,8 +11,8 @@ import { TopOnStep } from "@/components/top-on-step";
 import type React from "react";
 import { ArrowRightIcon, BoltIcon, ChatIcon, CheckIcon, DownloadIcon, GaugeIcon, LayersIcon, SearchIcon, SparkIcon } from "@/components/icons";
 import { Badge, ButtonAnchor, ButtonLink, cx } from "@/components/ui";
-import { HOW_WE_ADD_IT, type FeatureCard } from "@/lib/report/feature-cards";
-import { GROUP_PLAIN, partPercent, plainDetail, plainItem, platformPhrase, SCORE_PLAIN, scoreColor, scoreLevel, scoreScale, scoreSentence, strongestFirst } from "@/lib/report/plain";
+import type { FeatureCard } from "@/lib/report/feature-cards";
+import { missingText, pagesReadText, GROUP_PLAIN, partPercent, plainDetail, plainItem, platformPhrase, SCORE_PLAIN, scoreColor, scoreLevel, scoreScale, scoreSentence, strongestFirst } from "@/lib/report/plain";
 import { getPublicReport, type PublicReport } from "@/lib/report/public";
 import { getProgress, publicProgress } from "@/lib/report/queries";
 import type { Readiness } from "@/lib/scoring/readiness";
@@ -91,6 +91,9 @@ function HostLine({ host }: { host: string }) {
 function friendlyError({ status, error }: PublicReport): string {
   if (status !== "failed") return "Your website opened, but we found almost no text on its pages. That happens when a site only shows its text after it has loaded in a browser. We give no score, because it would be a guess. Our team can check your site by hand: use \u201cTalk to an expert\u201d below.";
   if (error && /time limit/i.test(error)) return "Your website answered too slowly for us to finish. Please try again in a few minutes.";
+  if (error && /refused our scanner \(HTTP 429\)/.test(error)) return "Your website asked us to slow down, because it received too many requests. Please try again in a few minutes.";
+  if (error && /refused our scanner/.test(error)) return "Your website is online, but its security settings block automated tools like ours, so we could not read any page. That is common, and it does not mean something is wrong with your site. We give no score, because it would be a guess. Our team can check your site by hand: use \u201cTalk to an expert\u201d below.";
+  if (error && /answered with an error page/.test(error)) return "This address opened an error page instead of your website. Check that the address is correct, then try again.";
   return "We could not read the website. Check that the address is correct and publicly reachable (not behind a login or firewall), then try again.";
 }
 
@@ -180,7 +183,6 @@ function KeepSection({ r }: { r: PublicReport }) {
 /** Step 3: the report (plan §2). Answer first, then the ideas, then the PDF, then how the score was worked out. Plain words only. */
 function FullReport({ r, readiness }: { r: PublicReport; readiness: Readiness }) {
   const platform = readiness.signals.find((g) => g.key === "platform")?.items.find((i) => i.status === "found");
-  const pages = `${r.pagesAnalysed} page${r.pagesAnalysed === 1 ? "" : "s"}`;
   return (
     <div id="report" className="scroll-mt-32">
       <Stepper id={r.id} step={3} />
@@ -193,7 +195,7 @@ function FullReport({ r, readiness }: { r: PublicReport; readiness: Readiness })
             {r.businessName ?? <FitAddress text={r.host} large />}
           </Reveal>
           <Reveal as="p" r={2} className="mt-2 break-words text-body text-secondary">
-            {r.host} · We read {pages} of your public website{r.objectiveLabel ? ` · Your goal: ${r.objectiveLabel.toLowerCase()}` : ""}
+            {r.host} · {pagesReadText(r.pagesAnalysed, r.sitemap)}{r.objectiveLabel ? ` · Your goal: ${r.objectiveLabel.toLowerCase()}` : ""}
           </Reveal>
         </div>
         <Reveal r={3} className="flex flex-col items-start gap-2 md:items-end">
@@ -337,7 +339,7 @@ function SignalsSection({ readiness }: { readiness: Readiness }) {
       <h2 id="signals-title" className="sr-only">
         What we found on your site
       </h2>
-      <SectionHead title="What we found on your site" sub="A green tick means we found it. Grey means we didn't see it on your public pages." label="Checked by our software" />
+      <SectionHead title="What we found on your site" sub="A green tick means we found it. Grey means we didn't see it on the pages we read." label="Checked by our software" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {readiness.signals.map((g, i) => (
           <Reveal key={g.key} r={i} className="card-lift rounded-[var(--radius-lg)] border border-line bg-surface p-5 shadow-card">
@@ -355,7 +357,7 @@ function SignalsSection({ readiness }: { readiness: Readiness }) {
                     {plainItem(it.label)}
                     {it.detail && <span className="text-secondary"> · {plainDetail(it.detail)}</span>}
                     {it.status === "found" && it.certainty && it.certainty !== "confirmed" && <span className="text-caption text-secondary"> · {it.certainty === "inferred" ? "likely" : "possibly"}</span>}
-                    <span className="sr-only">{it.status === "found" ? " - found" : " - not found"}</span>
+                    {it.status === "found" ? <span className="sr-only"> - found</span> : <span className="text-caption text-secondary"> {missingText(it.label)}</span>}
                   </span>
                 </li>
               ))}
@@ -401,7 +403,7 @@ function CardsSection({ cards, unfinished }: { cards: FeatureCard[]; unfinished:
                 </div>
                 <div>
                   <dt className="font-semibold text-heading">How we&rsquo;d add it</dt>
-                  <dd className="mt-0.5 text-ink">{HOW_WE_ADD_IT[c.connection]}</dd>
+                  <dd className="mt-0.5 text-ink">{c.howWeAddIt}</dd>
                 </div>
               </dl>
               {c.basedOn.length > 0 && (

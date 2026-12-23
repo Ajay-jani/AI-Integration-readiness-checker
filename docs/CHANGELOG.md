@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.11.0 - 2026-12-23 - large websites: better pages, honest counts
+### Changed
+- Up to 50 pages (was 25; `CRAWL_MAX_PAGES`). Pages 26-50 are only read when the site answers quickly (75 s), so the AI ideas keep
+  their time. The picker (`PagePicker`) reads a few pages of every kind and avoids pages built from the same template.
+- The whole sitemap is read (30 files, 20,000 addresses, 20 s). If part is missing, the count is shown as "at least".
+- Reports say "We read 50 key pages out of about 2,600" and "not seen on the pages we read" instead of "not found".
+- An idea for a chat assistant builds on the chat the site already has (`existing-tools.ts`, checked in code; `opportunities@1.5.0`).
+- Versions: `detect-rules@2026.12.3`, `readiness@1.1.1` (wording only, same points), `local-analyst@1.1.2`.
+### Fixed
+- A site that refuses our scanner (401/403/429 or Cloudflare's check page) gets its own message instead of "almost no text". Refused
+  pages are no longer listed as broken links; after 6 refusals in a row we stop, and after a 429 we read more slowly.
+- A CMS seen on one section only (for example WordPress under /locations) is "possible", not the confirmed platform.
+- "Content rendered by JavaScript" is no longer shown, or accepted from a model, as a reason for an idea.
+- `/about/faq`, `/about/contact-us` and `/frequently-asked-questions` are recognised as help and contact pages.
+- PDF: the closing box no longer sits alone on an almost empty last page.
+### Measured (rule-based, old 25 pages -> new, up to 50)
+- mrrooter.com 46 -> 57 (help pages and blog were missed before) · kwikset.com 52 -> 55 · basecamp.com 45 -> 45 · our own site 51 -> 51.
+
 ## 0.10.0 - 2026-12-23 - free AI keys share the work, Claude slot ready
 ### Changed
 - The AI work is divided (`getProviderChain(stage)`, `LLM_CHAIN=auto`): Gemini Lite models read the business; Gemini 4

@@ -23,6 +23,7 @@ import { CATEGORY_LABELS, RULES_BY_ID, RULESET_VERSION, type TechCategory } from
 import { aiAllowedFor, callStructured, getProviderChain, InvalidModelOutputError, PolicyBlockedError, runChain, type AiStage, type CallLog } from "@/lib/llm";
 import { mergeIdeas } from "@/lib/intel/merge";
 import { plainIdea } from "@/lib/intel/plain-words";
+import { buildOnExisting, existingChat } from "@/lib/intel/existing-tools";
 import { pickWithinBudget } from "@/lib/intel/evidence-budget";
 import type { LlmProvider } from "@/lib/llm/types";
 import { discoverOpportunities } from "@/lib/intel/local/opportunities";
@@ -225,6 +226,9 @@ export async function runDiscover(assessmentId: string) {
     });
 
     if (report.pages.length === 0 && already.length === 0) {
+      // These sentences are matched in friendlyError (scan page), which says them in plain words.
+      if (report.blocked) throw new Error(`The website refused our scanner (HTTP ${report.blocked.status}).`);
+      if (report.broken.length) throw new Error(`The website answered with an error page (HTTP ${report.broken[0].status}).`);
       throw new Error(`Could not fetch the website: ${report.errors[0]?.error ?? "no pages returned"}`);
     }
 
@@ -328,7 +332,17 @@ export async function runDetect(assessmentId: string) {
       evidenceId: r.id,
       externalHost: r.signal!.externalHost,
     }));
-    const tech = aggregateSignals(signals);
+    const pageRows = await db
+      .select({
+        id: pages.id,
+        finalUrl: pages.finalUrl,
+        pageType: pages.pageType,
+        extracted: pages.extracted,
+      })
+      .from(pages)
+      .where(eq(pages.assessmentId, assessmentId));
+    const home = pageRows.find((p) => p.pageType === "home")?.finalUrl;
+    const tech = aggregateSignals(signals, home ? { home, pages: pageRows.map((p) => p.finalUrl) } : undefined);
 
     await db.delete(findings).where(and(eq(findings.assessmentId, assessmentId), inArray(findings.type, ["technology", "capability"])));
     for (const t of tech) {
@@ -359,15 +373,6 @@ export async function runDetect(assessmentId: string) {
           .onConflictDoNothing();
     }
 
-    const pageRows = await db
-      .select({
-        id: pages.id,
-        finalUrl: pages.finalUrl,
-        pageType: pages.pageType,
-        extracted: pages.extracted,
-      })
-      .from(pages)
-      .where(eq(pages.assessmentId, assessmentId));
     const evRows = await db
       .select({
         id: evidence.id,
@@ -514,11 +519,15 @@ async function verifiedFindingsText(db: Db, assessmentId: string) {
       return `- [${r.type}] ${r.label} (${r.category}; ${r.certainty}; refs ${(refsBy.get(r.id) ?? []).slice(0, 4).join(", ") || "none"})${integ ? ` - known integration surface: ${integ}` : ""}`;
     });
   const refs = new Map<string, string>();
-  fe.forEach((x) => refs.set(x.ref, rows.find((r) => r.id === x.findingId)?.label ?? ""));
+  // A limitation (such as "text built by JavaScript") is something we could not see, never a reason for an idea.
+  const reasons = new Map(rows.filter((r) => r.category !== "limitation").map((r) => [r.id, r.label]));
+  fe.forEach((x) => reasons.has(x.findingId) && refs.set(x.ref, reasons.get(x.findingId)!));
+  const chat = existingChat(rows.filter((r) => r.type === "technology").map((r) => ({ key: r.key, label: r.label, category: r.category, certainty: r.certainty, refs: refsBy.get(r.id) ?? [] })));
   return {
     text: lines.join("\n") || "- No technologies or capabilities could be verified.",
     rows,
     refs,
+    chat,
   };
 }
 
@@ -682,7 +691,9 @@ export async function runOpportunities(assessmentId: string) {
       const stats = emptyStats();
       const ideas = data.opportunities.flatMap((op) => {
         const g = groundClaim(op, `${op.businessProblem} ${op.currentProcess} ${op.expectedBenefit}`, op.evidence, citable, stats);
-        return g ? [{ op: plainIdea(op), validRefs: g.validRefs, support: g.support, weak: g.weak }] : [];
+        if (!g) return [];
+        const idea = buildOnExisting(plainIdea(op), g.validRefs, verified.chat);
+        return [{ op: idea.op, validRefs: idea.refs, support: g.support, weak: g.weak }];
       });
       // No usable idea is not an answer, unless the model says why AI does not fit: let another model try.
       if (!ideas.length && data.aiIntegrationAdvisable) throw new InvalidModelOutputError(data.opportunities.length ? "none of the ideas cited real evidence" : "no ideas were returned");
@@ -759,6 +770,7 @@ async function localOpportunities(db: Db, assessmentId: string, sufficiency: str
     ...input.evidence.filter((e) => !e.confidential).map((e) => [e.ref, e.excerpt] as [string, string]),
     ...citer.added.map((a) => [a.ref, a.excerpt] as [string, string]),
   ]);
+  const chat = existingChat(input.technologies);
   const stats = emptyStats();
   if (!topUp) await db.delete(opportunities).where(eq(opportunities.assessmentId, assessmentId));
   let kept = 0;
@@ -769,12 +781,13 @@ async function localOpportunities(db: Db, assessmentId: string, sufficiency: str
     if (!g) continue;
     kept++;
     addedCategories.push(op.categoryId);
+    const idea = buildOnExisting(op, g.validRefs, chat);
     await db.insert(opportunities).values({
       assessmentId,
       categoryId: op.categoryId,
       title: op.title,
-      data: { ...op, evidence: g.validRefs } as unknown as Record<string, unknown>,
-      evidenceRefs: g.validRefs,
+      data: { ...idea.op, evidence: idea.refs } as unknown as Record<string, unknown>,
+      evidenceRefs: idea.refs,
       grounding: {
         support: g.support,
         weak: false,
@@ -894,7 +907,7 @@ export async function computeAssessmentReadiness(db: Db, assessmentId: string): 
     .select({ metadata: sources.metadata })
     .from(sources)
     .where(and(eq(sources.assessmentId, assessmentId), eq(sources.kind, "website")));
-  const sitemapMeta = (site?.metadata as { sitemap?: { found: boolean; urlCount: number } } | undefined)?.sitemap ?? { found: false, urlCount: 0 };
+  const sitemapMeta = (site?.metadata as { sitemap?: { found: boolean; urlCount: number; complete?: boolean } } | undefined)?.sitemap ?? { found: false, urlCount: 0, complete: false };
   const sitemapRef = input.evidence.find((e) => e.kind === "sitemap")?.ref;
   return computeReadiness({
     technologies: input.technologies.map((t) => ({

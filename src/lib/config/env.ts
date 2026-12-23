@@ -44,7 +44,7 @@ const EnvSchema = z.object({
   LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000), // per free AI call (Claude gets longer)
 
   // ---- Crawl limits (defaults sized for free-tier function limits) ----
-  CRAWL_MAX_PAGES: z.coerce.number().int().min(1).max(200).default(25),
+  CRAWL_MAX_PAGES: z.coerce.number().int().min(1).max(200).default(50),
   CRAWL_MAX_BYTES: z.coerce.number().int().positive().default(3_000_000),
   CRAWL_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
   CRAWL_CONCURRENCY: z.coerce.number().int().min(1).max(8).default(3),

@@ -7,6 +7,7 @@ import { createAssessmentAction, type NewAssessmentState } from "./actions";
 const DEPTHS = [
   { value: "10", label: "Quick - up to 10 pages" },
   { value: "25", label: "Standard - up to 25 pages" },
+  { value: "50", label: "Full - up to 50 pages" },
 ];
 const field = "mt-1.5 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3.5 py-2.5 text-lead text-ink placeholder:text-muted focus:border-gold-line focus:outline-none focus:ring-2 focus:ring-gold-soft";
 const label = "block text-small font-semibold text-heading";
@@ -98,8 +99,8 @@ export function NewAssessmentForm() {
         <label htmlFor="maxPages" className={label}>
           How much to read
         </label>
-        <BrandSelect id="maxPages" name="maxPages" options={DEPTHS} defaultValue={v.maxPages ?? "25"} className="mt-1.5 max-w-xs" />
-        <p className={hint}>The most useful pages are read first, such as services, products and pricing.</p>
+        <BrandSelect id="maxPages" name="maxPages" options={DEPTHS} defaultValue={v.maxPages ?? "50"} className="mt-1.5 max-w-xs" />
+        <p className={hint}>A few pages of every kind are read first: services, products, pricing, help. A slow website may stop at 25.</p>
       </div>
 
       <div className="flex items-center gap-3 border-t border-divider pt-6">

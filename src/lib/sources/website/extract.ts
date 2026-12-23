@@ -238,13 +238,17 @@ export function classifyPageType(url: string, title: string | null, isHome: bool
   const p = new URL(url).pathname.toLowerCase();
   const t = (title ?? "").toLowerCase();
   const rules: [string, RegExp][] = [
-    ["about", /\/(about|company|who-we-are|our-story|team)(\/|$|-)/],
+    // Before "about": /about/faq is a help page and /about/contact-us a contact page
+    ["support", /\/(faqs?|frequently-asked(-questions)?)(\/|$|-|\.html?$)/],
+    ["contact", /\/(contact|contact-us|get-in-touch)(\/|$|\.html?$)/],
+    // "/company-taxation-manual" is not about the company
+    ["about", /\/((about|who-we-are|our-story|team)(\/|$|-)|company(\/|$|-(profile|history|overview|info)))/],
     ["pricing", /\/(pricing|plans|price)(\/|$|-)/],
     ["contact", /\/(contact|get-in-touch|enquir|inquir)/],
     // "/support-our-park" and "/help-us" ask for donations; only "/support", "/support-center" and the like are help pages
     ["support", /\/((support|help)(\/|$|-(cent(er|re)|desk|portal|hub|docs|articles|topics))|(faqs?|knowledge|kb)(\/|$|-))/],
     ["docs", /\/(docs|documentation|developers?|api|reference)(\/|$|-)/],
-    ["services", /\/(services?|solutions?|what-we-do|capabilities|industries)(\/|$|-)/],
+    ["services", /\/((?!customer-)[a-z]+-services(?=\/|$)|services?|solutions?|what-we-do|capabilities|industries)(\/|$|-)/],
     ["product_detail", /\/(products?|item|shop)\/[^/]+/],
     ["products", /\/(products?|shop|store|collections?|catalog|catalogue)(\/|$)/],
     ["careers", /\/(careers|jobs|join-us|work-with-us)(\/|$|-)/],
@@ -258,6 +262,7 @@ export function classifyPageType(url: string, title: string | null, isHome: bool
   for (const [type, re] of rules) if (re.test(p)) return type;
   // Service pages without a /services/ prefix, e.g. /web-development or /ai-chatbot-development.html
   if (/(development|design|consulting|automation|maintenance|marketing|optimi[sz]ation|seo|repair|installation|cleaning|treatment|therapy|integration|hosting|audit)(\.html?)?$/.test(p)) return "services";
+  if (/^faqs?\b|frequently asked/.test(t)) return "support";
   if (/pricing|plans/.test(t)) return "pricing";
   if (/about us/.test(t)) return "about";
   if (/contact/.test(t)) return "contact";
